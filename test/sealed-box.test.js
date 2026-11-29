@@ -79,3 +79,15 @@ test('excursion scales linearly with drive voltage', () => {
   const [xAt4V] = sealedBoxExcursionMm([30], { ...params, voltageV: 4 });
   assert.ok(Math.abs(xAt4V / xAt1V - 4) < 1e-9);
 });
+
+test('excursion is the peak of the sine (sqrt(2) x RMS), comparable with Xmax', () => {
+  // Well below Fc the cone is stiffness-controlled: peak force sqrt(2)*Bl*V/Re
+  // against the total stiffness Mms*(2*pi*Fc)^2. 7 T·m, 2.83 V rms, 6 ohm,
+  // 15 g in a box giving Fc: check the absolute value, not just the shape.
+  const params = { fsHz: 30, qts: 0.35, vasL: 60, vbL: 20, blTm: 7, reOhm: 6, mmsKg: 0.015, voltageV: 2.83 };
+  const { fcHz } = sealedBoxAlignment(params);
+  const omegaC = 2 * Math.PI * fcHz;
+  const expectedMm = ((Math.SQRT2 * 7 * 2.83) / (6 * 0.015 * omegaC * omegaC)) * 1000;
+  const [x] = sealedBoxExcursionMm([fcHz / 100], params);
+  assert.ok(Math.abs(x / expectedMm - 1) < 1e-3, `${x} vs ${expectedMm} mm`);
+});

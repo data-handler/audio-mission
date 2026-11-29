@@ -131,9 +131,9 @@ test('port air speed: the port carries the cone’s volume velocity times 1 / |1
   // Volume is conserved at the box node; with no leakage the box air spring
   // and the port's air mass split the cone's flow in that ratio.
   for (const f of [15, 25, 60, 120]) {
-    const coneRmsMm = excursionMm([f], portCase)[0];
-    const coneVolumeVelocity = 2 * Math.PI * f * portCase.sdM2 * (coneRmsMm / 1000);
-    const expectedPeak = (Math.SQRT2 * coneVolumeVelocity) / Math.abs(1 - (f / portCase.fbHz) ** 2) / portCase.portAreaM2;
+    const conePeakMm = excursionMm([f], portCase)[0];
+    const conePeakVolumeVelocity = 2 * Math.PI * f * portCase.sdM2 * (conePeakMm / 1000);
+    const expectedPeak = conePeakVolumeVelocity / Math.abs(1 - (f / portCase.fbHz) ** 2) / portCase.portAreaM2;
     const got = portSpeed([f], portCase)[0];
     assert.ok(Math.abs(got / expectedPeak - 1) < 1e-6, `${f} Hz: ${got} vs ${expectedPeak}`);
   }

@@ -103,6 +103,7 @@ export function ventedBoxResponseDb(frequenciesHz, params) {
  * @param {number} params.reOhm - DC voice coil resistance, ohm
  * @param {number} params.sdM2 - effective piston (cone) area, m^2
  * @param {number} params.voltageV - drive voltage, Vrms
+ * @returns {Float64Array} peak (one-sided) excursion in mm, comparable with Xmax
  */
 export function ventedBoxExcursionMm(frequenciesHz, params) {
   ventedBoxAlignment(params); // validates vbL/fbHz, throws consistently with the response function
@@ -119,7 +120,8 @@ export function ventedBoxExcursionMm(frequenciesHz, params) {
   const Map = 1 / (omegaB * omegaB * Cab);
   const Ral = qLeakage / (omegaB * Cab);
 
-  const drivingPressure = (blTm * voltageV) / (reOhm * sdM2);
+  // Peak of the sine (sqrt(2) x RMS), so the result compares directly with Xmax.
+  const drivingPressure = (Math.SQRT2 * blTm * voltageV) / (reOhm * sdM2);
 
   const excursionMm = new Float64Array(frequenciesHz.length);
   for (let i = 0; i < frequenciesHz.length; i++) {
