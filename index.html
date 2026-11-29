@@ -301,6 +301,90 @@
 
         @media (max-width: 860px) { .stage { grid-template-columns: 1fr } }
 
+        /* Stage cards: one card per build stage; a card opens its stage as a panel below its row.
+           Without JavaScript the stages simply show in full, one after another. */
+        .build { padding-block: 2.4rem 3rem }
+        .build .head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; margin-bottom: 1.2rem }
+        .build .head h2 { font-size: var(--step-2) }
+        .build .head p { margin: 0; color: var(--muted); font-size: .95rem }
+
+        .stage-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem }
+        @media (max-width: 820px) { .stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+
+        .stile {
+            font: inherit;
+            text-align: left;
+            color: var(--ink);
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 0;
+            overflow: hidden;
+            cursor: pointer;
+            display: grid;
+            grid-template-rows: auto 1fr;
+            min-width: 0;
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+        .stile:hover { border-color: var(--muted) }
+        .stile[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft) }
+
+        .stile img {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+            background: var(--sunken);
+            transition: transform .3s ease;
+        }
+
+        .stile:hover img { transform: scale(1.03) }
+        .stile-body { display: grid; gap: .3rem; align-content: start; padding: .8rem .95rem .9rem; position: relative; background: var(--surface) }
+        .stile-num { font: 500 var(--step--1) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+        .stile[aria-expanded="true"] .stile-num { color: var(--accent) }
+        .stile-name { font-family: var(--font-display); font-stretch: 125%; font-weight: 750; letter-spacing: -.01em; line-height: 1.1; font-size: clamp(1.05rem, .8vw + .85rem, 1.3rem) }
+        .stile-sub { color: var(--muted); font-size: .86rem; line-height: 1.4 }
+        .stile-meta { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .25rem; font: 500 .76rem var(--font-mono); color: var(--muted) }
+
+        .chev { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: rotate .2s }
+        .stile[aria-expanded="true"] .chev { rotate: 180deg; stroke: var(--accent) }
+
+        .stage-grid > section {
+            grid-column: 1 / -1;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 1.1rem 1.4rem 1.4rem;
+            scroll-margin-top: 7rem;
+            min-width: 0;
+        }
+
+        .stage-grid > section .wrap { padding: 0; max-width: none }
+        .stage-grid > section .stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) }
+        @media (max-width: 860px) { .stage-grid > section .stage { grid-template-columns: 1fr } }
+
+        .panel-bar, .panel-nav { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap }
+        .panel-bar { margin-bottom: 1rem; padding-bottom: .7rem; border-bottom: 1px solid var(--line) }
+        .panel-bar span { font: 500 var(--step--1) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+        .panel-nav { margin-top: 1.4rem; padding-top: .9rem; border-top: 1px solid var(--line) }
+
+        .pill {
+            font: 500 .86rem var(--font-body);
+            color: var(--muted);
+            background: transparent;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: .32rem .85rem;
+            cursor: pointer;
+        }
+
+        .pill:hover { color: var(--ink); border-color: var(--muted) }
+        .pill[hidden] { display: none }
+        .panel-nav .next { margin-left: auto; color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)) }
+
         .gallery {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -443,7 +527,17 @@
             </div>
         </div>
 
-        <section id="drivers">
+        <section class="build" id="build" hidden>
+            <div class="wrap">
+                <div class="head">
+                    <h2>The build, stage by stage</h2>
+                    <p>Pick a stage to read the notes and see the photos</p>
+                </div>
+                <div class="stage-grid" id="stage-grid"></div>
+            </div>
+        </section>
+
+        <section id="drivers" data-summary="Vifa C17 and D19 from Mission donors">
             <div class="wrap stage">
                 <div class="stage-text">
                     <div class="eyebrow">Finding suitable donors</div>
@@ -462,7 +556,7 @@
             </div>
         </section>
 
-        <section id="xover" class="band">
+        <section id="xover" class="band" data-summary="5-component network, tuned for a 6 Ω woofer">
             <div class="wrap stage">
                 <div class="stage-text">
                     <div class="eyebrow">Keep it simple; adjust for 6 Ω woofer</div>
@@ -480,7 +574,7 @@
             </div>
         </section>
 
-        <section id="cabinet">
+        <section id="cabinet" data-summary="18 mm MDF, cut list and dimensions">
             <div class="wrap stage">
                 <div class="stage-text">
                     <div class="eyebrow">Butt-jointed 18 mm MDF</div>
@@ -519,7 +613,7 @@
             </div>
         </section>
 
-        <section id="veneering" class="band">
+        <section id="veneering" class="band" data-summary="Every face veneered, from raw sheet to finished pair">
             <div class="wrap stage">
                 <div class="stage-text">
                     <div class="eyebrow">Every face, before the final finish</div>
@@ -578,7 +672,7 @@
             </div>
         </section>
 
-        <section id="damping">
+        <section id="damping" data-summary="Lighter damping, Van Damme Blue wiring">
             <div class="wrap stage">
                 <div class="stage-text">
                     <div class="eyebrow">Light damping</div>
@@ -595,7 +689,7 @@
             </div>
         </section>
 
-        <section id="finish" class="band">
+        <section id="finish" class="band" data-summary="Sanding, edges and the finished pair" data-cover="img/finish/pair-angled-sm.webp">
             <div class="wrap stage">
                 <div class="stage-text">
                     <div class="eyebrow">Keep it practical</div>
@@ -655,22 +749,104 @@
             btn.dataset.more = btn.textContent;
         })();
 
-        // Highlight the build stage in view.
+        // Stage cards: build a card per stage, then show one stage at a time below its row.
+        const lightbox = window.GLightbox ? GLightbox({ selector: '.glightbox', touchNavigation: true, loop: true }) : null;
         (() => {
-            const links = [...document.querySelectorAll('.stages a')];
-            const byId = new Map(links.map(a => [a.hash.slice(1), a]));
-            if (!('IntersectionObserver' in window)) return;
-            const io = new IntersectionObserver(entries => {
-                entries.forEach(e => {
-                    if (!e.isIntersecting) return;
-                    links.forEach(a => a.removeAttribute('aria-current'));
-                    byId.get(e.target.id)?.setAttribute('aria-current', 'true');
-                });
-            }, { rootMargin: '-40% 0px -55% 0px' });
-            byId.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+            const build = document.getElementById('build');
+            const grid = document.getElementById('stage-grid');
+            const sections = [...document.querySelectorAll('main > section[data-summary]')];
+            const navLinks = [...document.querySelectorAll('.stages a')];
+            const chev = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+            const pad = n => String(n).padStart(2, '0');
+            const total = sections.length;
+            const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            const tiles = sections.map((sec, i) => {
+                const title = sec.querySelector('h2').textContent;
+                const cover = sec.querySelector('.gallery img');
+                const photos = sec.querySelectorAll('.gallery figure').length;
+                const tile = document.createElement('button');
+                tile.type = 'button';
+                tile.className = 'stile';
+                tile.id = 'card-' + sec.id;
+                tile.dataset.stage = sec.id;
+                tile.setAttribute('aria-expanded', 'false');
+                tile.setAttribute('aria-controls', sec.id);
+                tile.innerHTML = `${cover ? `<img src="${sec.dataset.cover || cover.getAttribute('src')}" alt="" loading="lazy" width="480" height="300">` : ''}
+                    <span class="stile-body">
+                        <span class="stile-num">Stage ${pad(i + 1)}</span>
+                        <span class="stile-name">${title}</span>
+                        <span class="stile-sub">${sec.dataset.summary}</span>
+                        <span class="stile-meta"><span>${photos} photo${photos === 1 ? '' : 's'}</span>${chev}</span>
+                    </span>`;
+                grid.appendChild(tile);
+
+                // Each stage becomes a panel: a bar with its number and Close, and Previous/Next at the foot.
+                sec.classList.remove('band');
+                sec.hidden = true;
+                sec.setAttribute('role', 'region');
+                sec.setAttribute('aria-label', title);
+                sec.insertAdjacentHTML('afterbegin',
+                    `<div class="panel-bar"><span>Stage ${pad(i + 1)} of ${pad(total)}</span><button type="button" class="pill" data-close>Close</button></div>`);
+                const prev = sections[i - 1], next = sections[i + 1];
+                sec.insertAdjacentHTML('beforeend', `<div class="panel-nav">
+                    <button type="button" class="pill" data-go="${prev?.id ?? ''}"${prev ? '' : ' hidden'}>← ${prev?.querySelector('h2').textContent ?? ''}</button>
+                    <button type="button" class="pill next" data-go="${next?.id ?? ''}"${next ? '' : ' hidden'}>${next?.querySelector('h2').textContent ?? ''} →</button></div>`);
+                return tile;
+            });
+            sections.forEach(sec => grid.appendChild(sec));
+            build.hidden = false;
+
+            let current = null;
+            const place = () => {
+                if (!current) return;
+                const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+                const i = sections.findIndex(s => s.id === current);
+                tiles[Math.min(Math.floor(i / cols) * cols + cols - 1, tiles.length - 1)].after(document.getElementById(current));
+            };
+            const markNav = () => navLinks.forEach(a => a.hash === '#' + current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+
+            function openStage(id, { scroll = true } = {}) {
+                if (!sections.some(s => s.id === id)) return;
+                sections.forEach(s => s.hidden = s.id !== id);
+                tiles.forEach(t => t.setAttribute('aria-expanded', String(t.dataset.stage === id)));
+                current = id;
+                place();
+                markNav();
+                lightbox?.reload();
+                if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+                if (scroll) document.getElementById('card-' + id).scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+            }
+
+            function closeStage() {
+                const was = current;
+                current = null;
+                sections.forEach(s => s.hidden = true);
+                tiles.forEach(t => t.setAttribute('aria-expanded', 'false'));
+                markNav();
+                history.replaceState(null, '', location.pathname + location.search);
+                document.getElementById('card-' + was)?.focus();
+            }
+
+            grid.addEventListener('click', e => {
+                if (e.target.closest('[data-close]')) return closeStage();
+                const go = e.target.closest('[data-go]');
+                if (go) return openStage(go.dataset.go);
+                const tile = e.target.closest('.stile');
+                if (tile) tile.dataset.stage === current ? closeStage() : openStage(tile.dataset.stage, { scroll: false });
+            });
+            addEventListener('resize', place);
+
+            // The stage links in the header (and shared #links) open that stage.
+            document.addEventListener('click', e => {
+                const a = e.target.closest('a[href^="#"]');
+                const id = a?.getAttribute('href').slice(1);
+                if (id && sections.some(s => s.id === id)) { e.preventDefault(); openStage(id); }
+            });
+            addEventListener('hashchange', () => openStage(location.hash.slice(1)));
+            if (location.hash) openStage(location.hash.slice(1));
         })();
 
-        if (window.GLightbox) GLightbox({ selector: '.glightbox', touchNavigation: true, loop: true });
     </script>
 </body>
 
