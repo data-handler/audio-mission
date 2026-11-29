@@ -169,6 +169,16 @@ Start small and get one tool genuinely good before moving on.
   (horizontal right/left, vertical up/down; default horizontal right, as before) and the
   diffraction is worked out in that direction (`measurementAngles` in diffraction-link.js;
   `driverDiffraction` takes horizontal and vertical angles).
+- **Cabinet designer ports:** slot ports (width × height along a panel), tuned as the round
+  port of the same area with round-port end corrections (documented approximation; real slots
+  tune a little lower), displacement = channel + one divider panel. Port air speed from the
+  vented-box acoustic circuit (`ventedPortAirSpeed` in src/vented-box.js: port volume velocity
+  = Pg·Yd·Ys / (Yd+Yab+Yral+Ys), peak = √2 × RMS), using the driver and voltage of an imported
+  vented box modeller design; shows the peak, its frequency and the voltage that reaches the
+  ~17 m/s guide figure. Tested against the lossless volume-conservation identity.
+- **Known issue, not yet fixed:** the box modeller's "Cone excursion (peak...)" chart is
+  actually RMS (computed from the RMS drive voltage without √2), so it understates peak
+  excursion by a factor of √2 against Xmax.
 - **Diffraction "Explain this" panel:** see DIFFRACTION-NICE-TO-HAVE.md item 2. The model's
   listener-independent part is now `edgeGeometry` in `src/diffraction.js` (edgeArrivals is
   built on it; results unchanged, compared exactly). Per-arc contributions sum exactly to the

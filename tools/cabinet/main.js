@@ -6,8 +6,12 @@ import {
   portDisplacementL,
   portLengthMm,
   proportionWarnings,
+  slotEquivalentDiameterMm,
+  slotPortDisplacementL,
   solveDimensions,
 } from '../../src/cabinet.js';
+import { ventedPortAirSpeed } from '../../src/vented-box.js';
+import { logSpace } from '../../src/diffraction.js';
 import { layoutSheets, partsByThickness } from '../../src/sheet-layout.js';
 import { loadLibrary } from '../../src/project-library.js';
 import { createProjectLibraryPanel } from '../../src/project-library-panel.js';
@@ -23,8 +27,14 @@ const DEFAULT_PROJECT = {
   netL: 20,
   boxType: 'sealed',
   fbHz: 40,
+  portShape: 'round', // 'round' | 'slot'
   portDiameterMm: 70,
+  slotWidthMm: 200,
+  slotHeightMm: 25,
   portCount: 1,
+  // Driver and drive level from an imported vented box modeller design, for
+  // the port air speed (null until one is imported).
+  driverParams: null,
   portBothEndsFlanged: false,
   driverDisplacementL: 1,
   bracingL: 0.5,
@@ -53,7 +63,9 @@ const FIELD_GROUPS = [
     vented: true,
     fields: [
       { key: 'fbHz', label: 'Tuning, Fb (Hz)', min: 5, hint: 'From the box model' },
-      { key: 'portDiameterMm', label: 'Port inside diameter (mm)', min: 10, hint: 'Round ports. Wider ports are longer but quieter' },
+      { key: 'portDiameterMm', label: 'Port inside diameter (mm)', min: 10, shape: 'round', hint: 'Wider ports are longer but quieter' },
+      { key: 'slotWidthMm', label: 'Slot width (mm)', min: 10, shape: 'slot', hint: 'Across the box, usually the full inside width' },
+      { key: 'slotHeightMm', label: 'Slot height (mm)', min: 5, shape: 'slot', hint: 'The gap between the box wall and the divider panel' },
       { key: 'portCount', label: 'Number of ports', min: 1, step: 1, hint: 'All the same size' },
     ],
   },
@@ -122,6 +134,11 @@ function download(text, fileName, type) {
 
 const mm = (v) => v.toFixed(0);
 
+// A common rough guide: keep the peak air speed in a port under about 5% of
+// the speed of sound (~17 m/s), above which port noise (chuffing) tends to
+// become audible. Flared ports tolerate more, plain tubes less.
+const PORT_SPEED_LIMIT_MPS = 17;
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const svgEl = (tag, attrs = {}) => {
   const node = document.createElementNS(SVG_NS, tag);
@@ -171,6 +188,12 @@ function App() {
   boxTypeSelect.addEventListener('change', recompute);
   const flangedCheckbox = el('input', { type: 'checkbox', id: 'field-portBothEndsFlanged' });
   flangedCheckbox.addEventListener('change', recompute);
+  const portShapeSelect = el('select', { id: 'field-portShape' }, [
+    el('option', { value: 'round' }, 'Round (tube)'),
+    el('option', { value: 'slot' }, 'Slot (along a panel)'),
+  ]);
+  portShapeSelect.addEventListener('change', recompute);
+  const fieldLabels = {};
   const rotationCheckbox = el('input', { type: 'checkbox', id: 'field-allowRotation' });
   rotationCheckbox.addEventListener('change', recompute);
 
@@ -193,6 +216,19 @@ function App() {
     inputs.netL.value = box.vbL;
     boxTypeSelect.value = box.boxType === 'vented' ? 'vented' : 'sealed';
     if (box.boxType === 'vented') inputs.fbHz.value = box.fbHz;
+    project.driverParams =
+      box.boxType === 'vented'
+        ? {
+            source: box.name || 'untitled',
+            fsHz: box.fsHz,
+            qts: box.qts,
+            vasL: box.vasL,
+            blTm: box.blTm,
+            reOhm: box.reOhm,
+            sdCm2: box.sdCm2,
+            voltageV: box.voltageV,
+          }
+        : null;
     recompute();
     showMessage([`Took ${box.vbL} L${box.boxType === 'vented' ? ` and ${box.fbHz} Hz tuning` : ''} from “${box.name || 'untitled'}”.`]);
   });
@@ -209,7 +245,8 @@ function App() {
       });
       input.addEventListener('input', recompute);
       inputs[key] = input;
-      return el('label', [label, input, el('small.hint', hint)]);
+      fieldLabels[key] = el('label', [label, input, el('small.hint', hint)]);
+      return fieldLabels[key];
     });
     if (group.legend === 'Volume') {
       labels.unshift(el('label', ['Box type', boxTypeSelect]));
@@ -219,6 +256,7 @@ function App() {
       labels.push(el('label.checkbox', [rotationCheckbox, ' Panels may be turned sideways (no grain to follow, e.g. MDF)']));
     }
     if (group.vented) {
+      labels.unshift(el('label', ['Port shape', portShapeSelect]));
       labels.push(el('label.checkbox', [flangedCheckbox, ' Both port ends flanged (inner end flush with a panel or flared)']));
     }
     const fieldset = el('fieldset', [el('legend', group.legend), el('div.field-grid', labels)]);
@@ -408,6 +446,10 @@ function App() {
     project.allowRotation = rotationCheckbox.checked;
     project.cabinetCount = Math.max(1, Math.round(project.cabinetCount));
     project.portCount = Math.max(1, Math.round(project.portCount));
+    project.portShape = portShapeSelect.value;
+    for (const { key, shape } of FIELD_GROUPS.find((g) => g.vented).fields) {
+      if (shape) fieldLabels[key].style.display = shape === project.portShape ? '' : 'none';
+    }
     const portGroup = FIELD_GROUPS.find((g) => g.vented);
     portGroup.element.style.display = project.boxType === 'vented' ? '' : 'none';
     saveProject(project);
@@ -420,18 +462,45 @@ function App() {
 
       let portLength = null;
       let portVolume = 0;
+      let airSpeed = null;
       if (project.boxType === 'vented') {
+        const slot = project.portShape === 'slot';
+        // A slot is tuned as the round port of the same area (see src/cabinet.js).
+        const diameterMm = slot ? slotEquivalentDiameterMm(project.slotWidthMm, project.slotHeightMm) : project.portDiameterMm;
         portLength = portLengthMm({
           fbHz: project.fbHz,
           boxL: project.netL,
-          diameterMm: project.portDiameterMm,
+          diameterMm,
           count: project.portCount,
           bothEndsFlanged: project.portBothEndsFlanged,
         });
         if (portLength === null) {
-          warnings.push('This tuning is too high for a port this narrow (it would need to be shorter than nothing): use a wider port.');
+          warnings.push(`This tuning is too high for a port this ${slot ? 'small' : 'narrow'} (it would need to be shorter than nothing): use a bigger port.`);
         } else {
-          portVolume = portDisplacementL({ diameterMm: project.portDiameterMm, lengthMm: portLength, count: project.portCount });
+          portVolume = slot
+            ? project.portCount *
+              slotPortDisplacementL({ widthMm: project.slotWidthMm, heightMm: project.slotHeightMm, lengthMm: portLength, dividerMm: project.panelMm })
+            : portDisplacementL({ diameterMm: project.portDiameterMm, lengthMm: portLength, count: project.portCount });
+        }
+        const d = project.driverParams;
+        if (d) {
+          const freqs = logSpace(10, 300, 400);
+          const portAreaM2 = (project.portCount * Math.PI * (diameterMm / 1000) ** 2) / 4;
+          const speeds = ventedPortAirSpeed(freqs, {
+            fsHz: d.fsHz,
+            qts: d.qts,
+            vasL: d.vasL,
+            vbL: project.netL,
+            fbHz: project.fbHz,
+            blTm: d.blTm,
+            reOhm: d.reOhm,
+            sdM2: d.sdCm2 / 10000,
+            voltageV: d.voltageV,
+            portAreaM2,
+          });
+          let peak = 0;
+          for (let i = 1; i < speeds.length; i++) if (speeds[i] > speeds[peak]) peak = i;
+          airSpeed = { peakMps: speeds[peak], atHz: freqs[peak], voltageV: d.voltageV, limitVoltageV: (d.voltageV * PORT_SPEED_LIMIT_MPS) / speeds[peak] };
         }
       }
 
@@ -464,9 +533,23 @@ function App() {
           readoutItem(`Port length${project.portCount > 1 ? ' (each)' : ''}`, mm(portLength), 'mm'),
           readoutItem('Port displacement', litres(portVolume), 'L')
         );
+        if (project.portShape === 'slot') {
+          warnings.push('Slot ports are tuned here as a round port of the same area. A slot running along a panel tunes a little lower in practice, so it may end up a little shorter than this: build it, measure the tuning, and shorten it if the tuning comes out low.');
+        }
         const longest = Math.max(internal.width, internal.height, internal.depth);
         if (portLength > longest - 50) {
           warnings.push(`The port (${mm(portLength)} mm) is about as long as the box is big: it needs a bend, a slot port along a panel, or a narrower port.`);
+        }
+      }
+      if (airSpeed) {
+        readout.append(
+          readoutItem(`Peak port air speed at ${airSpeed.voltageV} V`, airSpeed.peakMps.toFixed(1), `m/s (${airSpeed.atHz.toFixed(0)} Hz)`),
+          readoutItem(`Reaches ${PORT_SPEED_LIMIT_MPS} m/s at`, airSpeed.limitVoltageV.toFixed(1), 'V')
+        );
+        if (airSpeed.peakMps > PORT_SPEED_LIMIT_MPS) {
+          warnings.push(
+            `At ${airSpeed.voltageV} V the air in the port peaks at ${airSpeed.peakMps.toFixed(1)} m/s, above the ~${PORT_SPEED_LIMIT_MPS} m/s where port noise (chuffing) usually becomes audible: use a bigger port (or more ports), or flare the ends.`
+          );
         }
       }
       const modes = axialModesHz(internal);
@@ -480,6 +563,11 @@ function App() {
       }
       warnings.push(...proportionWarnings(internal));
       for (const w of warnings) warningsBox.append(el('p.error-text', w));
+      if (project.boxType === 'vented' && !project.driverParams) {
+        warningsBox.append(el('p.hint', 'To see the port air speed, take the volume from a vented box modeller design (it brings the driver’s parameters and drive voltage with it).'));
+      } else if (project.boxType === 'vented') {
+        warningsBox.append(el('p.hint', `Port air speed uses the driver and ${project.driverParams.voltageV} V drive level from “${project.driverParams.source}” in the box modeller, with this net volume and tuning.`));
+      }
 
       cutListTotalHeading.textContent = `Total (${project.cabinetCount} cabinet${project.cabinetCount === 1 ? '' : 's'})`;
       cutListBody.replaceChildren(
@@ -511,6 +599,7 @@ function App() {
     for (const group of FIELD_GROUPS) for (const { key } of group.fields) inputs[key].value = project[key] ?? '';
     boxTypeSelect.value = project.boxType;
     flangedCheckbox.checked = project.portBothEndsFlanged;
+    portShapeSelect.value = project.portShape;
     rotationCheckbox.checked = project.allowRotation;
   }
 

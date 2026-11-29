@@ -121,3 +121,36 @@ test('excursion rises steeply below Fb (the port stops providing control)', () =
   const [wellBelow] = ventedBoxExcursionMm([excursionParams.fbHz / 4], excursionParams);
   assert.ok(wellBelow > atFb * 10, `expected a steep rise below Fb, got ${wellBelow} vs dip ${atFb}`);
 });
+
+// ---- Port air speed ----
+import { ventedPortAirSpeed as portSpeed, ventedBoxExcursionMm as excursionMm } from '../src/vented-box.js';
+
+const portCase = { fsHz: 30, qts: 0.35, vasL: 60, vbL: 35, fbHz: 38, blTm: 7, reOhm: 6, sdM2: 0.0133, voltageV: 2.83, portAreaM2: Math.PI * 0.035 ** 2 };
+
+test('port air speed: the port carries the cone’s volume velocity times 1 / |1 - (f/fb)^2| in a lossless box', () => {
+  // Volume is conserved at the box node; with no leakage the box air spring
+  // and the port's air mass split the cone's flow in that ratio.
+  for (const f of [15, 25, 60, 120]) {
+    const coneRmsMm = excursionMm([f], portCase)[0];
+    const coneVolumeVelocity = 2 * Math.PI * f * portCase.sdM2 * (coneRmsMm / 1000);
+    const expectedPeak = (Math.SQRT2 * coneVolumeVelocity) / Math.abs(1 - (f / portCase.fbHz) ** 2) / portCase.portAreaM2;
+    const got = portSpeed([f], portCase)[0];
+    assert.ok(Math.abs(got / expectedPeak - 1) < 1e-6, `${f} Hz: ${got} vs ${expectedPeak}`);
+  }
+});
+
+test('port air speed peaks near the tuning frequency and stays finite there', () => {
+  const freqs = Array.from({ length: 400 }, (_, i) => 10 * 1.01 ** i);
+  const speeds = portSpeed(freqs, portCase);
+  let peak = 0;
+  for (let i = 1; i < speeds.length; i++) if (speeds[i] > speeds[peak]) peak = i;
+  assert.ok(Math.abs(freqs[peak] / portCase.fbHz - 1) < 0.1, `peak at ${freqs[peak]} Hz`);
+  assert.ok(Number.isFinite(portSpeed([portCase.fbHz], portCase)[0]));
+});
+
+test('port air speed scales with voltage and inversely with port area', () => {
+  const a = portSpeed([40], portCase)[0];
+  assert.ok(Math.abs(portSpeed([40], { ...portCase, voltageV: 5.66 })[0] / a - 2) < 1e-9);
+  assert.ok(Math.abs(portSpeed([40], { ...portCase, portAreaM2: portCase.portAreaM2 * 2 })[0] / a - 0.5) < 1e-9);
+  assert.throws(() => portSpeed([40], { ...portCase, portAreaM2: 0 }));
+});

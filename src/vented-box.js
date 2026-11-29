@@ -142,3 +142,45 @@ export function ventedBoxExcursionMm(frequenciesHz, params) {
   }
   return excursionMm;
 }
+
+/**
+ * Peak air speed in the port (m/s) for a constant sine drive at the given
+ * RMS voltage, from the same acoustic circuit as ventedBoxExcursionMm: the
+ * box pressure is the driver's volume velocity over everything on the box
+ * side (box compliance, leakage, port), and the port's volume velocity is
+ * that pressure times the port's admittance. Divided by the port's total
+ * cross-section and multiplied by sqrt(2) for the peak of the sine. Even
+ * with a lossless box it stays finite at Fb, where the driver's own
+ * impedance limits it.
+ * @param {number[]|Float64Array} frequenciesHz
+ * @param {object} params - ventedBoxExcursionMm params, plus:
+ * @param {number} params.portAreaM2 - total port cross-section (all ports together)
+ */
+export function ventedPortAirSpeed(frequenciesHz, params) {
+  ventedBoxAlignment(params);
+  const { fsHz, qts, vasL, vbL, fbHz, qLeakage = DEFAULT_LEAKAGE_Q, blTm, reOhm, sdM2, voltageV, portAreaM2 } = params;
+  if (!(portAreaM2 > 0)) throw new Error('Port area must be positive');
+  const rhoC2 = AIR_DENSITY_KG_M3 * SPEED_OF_SOUND_MPS * SPEED_OF_SOUND_MPS;
+  const Cas = vasL / 1000 / rhoC2;
+  const Cab = vbL / 1000 / rhoC2;
+  const omegaS = 2 * Math.PI * fsHz;
+  const Mas = 1 / (omegaS * omegaS * Cas);
+  const Ras = (omegaS * Mas) / qts;
+  const omegaB = 2 * Math.PI * fbHz;
+  const Map = 1 / (omegaB * omegaB * Cab);
+  const Ral = qLeakage / (omegaB * Cab);
+  const drivingPressure = (blTm * voltageV) / (reOhm * sdM2);
+
+  const speed = new Float64Array(frequenciesHz.length);
+  for (let i = 0; i < frequenciesHz.length; i++) {
+    const omega = 2 * Math.PI * frequenciesHz[i];
+    const Zd = complexAdd(complexAdd([Ras, 0], imaginary(omega * Mas)), complexInv(imaginary(omega * Cas)));
+    const Yd = complexInv(Zd);
+    const Ys = complexInv(imaginary(omega * Map));
+    const boxSide = complexAdd(imaginary(omega * Cab), complexAdd([1 / Ral, 0], Ys));
+    // Port volume velocity: Pg * Yd * Ys / (Yd + Yab + Yral + Ys)
+    const portVolumeVelocity = complexDiv(complexMul([drivingPressure, 0], complexMul(Yd, Ys)), complexAdd(Yd, boxSide));
+    speed[i] = (Math.SQRT2 * complexMagnitude(portVolumeVelocity)) / portAreaM2;
+  }
+  return speed;
+}

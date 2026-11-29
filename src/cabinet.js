@@ -132,3 +132,22 @@ export function cutList({ external, panelMm, baffleMm }) {
     { part: 'Top and bottom', count: 2, lengthMm: external.width - 2 * panelMm, widthMm: between, thicknessMm: panelMm },
   ];
 }
+
+/**
+ * Diameter of the round port with the same cross-section as a slot port.
+ * Slot ports are tuned here as that round port - the same air mass per unit
+ * length - with round-port end corrections. That's a common approximation;
+ * a slot running along a panel has slightly larger end corrections in
+ * reality, so it tunes a little lower: measure the built port and shorten it if the tuning is low.
+ */
+export function slotEquivalentDiameterMm(widthMm, heightMm) {
+  return 2 * Math.sqrt((widthMm * heightMm) / Math.PI);
+}
+
+/**
+ * Volume (L) a slot port takes inside the box: the air channel plus one
+ * divider panel (the box wall forms its other side).
+ */
+export function slotPortDisplacementL({ widthMm, heightMm, lengthMm, dividerMm }) {
+  return (widthMm * (heightMm + dividerMm) * lengthMm) / MM3_PER_L;
+}
