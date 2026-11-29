@@ -585,27 +585,123 @@ footer {
 
 .tool-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
+@media (max-width: 600px) {
+  .tool-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tool cards, in the same style as the other Audio Mission sites: a preview
+   on top, then the tool's name, a one-line summary and an Open tool footer.
+   The whole card is the link. */
 .tool-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--color-panel);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.tool-card h2 {
-  margin-top: 0;
+.tool-card:hover {
+  color: var(--color-ink);
+  border-color: var(--color-ink-muted);
 }
-.tool-card p {
+.tool-card:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.tool-card:hover .tool-open {
+  color: var(--color-accent-strong);
+}
+.tool-card:hover .tool-open svg {
+  translate: 3px 0;
+}
+
+.tool-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 12 / 5;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+.tool-preview path,
+.tool-preview circle {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tool-preview .grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+.tool-preview .trace {
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+}
+.tool-preview .alt {
+  stroke: var(--color-ink-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.tool-body {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  padding: 0.9rem 1.1rem 1rem;
+}
+.tool-tags {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--color-ink-muted);
-  flex-grow: 1;
 }
-.tool-card .button-like,
-.tool-card button {
-  align-self: flex-start;
+.tool-name {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.2;
 }
+.tool-summary {
+  color: var(--color-ink-muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.tool-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--color-accent-strong);
+}
+.tool-open svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate 0.15s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tool-card,
+  .tool-open svg {
+    transition: none;
+  }
+}
+
 .button-like {
   display: inline-block;
   text-decoration: none;
