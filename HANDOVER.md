@@ -108,7 +108,15 @@ Start small and get one tool genuinely good before moving on.
   Baffle shapes: rectangle (with optional rounded outline corners) and ellipse/circle. The
   edge model now works on any closed polygon outline; rectangles give bit-identical results
   to before. Validated against the closed-form centred-driver-on-a-circle case. Edge-profile
-  roundovers/chamfers (the 3D edge, not the outline) are still not modelled.
+  roundovers/chamfers (the 3D edge, not the outline) were added next: see below.
+  Edge profiles: sharp, roundover (radius) or 45° chamfer (size), applied all round. This is
+  our own extension of Vanderkooy's model, not from a paper: the edge's half-strength source
+  is split across the profile's bends in proportion to each bend's turning angle (two equal
+  bends for a chamfer, up to 16 round a roundover), with surface paths round the profile.
+  Keeps the -6.02 dB LF limit; smooths ripple where the profile is a sizeable fraction of a
+  wavelength. Closed-form test for a chamfered circle. Needs validating against VituixCAD /
+  measurements before quoting numbers. Edge sources are now pooled and binned by path length
+  (1/64 of the shortest wavelength) for speed; binned vs exact agree to < 0.001 dB.
 - **Box modeller (item 2):** sealed box is complete (response + cone excursion, both
   validated). Vented box is now complete too: response validated against the standard
   4th-order Butterworth filter coefficients independent of Small's own paper, and cone

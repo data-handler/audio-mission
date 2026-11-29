@@ -4,6 +4,7 @@ import {
   baffleDiffractionDb,
   baffleDiffractionResponse,
   baffleOutline,
+  edgeProfileBends,
   listenerPosition,
   logSpace,
   pointInPolygon,
@@ -274,4 +275,106 @@ test('rejects a driver centre that is off a curved baffle', () => {
     () => baffleDiffractionDb([100], { baffleShape: 'ellipse', baffleWidthM: 0.3, baffleHeightM: 0.3, driverOffsetXM: 0.02, driverOffsetYM: 0.02 }),
     /off the baffle/
   );
+});
+
+// ---- Edge profiles (roundover / chamfer) ----
+
+const circle = { baffleShape: 'ellipse', baffleWidthM: 0.3, baffleHeightM: 0.3, driverOffsetXM: 0.15, driverOffsetYM: 0.15 };
+
+function rippleSpread(params, lo = 300, hi = 10000) {
+  const g = baffleDiffractionDb(logSpace(lo, hi, 600), params);
+  return Math.max(...g) - Math.min(...g);
+}
+
+test('edge profile bend shares sum to 1 and the profile geometry is right', () => {
+  for (const [profile, size] of [['sharp', 0], ['chamfer', 0.02], ['roundover', 0.005], ['roundover', 0.05]]) {
+    const { bends } = edgeProfileBends(profile, size);
+    assert.ok(Math.abs(bends.reduce((a, b) => a + b.share, 0) - 1) < 1e-12, profile);
+  }
+  const round = edgeProfileBends('roundover', 0.02);
+  for (const b of round.bends) {
+    // Every bend lies on the quarter circle centred R in and R back.
+    assert.ok(Math.abs(Math.hypot(0.02 - b.inset, 0.02 - b.depth) - 0.02) < 1e-12);
+  }
+  assert.throws(() => edgeProfileBends('ogee', 0.01));
+});
+
+test('centred point source on a chamfered circle matches the closed-form result', () => {
+  // Two bends, each a quarter strength: the chamfer's front corner at radius
+  // a - C on the face, and its back corner at radius a, C behind the face.
+  const a = 0.15;
+  const c = 0.02;
+  const r = 1;
+  const d1 = (a - c) + Math.hypot(a - c, r) - r;
+  const d2 = (a - c) + c * Math.SQRT2 + Math.hypot(a, r + c) - r;
+  const freqs = logSpace(50, 10000, 300);
+  const gains = baffleDiffractionDb(freqs, { ...circle, edgeProfile: 'chamfer', edgeProfileSizeM: c });
+  for (let i = 0; i < freqs.length; i++) {
+    const k = (2 * Math.PI * freqs[i]) / 343;
+    const re = 1 - 0.25 * Math.cos(k * d1) - 0.25 * Math.cos(k * d2);
+    const im = 0.25 * Math.sin(k * d1) + 0.25 * Math.sin(k * d2);
+    const expected = 10 * Math.log10(re * re + im * im);
+    assert.ok(Math.abs(gains[i] - expected) < 0.02, `${freqs[i]} Hz: ${gains[i]} vs ${expected} dB`);
+  }
+});
+
+test('roundovers and chamfers keep the -6.02 dB low-frequency limit', () => {
+  for (const [edgeProfile, edgeProfileSizeM] of [['roundover', 0.03], ['chamfer', 0.03]]) {
+    const [gain] = baffleDiffractionDb([5], { ...square, edgeProfile, edgeProfileSizeM });
+    assert.ok(Math.abs(gain + 6.02) < 0.05, `${edgeProfile}: ${gain}`);
+  }
+});
+
+test('a tiny roundover or chamfer converges to the sharp edge', () => {
+  const freqs = logSpace(100, 10000, 100);
+  const sharp = baffleDiffractionDb(freqs, square);
+  for (const edgeProfile of ['roundover', 'chamfer']) {
+    const tiny = baffleDiffractionDb(freqs, { ...square, edgeProfile, edgeProfileSizeM: 0.0002 });
+    for (let i = 0; i < freqs.length; i++) assert.ok(Math.abs(sharp[i] - tiny[i]) < 0.1, `${edgeProfile} at ${freqs[i]} Hz`);
+  }
+});
+
+test('bigger roundovers smooth the ripple more', () => {
+  const spreads = [0, 0.01, 0.025, 0.05].map((size) => rippleSpread({ ...circle, edgeProfile: 'roundover', edgeProfileSizeM: size }));
+  for (let i = 1; i < spreads.length; i++) {
+    assert.ok(spreads[i] < spreads[i - 1], `radius step ${i}: ${spreads[i]} should be < ${spreads[i - 1]}`);
+  }
+});
+
+test('a roundover mostly affects frequencies where it is a sizeable part of a wavelength', () => {
+  // A 20 mm roundover is 1/17 of a wavelength at 1 kHz but a full wavelength
+  // at 17 kHz: the change it makes should be small low down and large high up.
+  const params = { ...square, driverDiameterM: 0 };
+  const lowSharp = rippleSpread(params, 200, 800);
+  const lowRound = rippleSpread({ ...params, edgeProfile: 'roundover', edgeProfileSizeM: 0.02 }, 200, 800);
+  const highSharp = rippleSpread(params, 5000, 15000);
+  const highRound = rippleSpread({ ...params, edgeProfile: 'roundover', edgeProfileSizeM: 0.02 }, 5000, 15000);
+  assert.ok(Math.abs(lowSharp - lowRound) < 0.5, `low band: ${lowSharp} vs ${lowRound}`);
+  assert.ok(highRound < highSharp * 0.6, `high band: ${highRound} vs ${highSharp}`);
+});
+
+test('a chamfer smooths the ripple too', () => {
+  assert.ok(rippleSpread({ ...circle, edgeProfile: 'chamfer', edgeProfileSizeM: 0.03 }) < rippleSpread(circle));
+});
+
+test('rejects an edge profile too big for the baffle', () => {
+  assert.throws(() => baffleDiffractionDb([100], { ...square, edgeProfile: 'roundover', edgeProfileSizeM: 0.15 }), /too big/);
+});
+
+test('path-length binning matches the exact sum to well under 0.01 dB', () => {
+  const freqs = logSpace(20, 20000, 300);
+  for (const extra of [
+    {},
+    { horizontalAngleDeg: 45, verticalAngleDeg: 10 },
+    { edgeProfile: 'roundover', edgeProfileSizeM: 0.04 },
+    { edgeProfile: 'chamfer', edgeProfileSizeM: 0.02 },
+  ]) {
+    const params = { baffleWidthM: 0.3, baffleHeightM: 0.5, driverOffsetXM: 0.12, driverOffsetYM: 0.15, driverDiameterM: 0.13, ...extra };
+    const fast = baffleDiffractionResponse(freqs, params);
+    const exact = baffleDiffractionResponse(freqs, { ...params, binned: false });
+    for (let i = 0; i < freqs.length; i++) {
+      assert.ok(Math.abs(fast.gainDb[i] - exact.gainDb[i]) < 0.01, `${JSON.stringify(extra)} at ${freqs[i]} Hz`);
+      assert.ok(Math.abs(fast.phaseDeg[i] - exact.phaseDeg[i]) < 0.1, `${JSON.stringify(extra)} phase at ${freqs[i]} Hz`);
+    }
+  }
 });
