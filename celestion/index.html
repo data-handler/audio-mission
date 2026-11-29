@@ -443,6 +443,7 @@
                 <nav class="sections" aria-label="Site sections">
                     <a href="/ax2-clone/" title="Audio Note AX-2 clone build log">AX-2 build</a>
                     <a href="/celestion/" title="Celestion SL series: drivers, T numbers and spare parts" aria-current="page">Celestion SL</a>
+                    <a href="/restorations/" title="Vintage speakers brought back to life">Restorations</a>
                     <a href="/tools/" title="Free browser-based speaker design tools">Design tools</a>
                 </nav>
                 <div class="theme" role="group" aria-label="Colour theme">
@@ -570,6 +571,7 @@
                 <a href="/">Home</a>
                 <a href="/ax2-clone/">AX-2 build</a>
                 <a href="/celestion/">Celestion SL series</a>
+                <a href="/restorations/">Restorations</a>
                 <a href="/tools/">Speaker design tools</a>
                 <a href="#top">Back to top ↑</a>
             </nav>
@@ -620,7 +622,7 @@
                 const size = [p.size, p.value, p.dcr && `DCR ${p.dcr}`].filter(Boolean).map(esc).join('<br>');
                 const links = [
                     ...(p.photos?.length ? [`<a href="#${esc(p.models?.[0]?.model)}">${p.photos.length} photo${p.photos.length > 1 ? 's' : ''} on the ${esc(modelName(p.models?.[0]?.model))} card →</a>`] : []),
-                    ...(p.links || []).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`),
+                    ...(p.links || []).map(l => l.url.startsWith('/') ? `<a href="${esc(l.url)}">${esc(l.label)} →</a>` : `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`),
                 ];
                 const details = `${p.notes ? `<p>${esc(p.notes)}</p>` : ''}${links.length ? `<div class="details-links">${links.join('')}</div>` : ''}<p class="src">Source: ${esc(p.source)}</p>`;
                 const text = [p.number, p.type, p.size, p.value, p.category,
@@ -739,6 +741,7 @@
                     x ? block('Crossover', `<p><strong>HF:</strong> ${esc(x.hf)}</p><p><strong>Bass:</strong> ${esc(x.bass)}</p>${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}`) : '',
                     spares.length ? block('Spare parts', plist(spares)) : '',
                     m.notes ? block('Notes', `<p>${esc(m.notes)}</p>`) : '',
+                    m.restoration ? block('Restoration', `<p><a href="${esc(m.restoration.url)}">${esc(m.restoration.label)} →</a></p>`) : '',
                 ].join('');
                 const cols = [col1, col2, col3].filter(Boolean);
                 const body = cols.length

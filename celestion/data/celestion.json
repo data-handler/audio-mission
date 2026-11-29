@@ -99,7 +99,11 @@
       "spec_sheet": null,
       "specs": {},
       "crossover": null,
-      "notes": null
+      "notes": null,
+      "restoration": {
+        "label": "How I restored my pair",
+        "url": "/restorations/celestion-100/"
+      }
     }
   ],
   "parts": [
@@ -115,13 +119,17 @@
           "role": "HF unit"
         }
       ],
-      "notes": "The magnet stamp reads \"?8 M?A 4279 1?\" (some characters faint; the 7 looks like a 1 in the photo), with no T prefix: the same layout as the woofer's \"26LA 4280 16\". 4279 is taken as the part number (T4279 in Celestion's usual form). The tweeter and woofer numbers are consecutive (4279 and 4280), as with the SL6S's T3901 and T3902. Newer bold \"Celestion, Ipswich England\" label, as on the 4280. Silver metal dome with a black fabric surround and flat lead-out strips. Stereophile's specifications list the Celestion 100 tweeter as a 32 mm (1¼\") aluminium dome (from a search summary; page not checked).",
+      "notes": "The magnet stamp reads \"?8 M?A 4279 1?\" (some characters faint; the 7 looks like a 1 in the photo), with no T prefix: the same layout as the woofer's \"26LA 4280 16\". 4279 is taken as the part number (T4279 in Celestion's usual form). The tweeter and woofer numbers are consecutive (4279 and 4280), as with the SL6S's T3901 and T3902. Newer bold \"Celestion, Ipswich England\" label, as on the 4280. Silver metal dome with a black fabric surround and flat lead-out strips. Stereophile's specifications list the Celestion 100 tweeter as a 32 mm (1¼\") aluminium dome (from a search summary; page not checked). One dome on my pair had two dents (a deep crease and a smaller dent near the edge); I eased them out from behind with a cotton bud, gently rubbing over the area many times.",
       "confirmed": false,
       "source": "Magnet stamp on my own Celestion 100 tweeter; part number inferred from the stamp",
       "links": [
         {
           "label": "Stereophile: Celestion 100 specifications",
           "url": "https://www.stereophile.com/content/celestion-100-loudspeaker-specifications"
+        },
+        {
+          "label": "Restoration: easing out the dented dome",
+          "url": "/restorations/celestion-100/#tweeter"
         }
       ],
       "photos": [

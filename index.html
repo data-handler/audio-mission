@@ -49,8 +49,8 @@
         .head h2 { font-size: var(--step-2) }
         .head p { margin: 0; color: var(--muted); font-size: .95rem }
 
-        .areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem }
-        @media (max-width: 900px) { .areas { grid-template-columns: 1fr } }
+        .areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem }
+        @media (max-width: 700px) { .areas { grid-template-columns: 1fr } }
 
         .area {
             display: grid;
@@ -124,6 +124,7 @@
                 <nav class="sections" aria-label="Site sections">
                     <a href="/ax2-clone/" title="Audio Note AX-2 clone build log">AX-2 build</a>
                     <a href="/celestion/" title="Celestion SL series: drivers, T numbers and spare parts">Celestion SL</a>
+                    <a href="/restorations/" title="Vintage speakers brought back to life">Restorations</a>
                     <a href="/tools/" title="Free browser-based speaker design tools">Design tools</a>
                 </nav>
                 <div class="theme" role="group" aria-label="Colour theme">
@@ -144,7 +145,7 @@
                 <div class="eyebrow">DIY loudspeakers</div>
                 <h1>Building, restoring and <em>designing speakers</em></h1>
                 <p class="lede">A full build log of an Audio Note AX-2 clone, a part-number reference for the Celestion
-                    SL series, and free browser-based tools for designing your own.</p>
+                    SL series, vintage pairs restored, and free browser-based tools for designing your own.</p>
             </div>
         </div>
 
@@ -170,6 +171,16 @@
                             <p>Driver T numbers, spare parts and original spec sheets for the SL range and the
                                 Celestion 100, every entry traced to its source.</p>
                             <span class="go">Look up a part<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                        </div>
+                    </a>
+                    <a class="area" href="/restorations/">
+                        <div class="area-media"><img src="/restorations/celestion-100/img/after-pair-front-sm.webp" alt="" width="360" height="480" decoding="async"></div>
+                        <div class="area-body">
+                            <div class="eyebrow">Restorations</div>
+                            <h2>Vintage speakers, brought back</h2>
+                            <p>Pairs I've restored, with before and after photos. First up: a 1992 pair of Celestion 100s,
+                                refinished and with a dented tweeter dome repaired.</p>
+                            <span class="go">See the restorations<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
                         </div>
                     </a>
                     <a class="area" href="/tools/">
@@ -214,6 +225,7 @@
             <nav aria-label="Footer">
                 <a href="/ax2-clone/">AX-2 build</a>
                 <a href="/celestion/">Celestion SL series</a>
+                <a href="/restorations/">Restorations</a>
                 <a href="/tools/">Speaker design tools</a>
             </nav>
         </div>
