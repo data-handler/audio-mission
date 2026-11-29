@@ -90,3 +90,17 @@ test('cut list panels add up to exactly the wood in the box', () => {
   const shell = external.width * external.height * external.depth - internal.width * internal.height * internal.depth;
   close(wood, shell, 1e-6);
 });
+
+// ---- Slot ports ----
+import { slotEquivalentDiameterMm, slotPortDisplacementL } from '../src/cabinet.js';
+
+test('a slot is tuned as the round port of the same area', () => {
+  const d = slotEquivalentDiameterMm(200, 25);
+  close((Math.PI * d * d) / 4, 200 * 25, 1e-9);
+  // Same area, same tuning maths: a 200 x 25 mm slot needs the same length as that round port.
+  close(portLengthMm({ fbHz: 38, boxL: 35, diameterMm: d }), portLengthMm({ fbHz: 38, boxL: 35, diameterMm: slotEquivalentDiameterMm(25, 200) }), 1e-9);
+});
+
+test('slot displacement counts the channel and one divider panel', () => {
+  close(slotPortDisplacementL({ widthMm: 200, heightMm: 25, lengthMm: 300, dividerMm: 18 }), (200 * 43 * 300) / 1e6, 1e-12);
+});
