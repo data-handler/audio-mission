@@ -5,7 +5,9 @@ import {
   addDiffraction,
   cachedDriverDiffraction,
   diffractionChoices,
+  isCopyLink,
   makeLink,
+  measurementAngles,
   resolveLink,
 } from '../src/diffraction-link.js';
 import { defaultDiffractionProject, driverDiffraction } from '../src/diffraction-project.js';
@@ -53,12 +55,41 @@ test('a link follows the latest saved version, and falls back to its stored copy
   assert.equal(resolveLink(null, records, null), null);
 });
 
-test('the current-design link uses the diffraction tool’s autosave when present', () => {
-  const link = makeLink(diffractionChoices([], twoWay)[0]);
-  const moved = structuredClone(twoWay);
-  moved.baffleWidthMm = 260;
-  assert.equal(resolveLink(link, [], moved).design.baffleWidthMm, 260);
-  assert.equal(resolveLink(link, [], null).from, 'stored');
+test('taking the diffraction tool’s current design makes a fixed copy that doesn’t follow it', () => {
+  const choice = diffractionChoices([], { ...twoWay, name: 'Bookshelf draft' })[0];
+  assert.match(choice.designName, /^Copy of the diffraction tool’s current design \(Bookshelf draft\)$/);
+  const link = makeLink(choice);
+  assert.equal(link.designName, 'copy of Bookshelf draft');
+  assert.ok(isCopyLink(link));
+  assert.notEqual(link.sourceId, choice.sourceId, 'a copy never matches the current-design choice again');
+  assert.ok(!isCopyLink(makeLink(diffractionChoices(records, null)[0])));
+  // Something else opened in the diffraction tool later: the link keeps its copy.
+  const other = { ...structuredClone(twoWay), name: 'Something else', baffleWidthMm: 400 };
+  const resolved = resolveLink(link, [], other);
+  assert.equal(resolved.from, 'stored');
+  assert.equal(resolved.design.baffleWidthMm, twoWay.baffleWidthMm);
+});
+
+test('measurement planes map onto the model’s listening angles', () => {
+  assert.deepEqual(measurementAngles('right', 30), { horizontalAngleDeg: 30, verticalAngleDeg: 0 });
+  assert.deepEqual(measurementAngles('left', 30), { horizontalAngleDeg: -30, verticalAngleDeg: 0 });
+  assert.deepEqual(measurementAngles('up', 30), { horizontalAngleDeg: 0, verticalAngleDeg: 30 });
+  assert.deepEqual(measurementAngles('down', 30), { horizontalAngleDeg: 0, verticalAngleDeg: -30 });
+  assert.deepEqual(measurementAngles(undefined, 15), measurementAngles('right', 15), 'older links default to horizontal, right');
+  assert.equal(makeLink(diffractionChoices(records, null)[0]).plane, 'right');
+});
+
+test('vertical and horizontal diffraction differ for a driver off-centre vertically, and are cached separately', () => {
+  // The default woofer sits low on a tall baffle: up and down aren't the same as left and right.
+  const freqs = logSpace(300, 5000, 60);
+  const right = cachedDriverDiffraction(twoWay, 1, freqs, measurementAngles('right', 40));
+  const up = cachedDriverDiffraction(twoWay, 1, freqs, measurementAngles('up', 40));
+  const down = cachedDriverDiffraction(twoWay, 1, freqs, measurementAngles('down', 40));
+  const differs = (a, b) => a.gainDb.some((v, i) => Math.abs(v - b.gainDb[i]) > 0.3);
+  assert.ok(differs(right, up));
+  assert.ok(differs(up, down));
+  const direct = driverDiffraction(twoWay, 1, freqs, { verticalAngleDeg: 40 });
+  assert.deepEqual(Array.from(up.gainDb), Array.from(direct.gainDb));
 });
 
 test('adding diffraction adds dB and phase point by point', () => {

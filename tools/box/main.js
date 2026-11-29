@@ -5,7 +5,7 @@ import { sealedBoxAlignment, sealedBoxResponseDb, sealedBoxExcursionMm } from '.
 import { ventedBoxAlignment, ventedBoxResponseDb, ventedBoxExcursionMm } from '../../src/vented-box.js';
 import { chartTheme } from '../../src/chart-theme.js';
 import { baffleStepDb, baffleStepMidpointHz, combineDb, simpleBaffleDesign } from '../../src/box-baffle.js';
-import { diffractionChoices, makeLink, resolveLink } from '../../src/diffraction-link.js';
+import { diffractionChoices, isCopyLink, makeLink, resolveLink } from '../../src/diffraction-link.js';
 import { loadDiffractionSources } from '../../src/diffraction-sources.js';
 import { createProjectLibraryPanel } from '../../src/project-library-panel.js';
 
@@ -160,13 +160,16 @@ function App() {
     const link = project.diffraction;
     const key = link ? `${link.sourceId}#${link.driverIndex}` : '';
     if (link && !designChoices.some((c) => c.key === key)) {
-      options.push(el('option', { value: key }, `${link.designName} — ${link.driverName} (copy stored in this project)`));
+      const suffix = isCopyLink(link) ? '' : ' (copy stored in this project)';
+      options.push(el('option', { value: key }, `${link.designName} — ${link.driverName}${suffix}`));
     }
     designSelect.replaceChildren(...options);
     designSelect.value = key;
-    designStatus.textContent = link
-      ? 'Uses this driver’s position, the baffle’s shape and edge from that design. Changes you save there are picked up when you come back to this tab.'
-      : 'Lets you include roundovers, chamfers and other baffle shapes.';
+    designStatus.textContent = !link
+      ? 'Lets you include roundovers, chamfers and other baffle shapes. Saved designs stay in step with later saves; the current design is copied as it is now.'
+      : isCopyLink(link)
+        ? `Uses a fixed copy of “${link.design.name || 'an untitled design'}”, taken when you picked it — later changes in the diffraction tool don’t affect it. To keep them in step, save the design there and pick the saved one here.`
+        : 'Uses this driver’s position, the baffle’s shape and edge from that saved design. Changes you save to it are picked up when you come back to this tab.';
   }
   designSelect.addEventListener('focus', refreshDesignChoices);
   designSelect.addEventListener('change', () => {
@@ -458,6 +461,19 @@ function App() {
   );
 
   recompute();
+
+  // Another tab changed this tool's design (e.g. the cabinet designer's
+  // "use this baffle" button, or this tool open twice): take it on, rather
+  // than overwriting it with this tab's older copy on the next edit.
+  window.addEventListener('storage', (event) => {
+    if (event.key !== 'box-project' || !event.newValue || event.newValue === JSON.stringify(project)) return;
+    try {
+      const parsed = JSON.parse(event.newValue);
+      if (parsed.kind === KIND) applyProject(parsed);
+    } catch {
+      // ignore an unreadable value; this tab keeps its own design
+    }
+  });
 }
 
 App();

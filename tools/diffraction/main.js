@@ -844,6 +844,19 @@ function App() {
   mount(document.getElementById('app'), root);
   fillAllInputs();
   recompute();
+
+  // Another tab changed this tool's design (e.g. the cabinet designer's
+  // "use this baffle" button, or this tool open twice): take it on, rather
+  // than overwriting it with this tab's older copy on the next edit.
+  window.addEventListener('storage', (event) => {
+    if (event.key !== 'diffraction-project' || !event.newValue || event.newValue === JSON.stringify(project)) return;
+    try {
+      const parsed = JSON.parse(event.newValue);
+      if (parsed.kind === KIND) applyProject(parsed);
+    } catch {
+      // ignore an unreadable value; this tab keeps its own design
+    }
+  });
 }
 
 App();

@@ -160,6 +160,15 @@ Start small and get one tool genuinely good before moving on.
   shorter leftover), allowing for kerf and edge trim, optional no-rotation for grain.
   `src/sheet-layout.js`, tested for no overlaps / kerf gaps / staying on the sheet, all parts
   placed, and sheet count within one of the area lower bound on a mixed case.
+- **Cross-tool fixes:** (1) the diffraction tool and box modeller listen for `storage`
+  events, so a change written by another tab (the cabinet designer's "use this baffle", or
+  the same tool open twice) is taken on rather than overwritten by the older copy on the next
+  edit. (2) Picking the diffraction tool's *current* design in the crossover/box tools now
+  makes a fixed copy with its own id (`copy-…`); only *saved* designs follow later saves.
+  (3) Crossover links store which way the driver's off-axis measurements were taken
+  (horizontal right/left, vertical up/down; default horizontal right, as before) and the
+  diffraction is worked out in that direction (`measurementAngles` in diffraction-link.js;
+  `driverDiffraction` takes horizontal and vertical angles).
 - **Diffraction "Explain this" panel:** see DIFFRACTION-NICE-TO-HAVE.md item 2. The model's
   listener-independent part is now `edgeGeometry` in `src/diffraction.js` (edgeArrivals is
   built on it; results unchanged, compared exactly). Per-arc contributions sum exactly to the

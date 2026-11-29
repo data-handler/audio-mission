@@ -11,7 +11,16 @@ import { powerResponseDb, nearestAngleIndex } from '../../src/directivity.js';
 import { chartTheme, seriesCssColor } from '../../src/chart-theme.js';
 import { createProjectLibraryPanel } from '../../src/project-library-panel.js';
 import { loadDiffractionSources as diffractionSources } from '../../src/diffraction-sources.js';
-import { addDiffraction, cachedDriverDiffraction, diffractionChoices, makeLink, resolveLink } from '../../src/diffraction-link.js';
+import {
+  OFF_AXIS_PLANES,
+  addDiffraction,
+  cachedDriverDiffraction,
+  diffractionChoices,
+  isCopyLink,
+  makeLink,
+  measurementAngles,
+  resolveLink,
+} from '../../src/diffraction-link.js';
 
 const SCHEMA_VERSION = 2;
 const KIND = 'crossover';
@@ -149,7 +158,12 @@ function computeFilteredResponse(driver, frdText, angleDeg = 0) {
   // Optional baffle diffraction from a diffraction-tool design, at the angle
   // this response was measured at (0 for the main on-axis response).
   if (driver.diffraction?.design) {
-    const diffraction = cachedDriverDiffraction(driver.diffraction.design, driver.diffraction.driverIndex, COMMON_FREQS, angleDeg);
+    const diffraction = cachedDriverDiffraction(
+      driver.diffraction.design,
+      driver.diffraction.driverIndex,
+      COMMON_FREQS,
+      measurementAngles(driver.diffraction.plane, angleDeg)
+    );
     ({ magnitudeDb: rawDb, phaseDeg: rawPhaseDeg } = addDiffraction(rawDb, rawPhaseDeg, diffraction));
   }
 
@@ -619,6 +633,19 @@ function App() {
     // --- Baffle diffraction from a diffraction-tool design (optional) ---
     const diffractionSelect = el('select');
     const diffractionStatus = el('small.hint');
+    const planeSelect = el(
+      'select',
+      Object.entries(OFF_AXIS_PLANES).map(([value, { label }]) => el('option', { value }, label))
+    );
+    const planeField = el('label', [
+      'Off-axis measurements were taken',
+      planeSelect,
+      el('small.hint', 'Seen from the front, so the diffraction is worked out in the same direction. Only matters for the off-axis family.'),
+    ]);
+    planeSelect.addEventListener('change', () => {
+      if (driver.diffraction) driver.diffraction.plane = planeSelect.value;
+      recomputeAll();
+    });
     let choices = [];
     function refreshDiffractionChoices() {
       const { records, current } = diffractionSources();
@@ -630,23 +657,28 @@ function App() {
       if (link) {
         selectedKey = `${link.sourceId}#${link.driverIndex}`;
         if (!choices.some((c) => c.key === selectedKey)) {
-          // Linked design isn't in this browser (e.g. an imported project): offer its stored copy.
-          options.push(el('option', { value: selectedKey }, `${link.designName} — ${link.driverName} (copy stored in this project)`));
+          // A fixed copy, or a saved design that isn't in this browser (e.g. an imported project).
+          const suffix = isCopyLink(link) ? '' : ' (copy stored in this project)';
+          options.push(el('option', { value: selectedKey }, `${link.designName} — ${link.driverName}${suffix}`));
         }
       }
       diffractionSelect.replaceChildren(...options);
       diffractionSelect.value = selectedKey;
       const resolved = link ? resolveLink(link, records, current) : null;
+      planeField.style.display = link ? '' : 'none';
+      planeSelect.value = link?.plane ?? 'right';
       diffractionStatus.textContent = !link
-        ? 'Only for a response that doesn’t already include your baffle — e.g. a manufacturer’s infinite-baffle curve or a simulated driver. A measurement taken in the finished cabinet already has its diffraction in it, so leave this at None.'
-        : resolved?.from === 'stored'
-          ? `Using the copy of “${link.designName}” stored in this project — the saved design isn’t in this browser or no longer has this driver.`
-          : `Applying ${resolved?.driverName ?? link.driverName}’s diffraction from “${link.designName}”, at each measured angle (positive angles towards the baffle’s right edge). Changes you save in the diffraction tool are picked up when you come back to this tab.`;
+        ? 'Only for a response that doesn’t already include your baffle — e.g. a manufacturer’s infinite-baffle curve or a simulated driver. A measurement taken in the finished cabinet already has its diffraction in it, so leave this at None. Saved designs stay in step with later saves; the current design is copied as it is now.'
+        : isCopyLink(link)
+          ? `Applying ${link.driverName}’s diffraction from a fixed copy of “${link.design.name || 'an untitled design'}”, taken when you picked it — later changes in the diffraction tool don’t affect it. To keep them in step, save the design there and pick the saved one here.`
+          : resolved?.from === 'stored'
+            ? `Using the copy of “${link.designName}” stored in this project — the saved design isn’t in this browser or no longer has this driver.`
+            : `Applying ${resolved?.driverName ?? link.driverName}’s diffraction from the saved design “${link.designName}”, at each measured angle. Changes you save to it in the diffraction tool are picked up when you come back to this tab.`;
     }
     diffractionSelect.addEventListener('focus', refreshDiffractionChoices);
     diffractionSelect.addEventListener('change', () => {
       const choice = choices.find((c) => c.key === diffractionSelect.value);
-      if (choice) driver.diffraction = makeLink(choice);
+      if (choice) driver.diffraction = makeLink(choice, driver.diffraction?.plane ?? 'right');
       else if (diffractionSelect.value === '') driver.diffraction = null;
       refreshDiffractionChoices();
       recomputeAll();
@@ -736,7 +768,7 @@ function App() {
       ]),
       el('fieldset', [
         el('legend', 'Baffle diffraction (optional)'),
-        el('div.field-grid', [el('label', ['Apply diffraction from', diffractionSelect, diffractionStatus])]),
+        el('div.field-grid', [el('label', ['Apply diffraction from', diffractionSelect, diffractionStatus]), planeField]),
       ]),
       el('fieldset', [el('legend', 'Crossover network (source side to driver side)'), networkEditor(driver, recomputeAll)]),
       el('fieldset', [
