@@ -117,6 +117,12 @@ Start small and get one tool genuinely good before moving on.
   wavelength. Closed-form test for a chamfered circle. Needs validating against VituixCAD /
   measurements before quoting numbers. Edge sources are now pooled and binned by path length
   (1/64 of the shortest wavelength) for speed; binned vs exact agree to < 0.001 dB.
+  Step and impulse responses: computed directly in the time domain from the same edge
+  arrivals (direct sound at t=0 plus inverted half-strength copies at each delay), so they are
+  the exact counterparts of the frequency response (tested by transforming back: < 0.05 dB,
+  < 0.5 degrees). Impulse is shown without the direct spike, as edge arrivals per ms, lightly
+  smoothed (Gaussian, sigma ~10 us). That completes the list of The Edge's main outputs; see
+  DIFFRACTION-NICE-TO-HAVE.md for what's left (validation against VituixCAD/The Edge first).
 - **Box modeller (item 2):** sealed box is complete (response + cone excursion, both
   validated). Vented box is now complete too: response validated against the standard
   4th-order Butterworth filter coefficients independent of Small's own paper, and cone

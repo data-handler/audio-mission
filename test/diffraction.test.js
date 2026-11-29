@@ -4,6 +4,7 @@ import {
   baffleDiffractionDb,
   baffleDiffractionResponse,
   baffleOutline,
+  diffractionTimeResponse,
   edgeProfileBends,
   listenerPosition,
   logSpace,
@@ -377,4 +378,84 @@ test('path-length binning matches the exact sum to well under 0.01 dB', () => {
       assert.ok(Math.abs(fast.phaseDeg[i] - exact.phaseDeg[i]) < 0.1, `${JSON.stringify(extra)} phase at ${freqs[i]} Hz`);
     }
   }
+});
+
+// ---- Step and impulse responses ----
+
+function valueAt(response, key, ms) {
+  let best = 0;
+  for (let i = 0; i < response.timeMs.length; i++) {
+    if (Math.abs(response.timeMs[i] - ms) < Math.abs(response.timeMs[best] - ms)) best = i;
+  }
+  return response[key][best];
+}
+
+test('step response: 0 before the direct sound, 1 until the first edge, 0.5 at the end', () => {
+  const r = diffractionTimeResponse(square);
+  assert.equal(valueAt(r, 'step', -0.05), 0);
+  // Centred on a 0.3 m square at 1 m: nearest edge path excess is
+  // d + sqrt(d^2 + r^2) - r with d = 0.15, i.e. arriving after ~0.47 ms.
+  const firstMs = ((0.15 + Math.hypot(0.15, 1) - 1) / 343) * 1000;
+  assert.ok(Math.abs(valueAt(r, 'step', firstMs * 0.9) - 1) < 1e-9);
+  assert.ok(valueAt(r, 'step', firstMs * 1.05) < 1, 'edge sound should have started arriving');
+  assert.ok(Math.abs(r.step[r.step.length - 1] - 0.5) < 1e-9);
+});
+
+test('full-space step response is doubled: 2 falling to 1', () => {
+  const r = diffractionTimeResponse({ ...square, reference: 'full-space' });
+  assert.ok(Math.abs(valueAt(r, 'step', 0.01) - 2) < 1e-9);
+  assert.ok(Math.abs(r.step[r.step.length - 1] - 1) < 1e-9);
+});
+
+test('centred point source on a circle: one edge arrival halving the step', () => {
+  const a = 0.15;
+  const delayMs = ((a + Math.hypot(a, 1) - 1) / 343) * 1000;
+  const r = diffractionTimeResponse({ ...circle, driverDiameterM: 0 });
+  assert.ok(Math.abs(valueAt(r, 'step', delayMs - 0.02) - 1) < 1e-9);
+  assert.ok(Math.abs(valueAt(r, 'step', delayMs + 0.02) - 0.5) < 1e-9);
+  // ...and the impulse peaks (negatively) right there.
+  let peak = 0;
+  for (let i = 1; i < r.impulsePerMs.length; i++) if (r.impulsePerMs[i] < r.impulsePerMs[peak]) peak = i;
+  assert.ok(Math.abs(r.timeMs[peak] - delayMs) < 0.01, `peak at ${r.timeMs[peak]} ms vs ${delayMs} ms`);
+});
+
+test('the impulse density integrates to the -0.5 the edge takes away', () => {
+  const r = diffractionTimeResponse({ ...square, driverDiameterM: 0.13, horizontalAngleDeg: 30 });
+  const dtMs = r.timeMs[1] - r.timeMs[0];
+  const total = r.impulsePerMs.reduce((a, b) => a + b, 0) * dtMs;
+  assert.ok(Math.abs(total + 0.5) < 1e-6, `got ${total}`);
+});
+
+test('transforming the step/impulse gives back the frequency response', () => {
+  // h(t) = direct spike at 0 + edge part; the step's sample-to-sample changes
+  // are exactly that impulse at the response's sample rate. Its Fourier sum
+  // at a few frequencies must match baffleDiffractionResponse.
+  const params = { baffleWidthM: 0.25, baffleHeightM: 0.4, driverOffsetXM: 0.09, driverOffsetYM: 0.14, driverDiameterM: 0.1, horizontalAngleDeg: 20 };
+  const r = diffractionTimeResponse(params);
+  const freqs = [100, 500, 1000, 2000, 4000];
+  const expected = baffleDiffractionResponse(freqs, params);
+  freqs.forEach((f, i) => {
+    let re = 0;
+    let im = 0;
+    let previous = 0;
+    for (let n = 0; n < r.step.length; n++) {
+      const h = r.step[n] - previous;
+      previous = r.step[n];
+      const phase = 2 * Math.PI * f * (r.timeMs[n] / 1000);
+      re += h * Math.cos(phase);
+      im -= h * Math.sin(phase);
+    }
+    const gainDb = 10 * Math.log10(re * re + im * im);
+    const phaseDeg = (Math.atan2(im, re) * 180) / Math.PI;
+    assert.ok(Math.abs(gainDb - expected.gainDb[i]) < 0.05, `${f} Hz: ${gainDb} vs ${expected.gainDb[i]} dB`);
+    assert.ok(Math.abs(phaseDeg - expected.phaseDeg[i]) < 0.5, `${f} Hz: ${phaseDeg} vs ${expected.phaseDeg[i]} degrees`);
+  });
+});
+
+test('a roundover spreads the edge arrivals out in time', () => {
+  // Same total, lower and wider peak: that's the smoothing seen in the frequency response.
+  const sharp = diffractionTimeResponse({ ...circle, driverDiameterM: 0 });
+  const round = diffractionTimeResponse({ ...circle, driverDiameterM: 0, edgeProfile: 'roundover', edgeProfileSizeM: 0.03 });
+  const deepest = (r) => Math.min(...r.impulsePerMs);
+  assert.ok(deepest(round) > deepest(sharp) * 0.5, `roundover peak ${deepest(round)} vs sharp ${deepest(sharp)}`);
 });

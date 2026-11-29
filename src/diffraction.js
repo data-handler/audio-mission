@@ -271,10 +271,10 @@ function driverSourcePoints(centerX, centerY, coneDiameterM) {
  * @param {'half-space'|'full-space'} [params.reference='half-space']
  * @returns {{gainDb: Float64Array, phaseDeg: Float64Array}}
  */
-export function baffleDiffractionResponse(frequenciesHz, params) {
+export function baffleDiffractionResponse(frequenciesHz, params, arrivals = edgeArrivals(params)) {
   const reference = REFERENCES[params.reference ?? 'half-space'];
   if (!reference) throw new Error(`Unknown reference "${params.reference}"`);
-  const { real, imag } = diffractionTransferFunction(frequenciesHz, params);
+  const { real, imag } = diffractionTransferFunction(frequenciesHz, params, arrivals);
   const gainDb = new Float64Array(frequenciesHz.length);
   const phaseDeg = new Float64Array(frequenciesHz.length);
   for (let i = 0; i < frequenciesHz.length; i++) {
@@ -311,7 +311,15 @@ export function baffleDiffractionDb(frequenciesHz, params) {
   return baffleDiffractionResponse(frequenciesHz, params).gainDb;
 }
 
-function diffractionTransferFunction(frequenciesHz, params) {
+/**
+ * Every piece of edge (each arc, each profile bend, from each point on the
+ * cone) as a weight and a path excess, pooled so the weights sum to 1. The
+ * whole model is H = 1 - (1/2) * sum(weight * exp(-j k pathExcess)): the
+ * direct sound plus inverted half-strength copies at these delays. This is
+ * the expensive geometric part; compute it once and pass it to both
+ * baffleDiffractionResponse and diffractionTimeResponse when you need both.
+ */
+export function edgeArrivals(params) {
   const {
     baffleWidthM,
     baffleHeightM,
@@ -327,7 +335,6 @@ function diffractionTransferFunction(frequenciesHz, params) {
     cornerRadiusM = 0,
     edgeProfile = 'sharp',
     edgeProfileSizeM = 0,
-    binned = true, // internal: lets the tests compare against the exact sum
   } = params;
 
   if (!(baffleWidthM > 0) || !(baffleHeightM > 0)) {
@@ -372,9 +379,15 @@ function diffractionTransferFunction(frequenciesHz, params) {
   });
 
   // Every source point gets an equal share, so all the (weight, path) pairs
-  // can be pooled: H = 1 - (1/2) * sum(w * exp(-j k pathExcess)).
+  // can be pooled.
   const sourceShare = 1 / sources.length;
-  let pairs = sources.flat().map(({ weight, pathExcess }) => ({ weight: weight * sourceShare, pathExcess }));
+  return sources.flat().map(({ weight, pathExcess }) => ({ weight: weight * sourceShare, pathExcess }));
+}
+
+function diffractionTransferFunction(frequenciesHz, params, arrivals) {
+  const { speedOfSoundMps = SPEED_OF_SOUND } = params;
+  const binned = params.binned ?? true; // internal: lets the tests compare against the exact sum
+  let pairs = arrivals;
 
   // With roundovers there can be tens of thousands of pairs. Binning them by
   // path length (each weight split linearly between its two nearest bins)
@@ -443,6 +456,85 @@ export function listenerPosition(centerX, centerY, distanceM, horizontalAngleDeg
     y: centerY - distanceM * Math.sin(v),
     z: distanceM * Math.cos(h) * Math.cos(v),
   };
+}
+
+/**
+ * Step and impulse responses of the diffraction model, worked out directly
+ * in the time domain (no FFT): the direct sound arrives at t = 0, and each
+ * piece of edge adds an inverted, half-strength copy at its own delay. So
+ * the step response jumps to 1 at t = 0 and falls to 0.5 (0 dB to -6 dB) as
+ * the edge arrivals come in; with the full-space reference everything is
+ * doubled (2 falling to 1). These are exactly the time-domain counterparts
+ * of baffleDiffractionResponse: transform them and you get the same curve.
+ *
+ * The impulse leaves out the direct sound's spike at t = 0 (height 1, which
+ * would dwarf everything else) and shows the edge arrivals as a density per
+ * millisecond, lightly smoothed with a Gaussian (sigma ~10 microseconds,
+ * roughly a 15 kHz bandwidth) so the shape doesn't depend on the sample grid.
+ *
+ * @param {object} params - as for baffleDiffractionResponse
+ * @param {object} [options]
+ * @param {number} [options.durationS] - default: just past the last edge arrival
+ * @param {number} [options.preRollS=0.0001] - time shown before the direct sound
+ * @param {number} [options.sampleRateHz=192000]
+ * @returns {{timeMs: Float64Array, step: Float64Array, impulsePerMs: Float64Array, lastArrivalS: number}}
+ */
+export function diffractionTimeResponse(params, options = {}, arrivals = edgeArrivals(params)) {
+  const { speedOfSoundMps = SPEED_OF_SOUND } = params;
+  const reference = REFERENCES[params.reference ?? 'half-space'];
+  if (!reference) throw new Error(`Unknown reference "${params.reference}"`);
+  const scale = 10 ** (reference.offsetDb / 20);
+  const pairs = arrivals;
+  let lastArrivalS = 0;
+  for (const { pathExcess } of pairs) lastArrivalS = Math.max(lastArrivalS, pathExcess / speedOfSoundMps);
+
+  const { sampleRateHz = 192000, preRollS = 0.0001, durationS = lastArrivalS * 1.1 + 0.0002 } = options;
+  const dt = 1 / sampleRateHz;
+  const preRoll = Math.round(preRollS / dt);
+  const count = preRoll + Math.ceil(durationS / dt) + 1;
+
+  // Edge weight landing in each sample, split linearly between the two
+  // samples either side of its exact arrival time.
+  const edge = new Float64Array(count + 1);
+  for (const { weight, pathExcess } of pairs) {
+    const position = preRoll + pathExcess / speedOfSoundMps / dt;
+    const lower = Math.floor(position);
+    if (lower >= count) continue;
+    const fraction = position - lower;
+    edge[lower] += weight * (1 - fraction);
+    edge[lower + 1] += weight * fraction;
+  }
+
+  const timeMs = new Float64Array(count);
+  const step = new Float64Array(count);
+  let arrived = 0;
+  for (let n = 0; n < count; n++) {
+    timeMs[n] = (n - preRoll) * dt * 1000;
+    arrived += edge[n];
+    step[n] = n < preRoll ? 0 : scale * (1 - 0.5 * arrived);
+  }
+
+  const sigma = 2; // samples
+  const kernelHalf = 4 * sigma;
+  const kernel = [];
+  let kernelSum = 0;
+  for (let k = -kernelHalf; k <= kernelHalf; k++) {
+    const value = Math.exp(-(k * k) / (2 * sigma * sigma));
+    kernel.push(value);
+    kernelSum += value;
+  }
+  const impulsePerMs = new Float64Array(count);
+  const perMs = sampleRateHz / 1000;
+  for (let n = 0; n < count; n++) {
+    let sum = 0;
+    for (let k = -kernelHalf; k <= kernelHalf; k++) {
+      const m = n + k;
+      if (m >= 0 && m < count) sum += edge[m] * kernel[k + kernelHalf];
+    }
+    impulsePerMs[n] = (-0.5 * scale * sum * perMs) / kernelSum;
+  }
+
+  return { timeMs, step, impulsePerMs, lastArrivalS };
 }
 
 /** Generates count frequencies log-spaced from minHz to maxHz, inclusive. */
