@@ -48,24 +48,153 @@ export const REFERENCES = {
   'full-space': { label: 'Full space (free field)', offsetDb: 20 * Math.log10(2) },
 };
 
+export const BAFFLE_SHAPES = {
+  rectangle: 'Rectangle',
+  ellipse: 'Ellipse / circle',
+};
+
 /**
- * Perimeter arcs of a rectangular baffle as seen from a source point inside it.
- * @returns {{weight: number, distance: number}[]} weights sum to 1
+ * Outline of the baffle as a closed polygon, in the same units as the
+ * inputs, with x right from the left of its bounding box and y down from the
+ * top. Curves (rounded corners, ellipses) are approximated by many short
+ * straight sides, finely enough that the perimeter sampling below can't tell.
+ *
+ * @param {object} shape
+ * @param {'rectangle'|'ellipse'} [shape.baffleShape='rectangle']
+ * @param {number} shape.width
+ * @param {number} shape.height
+ * @param {number} [shape.cornerRadius=0] - rectangle only; clamped to half the shorter side
+ * @returns {[number, number][]} vertices, clockwise on screen (y down)
  */
-function baffleEdgeArcs(width, height, sourceX, sourceY, arcCount) {
-  const perimeter = 2 * (width + height);
+export function baffleOutline({ baffleShape = 'rectangle', width, height, cornerRadius = 0 }) {
+  if (baffleShape === 'ellipse') {
+    const vertexCount = 720;
+    const vertices = [];
+    for (let i = 0; i < vertexCount; i++) {
+      // Start at the top and go clockwise, like the rectangle.
+      const angle = -Math.PI / 2 + (i / vertexCount) * 2 * Math.PI;
+      vertices.push([width / 2 + (width / 2) * Math.cos(angle), height / 2 + (height / 2) * Math.sin(angle)]);
+    }
+    return vertices;
+  }
+  if (baffleShape !== 'rectangle') throw new Error(`Unknown baffle shape "${baffleShape}"`);
+
+  const r = Math.min(Math.max(0, cornerRadius), width / 2, height / 2);
+  if (r === 0) {
+    return [
+      [0, 0],
+      [width, 0],
+      [width, height],
+      [0, height],
+    ];
+  }
+  // Each rounded corner is a quarter circle about a centre inset by r.
+  const stepsPerCorner = 24;
   const corners = [
-    [0, 0],
-    [width, 0],
-    [width, height],
-    [0, height],
+    [width - r, r, -Math.PI / 2], // top right
+    [width - r, height - r, 0], // bottom right
+    [r, height - r, Math.PI / 2], // bottom left
+    [r, r, Math.PI], // top left
   ];
+  const vertices = [];
+  for (const [cx, cy, startAngle] of corners) {
+    for (let i = 0; i <= stepsPerCorner; i++) {
+      const angle = startAngle + (i / stepsPerCorner) * (Math.PI / 2);
+      vertices.push([cx + r * Math.cos(angle), cy + r * Math.sin(angle)]);
+    }
+  }
+  return vertices;
+}
+
+/** Whether point (x, y) is inside the polygon (even-odd ray casting). */
+export function pointInPolygon(x, y, vertices) {
+  let inside = false;
+  for (let i = 0, j = vertices.length - 1; i < vertices.length; j = i++) {
+    const [xi, yi] = vertices[i];
+    const [xj, yj] = vertices[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+export const EDGE_PROFILES = {
+  sharp: 'Sharp (square) edge',
+  roundover: 'Roundover',
+  chamfer: '45° chamfer',
+};
+
+/**
+ * Splits the front edge's diffraction into the bends of its profile.
+ *
+ * This is an extension of Vanderkooy's model, not part of it, so treat it as
+ * an approximation to check against other tools. A sharp 90 degree edge is
+ * one edge source of half strength. A shaped edge turns through the same
+ * 90 degrees in stages, so the half strength is shared between its bends in
+ * proportion to how far each one turns: a 45 degree chamfer is two 45 degree
+ * bends of a quarter strength each, and a roundover is many small bends
+ * spread round the curve. The total stays the same, so the low-frequency
+ * baffle step (-6.02 dB) is unchanged; above the frequency where the profile
+ * is a sizeable fraction of a wavelength, the spread-out sources arrive at
+ * different times and partly cancel, which is what smooths the ripple.
+ *
+ * Each bend is described in the plane at right angles to the edge:
+ *   inset - how far in from the outline (towards the driver) it sits
+ *   depth - how far behind the front face it sits
+ *   along - surface path from where the profile starts on the front face
+ *   share - its fraction of the edge source's strength (shares sum to 1)
+ * The profile starts on the front face at `width` in from the outline.
+ *
+ * @param {'sharp'|'roundover'|'chamfer'} profile
+ * @param {number} size - roundover radius, or chamfer leg length (same units out)
+ * @returns {{width: number, bends: {inset: number, depth: number, along: number, share: number}[]}}
+ */
+export function edgeProfileBends(profile = 'sharp', size = 0) {
+  if (!EDGE_PROFILES[profile]) throw new Error(`Unknown edge profile "${profile}"`);
+  if (profile === 'sharp' || !(size > 0)) {
+    return { width: 0, bends: [{ inset: 0, depth: 0, along: 0, share: 1 }] };
+  }
+  if (profile === 'chamfer') {
+    return {
+      width: size,
+      bends: [
+        { inset: size, depth: 0, along: 0, share: 0.5 },
+        { inset: 0, depth: size, along: size * Math.SQRT2, share: 0.5 },
+      ],
+    };
+  }
+  // Roundover of radius R: the curve leaves the front face R in from the
+  // outline and meets the side wall R behind the front face. Bends sit at
+  // the middle of equal slices of the 90 degree turn, at most ~4 mm apart
+  // (well under a wavelength at 20 kHz) and never fewer than 3.
+  const r = size;
+  const count = Math.min(16, Math.max(3, Math.ceil((Math.PI / 2) * r / 0.004)));
+  const bends = [];
+  for (let i = 0; i < count; i++) {
+    const phi = ((i + 0.5) / count) * (Math.PI / 2);
+    bends.push({ inset: r - r * Math.sin(phi), depth: r - r * Math.cos(phi), along: r * phi, share: 1 / count });
+  }
+  return { width: r, bends };
+}
+
+/**
+ * Perimeter arcs of a baffle outline as seen from a source point inside it.
+ * @param {[number, number][]} corners - closed polygon from baffleOutline
+ * @returns {{weight: number, distance: number, x: number, y: number, nx: number, ny: number}[]}
+ *   weights sum to 1; (nx, ny) is the unit normal pointing into the baffle
+ */
+function baffleEdgeArcs(corners, sourceX, sourceY, arcCount) {
+  let perimeter = 0;
+  for (let side = 0; side < corners.length; side++) {
+    const [x0, y0] = corners[side];
+    const [x1, y1] = corners[(side + 1) % corners.length];
+    perimeter += Math.hypot(x1 - x0, y1 - y0);
+  }
 
   function pointAtPerimeterDistance(s) {
     let remaining = s;
-    for (let side = 0; side < 4; side++) {
+    for (let side = 0; side < corners.length; side++) {
       const [x0, y0] = corners[side];
-      const [x1, y1] = corners[(side + 1) % 4];
+      const [x1, y1] = corners[(side + 1) % corners.length];
       const sideLength = Math.hypot(x1 - x0, y1 - y0);
       if (remaining <= sideLength) {
         const t = remaining / sideLength;
@@ -96,7 +225,17 @@ function baffleEdgeArcs(width, height, sourceX, sourceY, arcCount) {
     const midY = (ay + by) / 2 - sourceY;
     const weight = Math.abs(deltaAngle);
     totalWeight += weight;
-    arcs.push({ weight, distance: Math.hypot(midX, midY), x: midX + sourceX, y: midY + sourceY });
+    // baffleOutline runs clockwise on screen (y down), so turning the
+    // direction of travel (dx, dy) to (-dy, dx) points into the baffle.
+    const chord = Math.hypot(bx - ax, by - ay) || 1;
+    arcs.push({
+      weight,
+      distance: Math.hypot(midX, midY),
+      x: midX + sourceX,
+      y: midY + sourceY,
+      nx: -(by - ay) / chord,
+      ny: (bx - ax) / chord,
+    });
   }
 
   for (const arc of arcs) arc.weight /= totalWeight;
@@ -147,15 +286,19 @@ export function baffleDiffractionResponse(frequenciesHz, params) {
 
 /**
  * Gain in dB relative to an infinite baffle, across the given frequencies,
- * for a driver mounted on a flat rectangular baffle, heard from a listening
+ * for a driver mounted on a flat baffle, heard from a listening
  * position given as a distance and angles from the driver centre.
  *
  * @param {number[]|Float64Array} frequenciesHz
  * @param {object} params
- * @param {number} params.baffleWidthM
- * @param {number} params.baffleHeightM
- * @param {number} params.driverOffsetXM - from the baffle's left edge
- * @param {number} params.driverOffsetYM - from the baffle's top edge
+ * @param {number} params.baffleWidthM - overall width (of the bounding box, for non-rectangular shapes)
+ * @param {number} params.baffleHeightM - overall height
+ * @param {'rectangle'|'ellipse'} [params.baffleShape='rectangle']
+ * @param {number} [params.cornerRadiusM=0] - rounded outline corners, rectangle only
+ * @param {'sharp'|'roundover'|'chamfer'} [params.edgeProfile='sharp'] - shape of the front edge all round the baffle
+ * @param {number} [params.edgeProfileSizeM=0] - roundover radius or chamfer leg length
+ * @param {number} params.driverOffsetXM - from the left of the baffle's bounding box
+ * @param {number} params.driverOffsetYM - from the top of the baffle's bounding box
  * @param {number} [params.driverDiameterM] - cone diameter, for finite-source averaging
  * @param {number} [params.listenDistanceM=1] - listening/measurement distance from the driver centre
  * @param {number} [params.horizontalAngleDeg=0] - listener angle off axis horizontally; positive towards the baffle's right edge
@@ -180,45 +323,105 @@ function diffractionTransferFunction(frequenciesHz, params) {
     arcCount = 360,
     horizontalAngleDeg = 0,
     verticalAngleDeg = 0,
+    baffleShape = 'rectangle',
+    cornerRadiusM = 0,
+    edgeProfile = 'sharp',
+    edgeProfileSizeM = 0,
+    binned = true, // internal: lets the tests compare against the exact sum
   } = params;
 
   if (!(baffleWidthM > 0) || !(baffleHeightM > 0)) {
     throw new Error('Baffle width and height must be positive');
   }
+  const outline = baffleOutline({ baffleShape, width: baffleWidthM, height: baffleHeightM, cornerRadius: cornerRadiusM });
+  const profile = edgeProfileBends(edgeProfile, edgeProfileSizeM);
+  if (profile.width * 2 >= Math.min(baffleWidthM, baffleHeightM)) {
+    throw new Error('The edge profile is too big for this baffle');
+  }
+  if (!pointInPolygon(driverOffsetXM, driverOffsetYM, outline)) {
+    throw new Error('The driver centre is off the baffle');
+  }
   const listener = listenerPosition(driverOffsetXM, driverOffsetYM, listenDistanceM, horizontalAngleDeg, verticalAngleDeg);
 
   const margin = 1e-4;
-  const sources = driverSourcePoints(driverOffsetXM, driverOffsetYM, driverDiameterM).map(([x, y]) => {
-    const clampedX = Math.min(baffleWidthM - margin, Math.max(margin, x));
-    const clampedY = Math.min(baffleHeightM - margin, Math.max(margin, y));
-    const arcs = baffleEdgeArcs(baffleWidthM, baffleHeightM, clampedX, clampedY, arcCount);
+  // Points of the cone that hang over the edge are pulled back inside the
+  // bounding box; for curved outlines any that are still off the baffle
+  // (e.g. past a rounded corner) are dropped rather than modelled wrongly.
+  const sourcePoints = driverSourcePoints(driverOffsetXM, driverOffsetYM, driverDiameterM)
+    .map(([x, y]) => [Math.min(baffleWidthM - margin, Math.max(margin, x)), Math.min(baffleHeightM - margin, Math.max(margin, y))])
+    .filter(([x, y]) => pointInPolygon(x, y, outline));
+  const sources = sourcePoints.map(([clampedX, clampedY]) => {
+    const arcs = baffleEdgeArcs(outline, clampedX, clampedY, arcCount);
     const direct = Math.hypot(listener.x - clampedX, listener.y - clampedY, listener.z);
-    return arcs.map((arc) => ({
-      weight: arc.weight,
-      pathExcess: arc.distance + Math.hypot(listener.x - arc.x, listener.y - arc.y, listener.z) - direct,
-    }));
+    return arcs.flatMap((arc) => {
+      // Sound runs across the front face to where the profile starts, then
+      // round the profile to each bend.
+      const toProfile =
+        profile.width === 0
+          ? arc.distance
+          : Math.hypot(arc.x + profile.width * arc.nx - clampedX, arc.y + profile.width * arc.ny - clampedY);
+      return profile.bends.map((bend) => {
+        const bx = arc.x + bend.inset * arc.nx;
+        const by = arc.y + bend.inset * arc.ny;
+        return {
+          weight: arc.weight * bend.share,
+          pathExcess: toProfile + bend.along + Math.hypot(listener.x - bx, listener.y - by, listener.z + bend.depth) - direct,
+        };
+      });
+    });
   });
+
+  // Every source point gets an equal share, so all the (weight, path) pairs
+  // can be pooled: H = 1 - (1/2) * sum(w * exp(-j k pathExcess)).
+  const sourceShare = 1 / sources.length;
+  let pairs = sources.flat().map(({ weight, pathExcess }) => ({ weight: weight * sourceShare, pathExcess }));
+
+  // With roundovers there can be tens of thousands of pairs. Binning them by
+  // path length (each weight split linearly between its two nearest bins)
+  // makes the cost depend on the spread of path lengths instead. Bins are
+  // 1/64 of the shortest wavelength computed, which keeps the error far
+  // below 0.1 dB (tested against the unbinned sum).
+  const maxFrequencyHz = Math.max(...frequenciesHz);
+  const binWidth = speedOfSoundMps / maxFrequencyHz / 64;
+  if (binned && Number.isFinite(binWidth) && binWidth > 0) {
+    let minPath = Infinity;
+    let maxPath = -Infinity;
+    for (const { pathExcess } of pairs) {
+      if (pathExcess < minPath) minPath = pathExcess;
+      if (pathExcess > maxPath) maxPath = pathExcess;
+    }
+    const binCount = Math.floor((maxPath - minPath) / binWidth) + 2;
+    if (binCount < pairs.length) {
+      const bins = new Float64Array(binCount);
+      for (const { weight, pathExcess } of pairs) {
+        const position = (pathExcess - minPath) / binWidth;
+        const lower = Math.floor(position);
+        const fraction = position - lower;
+        bins[lower] += weight * (1 - fraction);
+        bins[lower + 1] += weight * fraction;
+      }
+      pairs = [];
+      for (let i = 0; i < binCount; i++) {
+        if (bins[i] !== 0) pairs.push({ weight: bins[i], pathExcess: minPath + i * binWidth });
+      }
+    }
+  }
+  const weights = Float64Array.from(pairs, (p) => p.weight);
+  const paths = Float64Array.from(pairs, (p) => p.pathExcess);
 
   const real = new Float64Array(frequenciesHz.length);
   const imag = new Float64Array(frequenciesHz.length);
   for (let i = 0; i < frequenciesHz.length; i++) {
     const wavenumber = (2 * Math.PI * frequenciesHz[i]) / speedOfSoundMps;
-
-    let realSum = 0;
-    let imagSum = 0;
-    for (const arcs of sources) {
-      let edgeReal = 0;
-      let edgeImag = 0;
-      for (const { weight, pathExcess } of arcs) {
-        const phase = wavenumber * pathExcess;
-        edgeReal += weight * Math.cos(phase);
-        edgeImag -= weight * Math.sin(phase);
-      }
-      realSum += 1 - 0.5 * edgeReal;
-      imagSum += -0.5 * edgeImag;
+    let edgeReal = 0;
+    let edgeImag = 0;
+    for (let j = 0; j < weights.length; j++) {
+      const phase = wavenumber * paths[j];
+      edgeReal += weights[j] * Math.cos(phase);
+      edgeImag -= weights[j] * Math.sin(phase);
     }
-    real[i] = realSum / sources.length;
-    imag[i] = imagSum / sources.length;
+    real[i] = 1 - 0.5 * edgeReal;
+    imag[i] = -0.5 * edgeImag;
   }
 
   return { real, imag };
