@@ -13,6 +13,8 @@ Not done (still genuinely future, not just unticked):
 
 ## 2. "Explain this" visualisation
 
+Done: an "Explain this" panel on the diffraction page (`tools/diffraction/explain-view.js`, maths in `src/diffraction-explain.js`). Pick a frequency by slider or by clicking the response chart (marked on the frequency charts); the baffle edge is coloured by whether each part adds to or cancels the direct sound there; a top-down map shows the level in front of the baffle at that frequency; a plain-English sentence reads the peak/dip; and a time slider / Play button shows the edge sound arriving, synced with a marker on the step and impulse charts. Labelled as a picture of the edge-source model, not a field simulation. Not done: an animated expanding wavefront (the time view shows arrivals instead).
+
 An optional view showing how diffraction happens, linked to the graph.
 
 - Animate the direct wavefront expanding from the driver, and each edge point emitting a delayed, inverted secondary wave (the edge-source model made visible).

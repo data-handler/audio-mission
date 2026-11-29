@@ -156,6 +156,10 @@ Start small and get one tool genuinely good before moving on.
   modeller design, and can send its baffle size to the diffraction tool's current design and
   the box modeller's baffle step. Maths in `src/cabinet.js`. Not done yet: sheet-goods cutting
   layout, slot ports, port air speed.
+- **Diffraction "Explain this" panel:** see DIFFRACTION-NICE-TO-HAVE.md item 2. The model's
+  listener-independent part is now `edgeGeometry` in `src/diffraction.js` (edgeArrivals is
+  built on it; results unchanged, compared exactly). Per-arc contributions sum exactly to the
+  response and the top-down map matches the response at the same positions (both tested).
 - **Box modeller (item 2):** sealed box is complete (response + cone excursion, both
   validated). Vented box is now complete too: response validated against the standard
   4th-order Butterworth filter coefficients independent of Small's own paper, and cone

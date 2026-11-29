@@ -324,6 +324,36 @@ export function baffleDiffractionDb(frequenciesHz, params) {
  * baffleDiffractionResponse and diffractionTimeResponse when you need both.
  */
 export function edgeArrivals(params) {
+  const { sources, listener } = edgeGeometry(params);
+  // Every source point gets an equal share, so all the (weight, path) pairs
+  // can be pooled.
+  const sourceShare = 1 / sources.length;
+  const pairs = [];
+  for (const source of sources) {
+    const direct = Math.hypot(listener.x - source.x, listener.y - source.y, listener.z);
+    for (const arc of source.arcs) {
+      for (const term of arc.terms) {
+        pairs.push({
+          weight: term.weight * sourceShare,
+          pathExcess: term.face + Math.hypot(listener.x - term.x, listener.y - term.y, listener.z + term.depth) - direct,
+        });
+      }
+    }
+  }
+  return pairs;
+}
+
+/**
+ * The listener-independent part of the model: for each point on the cone,
+ * each arc of the edge with its weight, and each bend of the edge profile
+ * on that arc with its position, depth behind the face, and the path
+ * across the face (and round the profile) to reach it. edgeArrivals turns
+ * this into path excesses for the listener in params; the "explain" view
+ * reuses it for many listener positions at once.
+ * @returns {{listener: {x: number, y: number, z: number}, sources: {x: number, y: number,
+ *   arcs: {x: number, y: number, weight: number, terms: {weight: number, face: number, x: number, y: number, depth: number}[]}[]}[]}}
+ */
+export function edgeGeometry(params) {
   const {
     baffleWidthM,
     baffleHeightM,
@@ -331,7 +361,6 @@ export function edgeArrivals(params) {
     driverOffsetYM,
     driverDiameterM = 0,
     listenDistanceM = 1,
-    speedOfSoundMps = SPEED_OF_SOUND,
     arcCount = 360,
     horizontalAngleDeg = 0,
     verticalAngleDeg = 0,
@@ -363,31 +392,29 @@ export function edgeArrivals(params) {
   const sourcePoints = driverSourcePoints(driverOffsetXM, driverOffsetYM, driverDiameterM)
     .map(([x, y]) => [Math.min(baffleWidthM - margin, Math.max(margin, x)), Math.min(baffleHeightM - margin, Math.max(margin, y))])
     .filter(([x, y]) => pointInPolygon(x, y, outline));
-  const sources = sourcePoints.map(([clampedX, clampedY]) => {
-    const arcs = baffleEdgeArcs(outline, clampedX, clampedY, arcCount);
-    const direct = Math.hypot(listener.x - clampedX, listener.y - clampedY, listener.z);
-    return arcs.flatMap((arc) => {
+  const sources = sourcePoints.map(([sx, sy]) => ({
+    x: sx,
+    y: sy,
+    arcs: baffleEdgeArcs(outline, sx, sy, arcCount).map((arc) => {
       // Sound runs across the front face to where the profile starts, then
       // round the profile to each bend.
       const toProfile =
-        profile.width === 0
-          ? arc.distance
-          : Math.hypot(arc.x + profile.width * arc.nx - clampedX, arc.y + profile.width * arc.ny - clampedY);
-      return profile.bends.map((bend) => {
-        const bx = arc.x + bend.inset * arc.nx;
-        const by = arc.y + bend.inset * arc.ny;
-        return {
+        profile.width === 0 ? arc.distance : Math.hypot(arc.x + profile.width * arc.nx - sx, arc.y + profile.width * arc.ny - sy);
+      return {
+        x: arc.x,
+        y: arc.y,
+        weight: arc.weight,
+        terms: profile.bends.map((bend) => ({
           weight: arc.weight * bend.share,
-          pathExcess: toProfile + bend.along + Math.hypot(listener.x - bx, listener.y - by, listener.z + bend.depth) - direct,
-        };
-      });
-    });
-  });
-
-  // Every source point gets an equal share, so all the (weight, path) pairs
-  // can be pooled.
-  const sourceShare = 1 / sources.length;
-  return sources.flat().map(({ weight, pathExcess }) => ({ weight: weight * sourceShare, pathExcess }));
+          face: toProfile + bend.along,
+          x: arc.x + bend.inset * arc.nx,
+          y: arc.y + bend.inset * arc.ny,
+          depth: bend.depth,
+        })),
+      };
+    }),
+  }));
+  return { listener, sources };
 }
 
 function diffractionTransferFunction(frequenciesHz, params, arrivals) {

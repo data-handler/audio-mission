@@ -19,6 +19,7 @@ import {
   migrateDiffractionProject,
 } from '../../src/diffraction-project.js';
 import { formatFrd } from '../../src/measurement-import.js';
+import { createExplainView } from './explain-view.js';
 import { chartTheme, seriesCssColor } from '../../src/chart-theme.js';
 import { createProjectLibraryPanel } from '../../src/project-library-panel.js';
 
@@ -511,6 +512,37 @@ function App() {
   };
   let chartsKey = null;
 
+  // "Explain this": the frequency it's showing is marked on the frequency
+  // charts, and the time it's at on the time charts.
+  const explainView = createExplainView({
+    onFrequencyChange: () => {
+      charts.gain.u?.redraw(false, false);
+      charts.phase.u?.redraw(false, false);
+    },
+    onTimeChange: () => {
+      charts.step.u?.redraw(false, false);
+      charts.impulse.u?.redraw(false, false);
+    },
+  });
+  function markerHook(getValue) {
+    return (u) => {
+      const value = getValue();
+      if (value === null || value === undefined) return;
+      const x = Math.round(u.valToPos(value, 'x', true));
+      if (x < u.bbox.left || x > u.bbox.left + u.bbox.width) return;
+      const ctx = u.ctx;
+      ctx.save();
+      ctx.strokeStyle = theme.ink(u);
+      ctx.lineWidth = 1.5 * devicePixelRatio;
+      ctx.setLineDash([3 * devicePixelRatio, 3 * devicePixelRatio]);
+      ctx.beginPath();
+      ctx.moveTo(x, u.bbox.top);
+      ctx.lineTo(x, u.bbox.top + u.bbox.height);
+      ctx.stroke();
+      ctx.restore();
+    };
+  }
+
   // The pinned trace is kept as a snapshot of the design, not of the curve,
   // so it is recomputed with the current reference and stays comparable.
   // It shows that snapshot's selected driver.
@@ -571,7 +603,7 @@ function App() {
     if (key === chartsKey) return;
     chartsKey = key;
     const series = seriesConfig(project.selectedDriver);
-    for (const chart of Object.values(charts)) {
+    for (const [name, chart] of Object.entries(charts)) {
       chart.u?.destroy();
       const isTime = chart.xAxis === 'time';
       chart.u = new uPlot(
@@ -598,6 +630,19 @@ function App() {
             },
           ],
           series: series.map((s) => ({ ...s })),
+          hooks: {
+            draw: [markerHook(() => (chart.xAxis === 'time' ? explainView.timeMs : explainView.frequencyHz))],
+            // Clicking the response chart picks the frequency to explain.
+            ready:
+              name === 'gain'
+                ? [
+                    (u) =>
+                      u.over.addEventListener('click', () => {
+                        if (u.cursor.idx != null) explainView.setFrequency(u.data[0][u.cursor.idx]);
+                      }),
+                  ]
+                : [],
+          },
         },
         series.map(() => [1, 2]).map((pair, i) => (i === 0 ? pair : [null, null])),
         chart.container
@@ -654,6 +699,7 @@ function App() {
       const { timeMs, steps, impulses } = alignTimeResponses(curves.map((c) => c.time));
       charts.step.u.setData([timeMs, ...steps]);
       charts.impulse.u.setData([timeMs, ...impulses]);
+      explainView.update(driverModelParams(project, project.selectedDriver));
     } catch (err) {
       showError(err.message);
     }
@@ -758,6 +804,7 @@ function App() {
         ]),
       ]),
     ]),
+    explainView.element,
     el('div.chart-panel', [
       el('h2', 'Phase'),
       el(
