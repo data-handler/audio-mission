@@ -105,6 +105,10 @@ Start small and get one tool genuinely good before moving on.
   .frd export of the current response for VituixCAD/XSim/the crossover tool, and a choice of
   reference (infinite baffle / full space, a flat 6.02 dB shift). The pinned trace is now a
   snapshot of the design, recomputed on each change so it follows the chosen reference.
+  Baffle shapes: rectangle (with optional rounded outline corners) and ellipse/circle. The
+  edge model now works on any closed polygon outline; rectangles give bit-identical results
+  to before. Validated against the closed-form centred-driver-on-a-circle case. Edge-profile
+  roundovers/chamfers (the 3D edge, not the outline) are still not modelled.
 - **Box modeller (item 2):** sealed box is complete (response + cone excursion, both
   validated). Vented box is now complete too: response validated against the standard
   4th-order Butterworth filter coefficients independent of Small's own paper, and cone

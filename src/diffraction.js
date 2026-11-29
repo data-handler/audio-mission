@@ -48,24 +48,93 @@ export const REFERENCES = {
   'full-space': { label: 'Full space (free field)', offsetDb: 20 * Math.log10(2) },
 };
 
+export const BAFFLE_SHAPES = {
+  rectangle: 'Rectangle',
+  ellipse: 'Ellipse / circle',
+};
+
 /**
- * Perimeter arcs of a rectangular baffle as seen from a source point inside it.
- * @returns {{weight: number, distance: number}[]} weights sum to 1
+ * Outline of the baffle as a closed polygon, in the same units as the
+ * inputs, with x right from the left of its bounding box and y down from the
+ * top. Curves (rounded corners, ellipses) are approximated by many short
+ * straight sides, finely enough that the perimeter sampling below can't tell.
+ *
+ * @param {object} shape
+ * @param {'rectangle'|'ellipse'} [shape.baffleShape='rectangle']
+ * @param {number} shape.width
+ * @param {number} shape.height
+ * @param {number} [shape.cornerRadius=0] - rectangle only; clamped to half the shorter side
+ * @returns {[number, number][]} vertices, clockwise on screen (y down)
  */
-function baffleEdgeArcs(width, height, sourceX, sourceY, arcCount) {
-  const perimeter = 2 * (width + height);
+export function baffleOutline({ baffleShape = 'rectangle', width, height, cornerRadius = 0 }) {
+  if (baffleShape === 'ellipse') {
+    const vertexCount = 720;
+    const vertices = [];
+    for (let i = 0; i < vertexCount; i++) {
+      // Start at the top and go clockwise, like the rectangle.
+      const angle = -Math.PI / 2 + (i / vertexCount) * 2 * Math.PI;
+      vertices.push([width / 2 + (width / 2) * Math.cos(angle), height / 2 + (height / 2) * Math.sin(angle)]);
+    }
+    return vertices;
+  }
+  if (baffleShape !== 'rectangle') throw new Error(`Unknown baffle shape "${baffleShape}"`);
+
+  const r = Math.min(Math.max(0, cornerRadius), width / 2, height / 2);
+  if (r === 0) {
+    return [
+      [0, 0],
+      [width, 0],
+      [width, height],
+      [0, height],
+    ];
+  }
+  // Each rounded corner is a quarter circle about a centre inset by r.
+  const stepsPerCorner = 24;
   const corners = [
-    [0, 0],
-    [width, 0],
-    [width, height],
-    [0, height],
+    [width - r, r, -Math.PI / 2], // top right
+    [width - r, height - r, 0], // bottom right
+    [r, height - r, Math.PI / 2], // bottom left
+    [r, r, Math.PI], // top left
   ];
+  const vertices = [];
+  for (const [cx, cy, startAngle] of corners) {
+    for (let i = 0; i <= stepsPerCorner; i++) {
+      const angle = startAngle + (i / stepsPerCorner) * (Math.PI / 2);
+      vertices.push([cx + r * Math.cos(angle), cy + r * Math.sin(angle)]);
+    }
+  }
+  return vertices;
+}
+
+/** Whether point (x, y) is inside the polygon (even-odd ray casting). */
+export function pointInPolygon(x, y, vertices) {
+  let inside = false;
+  for (let i = 0, j = vertices.length - 1; i < vertices.length; j = i++) {
+    const [xi, yi] = vertices[i];
+    const [xj, yj] = vertices[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+/**
+ * Perimeter arcs of a baffle outline as seen from a source point inside it.
+ * @param {[number, number][]} corners - closed polygon from baffleOutline
+ * @returns {{weight: number, distance: number, x: number, y: number}[]} weights sum to 1
+ */
+function baffleEdgeArcs(corners, sourceX, sourceY, arcCount) {
+  let perimeter = 0;
+  for (let side = 0; side < corners.length; side++) {
+    const [x0, y0] = corners[side];
+    const [x1, y1] = corners[(side + 1) % corners.length];
+    perimeter += Math.hypot(x1 - x0, y1 - y0);
+  }
 
   function pointAtPerimeterDistance(s) {
     let remaining = s;
-    for (let side = 0; side < 4; side++) {
+    for (let side = 0; side < corners.length; side++) {
       const [x0, y0] = corners[side];
-      const [x1, y1] = corners[(side + 1) % 4];
+      const [x1, y1] = corners[(side + 1) % corners.length];
       const sideLength = Math.hypot(x1 - x0, y1 - y0);
       if (remaining <= sideLength) {
         const t = remaining / sideLength;
@@ -147,15 +216,17 @@ export function baffleDiffractionResponse(frequenciesHz, params) {
 
 /**
  * Gain in dB relative to an infinite baffle, across the given frequencies,
- * for a driver mounted on a flat rectangular baffle, heard from a listening
+ * for a driver mounted on a flat baffle, heard from a listening
  * position given as a distance and angles from the driver centre.
  *
  * @param {number[]|Float64Array} frequenciesHz
  * @param {object} params
- * @param {number} params.baffleWidthM
- * @param {number} params.baffleHeightM
- * @param {number} params.driverOffsetXM - from the baffle's left edge
- * @param {number} params.driverOffsetYM - from the baffle's top edge
+ * @param {number} params.baffleWidthM - overall width (of the bounding box, for non-rectangular shapes)
+ * @param {number} params.baffleHeightM - overall height
+ * @param {'rectangle'|'ellipse'} [params.baffleShape='rectangle']
+ * @param {number} [params.cornerRadiusM=0] - rounded outline corners, rectangle only
+ * @param {number} params.driverOffsetXM - from the left of the baffle's bounding box
+ * @param {number} params.driverOffsetYM - from the top of the baffle's bounding box
  * @param {number} [params.driverDiameterM] - cone diameter, for finite-source averaging
  * @param {number} [params.listenDistanceM=1] - listening/measurement distance from the driver centre
  * @param {number} [params.horizontalAngleDeg=0] - listener angle off axis horizontally; positive towards the baffle's right edge
@@ -180,18 +251,28 @@ function diffractionTransferFunction(frequenciesHz, params) {
     arcCount = 360,
     horizontalAngleDeg = 0,
     verticalAngleDeg = 0,
+    baffleShape = 'rectangle',
+    cornerRadiusM = 0,
   } = params;
 
   if (!(baffleWidthM > 0) || !(baffleHeightM > 0)) {
     throw new Error('Baffle width and height must be positive');
   }
+  const outline = baffleOutline({ baffleShape, width: baffleWidthM, height: baffleHeightM, cornerRadius: cornerRadiusM });
+  if (!pointInPolygon(driverOffsetXM, driverOffsetYM, outline)) {
+    throw new Error('The driver centre is off the baffle');
+  }
   const listener = listenerPosition(driverOffsetXM, driverOffsetYM, listenDistanceM, horizontalAngleDeg, verticalAngleDeg);
 
   const margin = 1e-4;
-  const sources = driverSourcePoints(driverOffsetXM, driverOffsetYM, driverDiameterM).map(([x, y]) => {
-    const clampedX = Math.min(baffleWidthM - margin, Math.max(margin, x));
-    const clampedY = Math.min(baffleHeightM - margin, Math.max(margin, y));
-    const arcs = baffleEdgeArcs(baffleWidthM, baffleHeightM, clampedX, clampedY, arcCount);
+  // Points of the cone that hang over the edge are pulled back inside the
+  // bounding box; for curved outlines any that are still off the baffle
+  // (e.g. past a rounded corner) are dropped rather than modelled wrongly.
+  const sourcePoints = driverSourcePoints(driverOffsetXM, driverOffsetYM, driverDiameterM)
+    .map(([x, y]) => [Math.min(baffleWidthM - margin, Math.max(margin, x)), Math.min(baffleHeightM - margin, Math.max(margin, y))])
+    .filter(([x, y]) => pointInPolygon(x, y, outline));
+  const sources = sourcePoints.map(([clampedX, clampedY]) => {
+    const arcs = baffleEdgeArcs(outline, clampedX, clampedY, arcCount);
     const direct = Math.hypot(listener.x - clampedX, listener.y - clampedY, listener.z);
     return arcs.map((arc) => ({
       weight: arc.weight,

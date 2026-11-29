@@ -1,6 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { baffleDiffractionDb, baffleDiffractionResponse, listenerPosition, logSpace } from '../src/diffraction.js';
+import {
+  baffleDiffractionDb,
+  baffleDiffractionResponse,
+  baffleOutline,
+  listenerPosition,
+  logSpace,
+  pointInPolygon,
+} from '../src/diffraction.js';
 
 const square = { baffleWidthM: 0.3, baffleHeightM: 0.3, driverOffsetXM: 0.15, driverOffsetYM: 0.15 };
 
@@ -181,4 +188,90 @@ test('full-space reference is the half-space curve shifted by exactly +6.02 dB',
 
 test('rejects an unknown reference', () => {
   assert.throws(() => baffleDiffractionResponse([100], { ...square, reference: 'quarter-space' }));
+});
+
+// ---- Baffle shapes ----
+
+test('centred point source on a circular baffle matches the closed-form result', () => {
+  // Every edge point is the same distance a from the driver, so all the edge
+  // sources arrive together and H = 1 - 0.5 * exp(-j k delta) exactly, with
+  // delta = a + sqrt(a^2 + r^2) - r. This is the textbook worst case: a
+  // +3.52 dB peak (|1 + 0.5|) and a -6.02 dB dip (|1 - 0.5|) in turn.
+  const a = 0.15;
+  const r = 1;
+  const delta = a + Math.sqrt(a * a + r * r) - r;
+  const freqs = logSpace(50, 10000, 300);
+  const { gainDb, phaseDeg } = baffleDiffractionResponse(freqs, {
+    baffleShape: 'ellipse',
+    baffleWidthM: 2 * a,
+    baffleHeightM: 2 * a,
+    driverOffsetXM: a,
+    driverOffsetYM: a,
+    listenDistanceM: r,
+  });
+  for (let i = 0; i < freqs.length; i++) {
+    const k = (2 * Math.PI * freqs[i]) / 343;
+    const re = 1 - 0.5 * Math.cos(k * delta);
+    const im = 0.5 * Math.sin(k * delta);
+    const expectedDb = 10 * Math.log10(re * re + im * im);
+    const expectedPhase = (Math.atan2(im, re) * 180) / Math.PI;
+    assert.ok(Math.abs(gainDb[i] - expectedDb) < 0.01, `${freqs[i]} Hz: ${gainDb[i]} vs ${expectedDb} dB`);
+    assert.ok(Math.abs(phaseDeg[i] - expectedPhase) < 0.1, `${freqs[i]} Hz: ${phaseDeg[i]} vs ${expectedPhase} degrees`);
+  }
+  assert.ok(Math.max(...gainDb) > 3.4, 'peak should reach ~+3.52 dB');
+});
+
+test('ellipse and rounded rectangle still approach -6.02 dB well below the baffle step', () => {
+  for (const shape of [
+    { baffleShape: 'ellipse', baffleWidthM: 0.3, baffleHeightM: 0.45 },
+    { baffleShape: 'rectangle', cornerRadiusM: 0.05, baffleWidthM: 0.3, baffleHeightM: 0.45 },
+  ]) {
+    const [gain] = baffleDiffractionDb([5], { ...shape, driverOffsetXM: 0.15, driverOffsetYM: 0.15 });
+    assert.ok(Math.abs(gain + 6.02) < 0.05, `${shape.baffleShape}: expected ~-6.02 dB, got ${gain}`);
+  }
+});
+
+test('a tiny corner radius converges to the sharp rectangle', () => {
+  const freqs = logSpace(100, 10000, 100);
+  const params = { baffleWidthM: 0.25, baffleHeightM: 0.4, driverOffsetXM: 0.09, driverOffsetYM: 0.14, driverDiameterM: 0.1 };
+  const sharp = baffleDiffractionDb(freqs, params);
+  const nearlySharp = baffleDiffractionDb(freqs, { ...params, cornerRadiusM: 0.0005 });
+  for (let i = 0; i < freqs.length; i++) assert.ok(Math.abs(sharp[i] - nearlySharp[i]) < 0.05);
+});
+
+test('a circular baffle ripples more than a square one for a centred driver', () => {
+  // Classic Olson result: the circle is the worst shape, because a centred
+  // driver sees all of its edge at once.
+  function spread(baffleShape) {
+    const freqs = logSpace(300, 5000, 400);
+    const g = baffleDiffractionDb(freqs, {
+      baffleShape,
+      baffleWidthM: 0.3,
+      baffleHeightM: 0.3,
+      driverOffsetXM: 0.15,
+      driverOffsetYM: 0.15,
+    });
+    return Math.max(...g) - Math.min(...g);
+  }
+  // The circle's spread is the full closed-form +3.52 to -6.02 dB, i.e. 9.54 dB.
+  assert.ok(Math.abs(spread('ellipse') - 9.54) < 0.05, `circle spread ${spread('ellipse')}`);
+  assert.ok(spread('ellipse') > spread('rectangle'), `circle ${spread('ellipse')} vs square ${spread('rectangle')}`);
+});
+
+test('outline helpers: corner radius is clamped and points test inside correctly', () => {
+  const rounded = baffleOutline({ baffleShape: 'rectangle', width: 0.2, height: 0.4, cornerRadius: 1 });
+  // Radius clamps to 0.1, so the "rectangle" becomes a stadium; its corners are off the baffle.
+  assert.ok(!pointInPolygon(0.001, 0.001, rounded));
+  assert.ok(pointInPolygon(0.1, 0.2, rounded));
+  const circle = baffleOutline({ baffleShape: 'ellipse', width: 0.3, height: 0.3 });
+  assert.ok(pointInPolygon(0.15, 0.15, circle));
+  assert.ok(!pointInPolygon(0.02, 0.02, circle));
+  assert.throws(() => baffleOutline({ baffleShape: 'hexagon', width: 1, height: 1 }));
+});
+
+test('rejects a driver centre that is off a curved baffle', () => {
+  assert.throws(
+    () => baffleDiffractionDb([100], { baffleShape: 'ellipse', baffleWidthM: 0.3, baffleHeightM: 0.3, driverOffsetXM: 0.02, driverOffsetYM: 0.02 }),
+    /off the baffle/
+  );
 });
