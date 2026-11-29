@@ -300,6 +300,48 @@
       ]
     },
     {
+      "number": "T3657",
+      "category": "driver",
+      "type": "Tweeter",
+      "size": "Copper-coloured dome behind a slotted guard",
+      "dcr": "6.4 Ω",
+      "models": [
+        {
+          "model": "sl6",
+          "role": "HF unit"
+        },
+        {
+          "model": "sl600",
+          "role": "HF unit"
+        }
+      ],
+      "notes": "\"Celestion\" label on the magnet with \"T3657\" handwritten on it, plus a \"Celestion International, Ipswich England\" label and a red sticker (3294 on one, 3265 on the other; meaning unknown, perhaps serial numbers). Copper-coloured dome behind a guard of black slats, fixed with three hex socket screws. Mounted on a ribbed cast plate with a foam gasket; the back of the plate is cast \"SP4016\" and \"Made in England\" (SP4016 is probably the plate's own part number, not confirmed). DC resistance measured on one tweeter with an LCR meter. My SL6 pair has the same driver set as my SL600, so it's listed for both; drivers were sometimes replaced at a service, so that is one pair, not proof of the factory fit.",
+      "confirmed": true,
+      "source": "Labels on my own SL6 tweeters; DCR measured",
+      "photos": [
+        {
+          "full": "assets/photos/sl6/t3657-pair.webp",
+          "thumb": "assets/photos/sl6/t3657-pair-sm.webp",
+          "caption": "The pair on their cast mounting plates"
+        },
+        {
+          "full": "assets/photos/sl6/t3657-dome.webp",
+          "thumb": "assets/photos/sl6/t3657-dome-sm.webp",
+          "caption": "Copper-coloured dome behind the slotted guard"
+        },
+        {
+          "full": "assets/photos/sl6/t3657-labels.webp",
+          "thumb": "assets/photos/sl6/t3657-labels-sm.webp",
+          "caption": "Rear: T3657 labels, Celestion labels and red 3294 / 3265 stickers"
+        },
+        {
+          "full": "assets/photos/sl6/t3657-dcr.webp",
+          "thumb": "assets/photos/sl6/t3657-dcr-sm.webp",
+          "caption": "Measuring DCR: 6.4 Ω"
+        }
+      ]
+    },
+    {
       "number": "T4024",
       "category": "speaker",
       "type": "Complete speaker",
