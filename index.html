@@ -806,7 +806,7 @@
             };
             const markNav = () => navLinks.forEach(a => a.hash === '#' + current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
 
-            function openStage(id, { scroll = true } = {}) {
+            function openStage(id, { scroll = true, push = true } = {}) {
                 if (!sections.some(s => s.id === id)) return;
                 sections.forEach(s => s.hidden = s.id !== id);
                 tiles.forEach(t => t.setAttribute('aria-expanded', String(t.dataset.stage === id)));
@@ -814,7 +814,7 @@
                 place();
                 markNav();
                 lightbox?.reload();
-                if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+                if (push && location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
                 if (scroll) document.getElementById('card-' + id).scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
             }
 
@@ -844,7 +844,10 @@
                 if (id && sections.some(s => s.id === id)) { e.preventDefault(); openStage(id); }
             });
             addEventListener('hashchange', () => openStage(location.hash.slice(1)));
-            if (location.hash) openStage(location.hash.slice(1));
+            // Open the stage named in the link, or the first stage (Drivers) so the build reads straight on.
+            const start = location.hash.slice(1);
+            if (sections.some(s => s.id === start)) openStage(start);
+            else openStage(sections[0].id, { scroll: false, push: false });
         })();
 
     </script>
