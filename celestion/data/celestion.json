@@ -1,0 +1,658 @@
+{
+  "_readme": "Single source of truth for the site. Only add values confirmed from a driver label, a Celestion document or a measurement, and say which in 'source'. Leave unknowns as null. See README.md for the fields.",
+  "models": [
+    {
+      "id": "sl6",
+      "name": "SL6",
+      "t_number": null,
+      "years": null,
+      "owned": true,
+      "spec_sheet": null,
+      "specs": {},
+      "crossover": null,
+      "notes": null
+    },
+    {
+      "id": "sl6s",
+      "name": "SL6S",
+      "t_number": null,
+      "years": null,
+      "owned": true,
+      "spec_sheet": null,
+      "specs": {},
+      "crossover": null,
+      "notes": null
+    },
+    {
+      "id": "sl600",
+      "name": "SL600",
+      "t_number": null,
+      "years": null,
+      "owned": true,
+      "spec_sheet": null,
+      "specs": {},
+      "crossover": null,
+      "notes": null
+    },
+    {
+      "id": "sl700",
+      "name": "SL700",
+      "t_number": "T4024",
+      "years": null,
+      "owned": false,
+      "spec_sheet": null,
+      "specs": {
+        "Low-frequency performance": "−3 dB at 63 Hz (free space)",
+        "Sensitivity": "82 dB SPL, 1 W at 1 m (free space)",
+        "Power handling": "120 W programme",
+        "Impedance": "8 Ω",
+        "Tweeter": "Celestion aluminium dome, 32 mm (1¼\")",
+        "Bass unit": "Celestion cast-chassis bass unit, 165 mm (6½\")",
+        "Crossover": "3.0 kHz; 2nd-order low pass, 3rd-order high pass",
+        "Cabinet": "Aerolam, sealed, figure-of-eight brace",
+        "Internal volume": "12 litres",
+        "Finish": "Grey Nextel",
+        "Size (H × W × D)": "375 × 200 × 235 mm (14¾ × 8 × 9½\"), height including feet",
+        "Weight": "6.3 kg (13¾ lb) each",
+        "Supplied with": "Stand"
+      },
+      "crossover": {
+        "hf": "1.5 µF (SP6038) in series → shunt 0.72 mH coil (SP6044) with 1 Ω (SP6045) to ground → 6 µF (SP6036) in series from the coil's 0.25 mH tapping to the tweeter.",
+        "bass": "3.2 mH (SP6046) in series, 9 µF (SP6037) across the bass unit.",
+        "note": "Topology as drawn on the spec sheet."
+      },
+      "notes": "Next to the bass unit spare (T4045/P), the sheet has a handwritten note: \"use 3902\". That is T3902, the bass/mid unit also found in my SL6S pair: it replaced T4045 as the spare bass unit."
+    },
+    {
+      "id": "sl700se",
+      "name": "SL700SE",
+      "t_number": "T4212",
+      "years": null,
+      "owned": false,
+      "spec_sheet": null,
+      "specs": {
+        "Low-frequency performance": "−3 dB at 63 Hz (free space)",
+        "Sensitivity": "82 dB SPL, 1 W at 1 m (free space)",
+        "Power handling": "120 W programme",
+        "Impedance": "8 Ω",
+        "Tweeter": "Celestion aluminium dome, 32 mm (1¼\")",
+        "Bass unit": "Celestion cast-chassis bass unit, 165 mm (6½\")",
+        "Cabinet": "Aerolam, sealed, figure-of-eight brace",
+        "Internal volume": "12 litres",
+        "Size (H × W × D)": "375 × 200 × 235 mm (14¾ × 8 × 9½\"), height including feet",
+        "Weight": "6.3 kg (13¾ lb) each"
+      },
+      "crossover": {
+        "hf": "2.7 Ω (SP6675) → 4.7 µF (SP6677) in series → shunt 0.196 mH coil (SP6678) with 1.8 Ω (SP6674) to ground → 4.7 µF (SP6677) → 3.9 Ω (SP6676) in series to the tweeter.",
+        "bass": "2.65 mH (SA7488) in series, 8 µF (SP6133) across the bass unit.",
+        "note": "Topology as drawn on the spec sheet. The sheet doesn't state a crossover frequency."
+      },
+      "notes": "The spec sheet is titled \"Celestion 700 SE\". It has \"12 MAR 90\" handwritten next to the T number. Same cabinet part (SA6879) and tweeter (T4044) as the SL700, with a different bass unit and crossovers."
+    },
+    {
+      "id": "c100",
+      "name": "Celestion 100",
+      "t_number": null,
+      "years": "1992",
+      "owned": true,
+      "related": true,
+      "spec_sheet": null,
+      "specs": {},
+      "crossover": null,
+      "notes": null
+    }
+  ],
+  "parts": [
+    {
+      "number": "4279",
+      "category": "driver",
+      "type": "Tweeter",
+      "size": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "c100",
+          "role": "HF unit"
+        }
+      ],
+      "notes": "The magnet stamp reads \"?8 M?A 4279 1?\" (some characters faint; the 7 looks like a 1 in the photo), with no T prefix: the same layout as the woofer's \"26LA 4280 16\". 4279 is taken as the part number (T4279 in Celestion's usual form). The tweeter and woofer numbers are consecutive (4279 and 4280), as with the SL6S's T3901 and T3902. Newer bold \"Celestion, Ipswich England\" label, as on the 4280. Silver metal dome with a black fabric surround and flat lead-out strips. Stereophile's specifications list the Celestion 100 tweeter as a 32 mm (1¼\") aluminium dome (from a search summary; page not checked).",
+      "confirmed": false,
+      "source": "Magnet stamp on my own Celestion 100 tweeter; part number inferred from the stamp",
+      "links": [
+        {
+          "label": "Stereophile: Celestion 100 specifications",
+          "url": "https://www.stereophile.com/content/celestion-100-loudspeaker-specifications"
+        }
+      ],
+      "photos": [
+        {
+          "full": "assets/photos/c100/4279-back.webp",
+          "thumb": "assets/photos/c100/4279-back-sm.webp",
+          "caption": "Magnet stamp with 4279, and the newer Celestion label"
+        },
+        {
+          "full": "assets/photos/c100/4279-dome.webp",
+          "thumb": "assets/photos/c100/4279-dome-sm.webp",
+          "caption": "This tweeter's dome assembly, removed: metal dome, fabric surround and lead-out strips"
+        }
+      ]
+    },
+    {
+      "number": "4280",
+      "category": "driver",
+      "type": "Bass/mid unit",
+      "size": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "c100",
+          "role": "Bass/mid unit"
+        }
+      ],
+      "notes": "Its tweeter is 4279, the next number down, as with the SL6S's T3901 tweeter and T3902 woofer. The magnet stamp reads \"26LA 4280 16\" (some characters faint), with no T prefix. 4280 is taken as the part number (T4280 in Celestion's usual form): it follows on from the 700 SE's T4203 and T4212 of around 1990, and the surrounding characters look like the batch codes on other drivers. The top plate is embossed \"SP6550\". Newer \"Celestion, Ipswich England\" label; same cast chassis family and woven spider as the T3785 and T3902. Unlike those two, it has an extra open gap between the chassis' spider mount and the top plate, through which the copper-coloured voice coil can be seen. The gap is likely voice-coil venting: letting air reach the coil keeps it cooler, which reduces thermal compression and helps the woofer hold up at higher volume. Similar venting is reported in forum posts for the SL700SE's revised woofer. Not documented by Celestion for this driver. The surround appears to have a split near the frame.",
+      "confirmed": false,
+      "source": "Magnet stamp on my own Celestion 100 woofer; part number inferred from the stamp",
+      "links": [
+        {
+          "label": "MTX: how venting below the spider cools the voice coil",
+          "url": "https://international.mtx.com/library-spider-plateau-venting"
+        }
+      ],
+      "photos": [
+        {
+          "full": "assets/photos/c100/4280-stamp.webp",
+          "thumb": "assets/photos/c100/4280-stamp-sm.webp",
+          "caption": "Magnet stamp 26LA 4280 16 (rotated to read), with newer Celestion label"
+        },
+        {
+          "full": "assets/photos/c100/4280-side.webp",
+          "thumb": "assets/photos/c100/4280-side-sm.webp",
+          "caption": "Side: the extra gap above the SP6550 top plate shows the voice coil"
+        },
+        {
+          "full": "assets/photos/c100/4280-surround.webp",
+          "thumb": "assets/photos/c100/4280-surround-sm.webp",
+          "caption": "Cone and surround, with a possible split near the frame"
+        }
+      ]
+    },
+    {
+      "number": "T3901",
+      "category": "driver",
+      "type": "Tweeter",
+      "size": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6s",
+          "role": "HF unit"
+        }
+      ],
+      "notes": "Ink-stamped \"T3901\" on the magnet, with \"JU15\" stamped below it (meaning unknown). Silver-coloured metal dome with a black roll surround; faceplate held by three hex socket screws, with two locating pins; voice-coil leads run out on a flexible tab to soldered tags. \"Celestion International\" label on the magnet, which has surface corrosion. Mounted on a cast metal plate. Its number sits next to the SL6S bass/mid unit's T3902.",
+      "confirmed": true,
+      "source": "Magnet stamp on my own SL6S tweeter",
+      "photos": [
+        {
+          "full": "assets/photos/sl6s/t3901-stamp.webp",
+          "thumb": "assets/photos/sl6s/t3901-stamp-sm.webp",
+          "caption": "T3901 and JU15 stamps, on its mounting plate"
+        },
+        {
+          "full": "assets/photos/sl6s/t3901-front.webp",
+          "thumb": "assets/photos/sl6s/t3901-front-sm.webp",
+          "caption": "Front: metal dome, roll surround and lead-out tab"
+        },
+        {
+          "full": "assets/photos/sl6s/t3901-second-magnet.webp",
+          "thumb": "assets/photos/sl6s/t3901-second-magnet-sm.webp",
+          "caption": "Magnet close-up: corroded stamp and Celestion label"
+        }
+      ]
+    },
+    {
+      "number": "T3902",
+      "category": "driver",
+      "type": "Bass/mid unit",
+      "size": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6s",
+          "role": "Bass/mid unit"
+        },
+        {
+          "model": "sl700",
+          "role": "Later replacement bass unit (spec-sheet note)"
+        }
+      ],
+      "notes": "Ink-stamped \"3902\" on the magnet, with \"FV12\" stamped above it (meaning unknown). The stamp shows no T prefix, but the part is known as T3902. \"Celestion International, Ipswich England\" label, black foam gasket on the flange, and the same cast chassis and woven spider as the T3785. The surround has two concentric ridges, unlike the single roll on the SL600's T3785 (checked side by side). Heavy surface corrosion on the magnet plates. The SL700 spec sheet has \"use 3902\" handwritten beside its bass unit (T4045/P), naming this driver as the later replacement.",
+      "confirmed": true,
+      "source": "Magnet stamp on my own SL6S woofer; SL700 spec-sheet note",
+      "photos": [
+        {
+          "full": "assets/photos/sl6s/t3902-back.webp",
+          "thumb": "assets/photos/sl6s/t3902-back-sm.webp",
+          "caption": "3902 and FV12 stamps, Celestion label"
+        },
+        {
+          "full": "assets/photos/sl6s/t3902-side.webp",
+          "thumb": "assets/photos/sl6s/t3902-side-sm.webp",
+          "caption": "Side: cast chassis, spider and magnet"
+        },
+        {
+          "full": "assets/photos/sl6s/t3902-surround.webp",
+          "thumb": "assets/photos/sl6s/t3902-surround-sm.webp",
+          "caption": "Surround and dust cap"
+        }
+      ]
+    },
+    {
+      "number": "T3785",
+      "category": "driver",
+      "type": "Bass/mid unit",
+      "size": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600",
+          "role": "Bass/mid unit"
+        }
+      ],
+      "notes": "Ink-stamped T3785 on the magnet, with \"LV5\" stamped above it (meaning unknown). \"Celestion International, Ipswich England\" label. Cast-aluminium chassis, black cone with domed dust cap, roll surround, woven spider, red paint dot beside one terminal. A UK seller has listed a used SL600 bass/mid unit under the same number. A Pinkfish Media forum thread says the SL6 and SL600 woofers use a single rolled PVC surround, while the SL6si uses a two-part PVC and rubber surround (forum report, not a Celestion document).",
+      "links": [
+        {
+          "label": "Pinkfish Media: SL6si surround replacement thread",
+          "url": "https://pinkfishmedia.net/forum/threads/celestion-sl6si-bass-driver-surround-replacement.266228/"
+        }
+      ],
+      "confirmed": true,
+      "source": "Magnet stamp on my own SL600 woofer",
+      "photos": [
+        {
+          "full": "assets/photos/sl600/t3785-stamp.webp",
+          "thumb": "assets/photos/sl600/t3785-stamp-sm.webp",
+          "caption": "T3785 and LV5 stamps on the magnet"
+        },
+        {
+          "full": "assets/photos/sl600/t3785-back.webp",
+          "thumb": "assets/photos/sl600/t3785-back-sm.webp",
+          "caption": "Rear, with Celestion label and red terminal dot"
+        },
+        {
+          "full": "assets/photos/sl600/t3785-front.webp",
+          "thumb": "assets/photos/sl600/t3785-front-sm.webp",
+          "caption": "Front"
+        },
+        {
+          "full": "assets/photos/sl600/t3785-cone.webp",
+          "thumb": "assets/photos/sl600/t3785-cone-sm.webp",
+          "caption": "Cone, dust cap and surround"
+        },
+        {
+          "full": "assets/photos/sl600/t3785-side.webp",
+          "thumb": "assets/photos/sl600/t3785-side-sm.webp",
+          "caption": "Side: cast chassis, spider and magnet"
+        }
+      ]
+    },
+    {
+      "number": "T4024",
+      "category": "speaker",
+      "type": "Complete speaker",
+      "models": [
+        {
+          "model": "sl700",
+          "role": "Speaker type T number"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL700 spec sheet"
+    },
+    {
+      "number": "T4212",
+      "category": "speaker",
+      "type": "Complete speaker",
+      "models": [
+        {
+          "model": "sl700se",
+          "role": "Speaker type T number"
+        }
+      ],
+      "notes": "\"12 MAR 90\" handwritten beside it on the sheet.",
+      "confirmed": true,
+      "source": "700 SE spec sheet"
+    },
+    {
+      "number": "T4044",
+      "category": "driver",
+      "type": "Tweeter",
+      "size": "32 mm (1¼\") aluminium dome",
+      "models": [
+        {
+          "model": "sl700",
+          "role": "HF unit"
+        },
+        {
+          "model": "sl700se",
+          "role": "HF unit"
+        }
+      ],
+      "notes": "Listed as T4044/P (spare part) on both sheets, and as T4044/R under \"Repair Kit\" on the 700 SE sheet.",
+      "confirmed": true,
+      "source": "SL700 and 700 SE spec sheets"
+    },
+    {
+      "number": "T4045",
+      "category": "driver",
+      "type": "Bass unit",
+      "size": "165 mm (6½\") cast chassis",
+      "models": [
+        {
+          "model": "sl700",
+          "role": "Bass unit"
+        }
+      ],
+      "notes": "Listed as T4045/P. Handwritten beside it: \"use 3902\". That is T3902, the bass/mid unit also used in the SL6S: the later replacement for this driver.",
+      "confirmed": true,
+      "source": "SL700 spec sheet"
+    },
+    {
+      "number": "T4203",
+      "category": "driver",
+      "type": "Bass unit",
+      "size": "165 mm (6½\") cast chassis",
+      "models": [
+        {
+          "model": "sl700se",
+          "role": "Bass unit"
+        }
+      ],
+      "notes": "Listed as T4203/P. The repair kit entry for the bass unit says N/A.",
+      "confirmed": true,
+      "source": "700 SE spec sheet"
+    },
+    {
+      "number": "T4048",
+      "category": "accessory",
+      "type": "Grille assembly (packed)",
+      "models": [
+        {
+          "model": "sl700",
+          "role": "Grille"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL700 spec sheet"
+    },
+    {
+      "number": "T4043",
+      "category": "accessory",
+      "type": "Stands",
+      "models": [
+        {
+          "model": "sl700",
+          "role": "SL700 stands"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL700 spec sheet"
+    },
+    {
+      "number": "SA6879",
+      "category": "accessory",
+      "type": "Cabinet",
+      "models": [
+        {
+          "model": "sl700",
+          "role": "Cabinet"
+        },
+        {
+          "model": "sl700se",
+          "role": "Cabinet"
+        }
+      ],
+      "notes": "Aerolam cabinet; the same part number on both sheets.",
+      "confirmed": true,
+      "source": "SL700 and 700 SE spec sheets"
+    },
+    {
+      "number": "SA7254",
+      "category": "crossover",
+      "type": "HF crossover board",
+      "models": [
+        {
+          "model": "sl700",
+          "role": "HF crossover"
+        }
+      ],
+      "confirmed": true,
+      "source": "SL700 spec sheet"
+    },
+    {
+      "number": "SA7253",
+      "category": "crossover",
+      "type": "Bass crossover board",
+      "models": [
+        {
+          "model": "sl700",
+          "role": "Bass crossover"
+        }
+      ],
+      "confirmed": true,
+      "source": "SL700 spec sheet"
+    },
+    {
+      "number": "SA7490",
+      "category": "crossover",
+      "type": "HF crossover board",
+      "models": [
+        {
+          "model": "sl700se",
+          "role": "HF crossover"
+        }
+      ],
+      "notes": "Listed as SA7490/P.",
+      "confirmed": true,
+      "source": "700 SE spec sheet"
+    },
+    {
+      "number": "SA7489",
+      "category": "crossover",
+      "type": "Bass crossover board",
+      "models": [
+        {
+          "model": "sl700se",
+          "role": "Bass crossover"
+        }
+      ],
+      "notes": "Listed as SA7489/P.",
+      "confirmed": true,
+      "source": "700 SE spec sheet"
+    },
+    {
+      "number": "SP6038",
+      "category": "component",
+      "type": "Capacitor",
+      "value": "1.5 µF",
+      "models": [
+        {
+          "model": "sl700",
+          "role": "HF crossover"
+        }
+      ],
+      "confirmed": true,
+      "source": "SL700 spec sheet"
+    },
+    {
+      "number": "SP6044",
+      "category": "component",
+      "type": "Inductor",
+      "value": "0.72 mH, 0.25 mH tap",
+      "models": [
+        {
+          "model": "sl700",
+          "role": "HF crossover"
+        }
+      ],
+      "confirmed": true,
+      "source": "SL700 spec sheet"
+    },
+    {
+      "number": "SP6036",
+      "category": "component",
+      "type": "Capacitor",
+      "value": "6 µF",
+      "models": [
+        {
+          "model": "sl700",
+          "role": "HF crossover"
+        }
+      ],
+      "confirmed": true,
+      "source": "SL700 spec sheet"
+    },
+    {
+      "number": "SP6045",
+      "category": "component",
+      "type": "Resistor",
+      "value": "1 Ω",
+      "models": [
+        {
+          "model": "sl700",
+          "role": "HF crossover"
+        }
+      ],
+      "confirmed": true,
+      "source": "SL700 spec sheet"
+    },
+    {
+      "number": "SP6046",
+      "category": "component",
+      "type": "Inductor",
+      "value": "3.2 mH",
+      "models": [
+        {
+          "model": "sl700",
+          "role": "Bass crossover"
+        }
+      ],
+      "confirmed": true,
+      "source": "SL700 spec sheet"
+    },
+    {
+      "number": "SP6037",
+      "category": "component",
+      "type": "Capacitor",
+      "value": "9 µF",
+      "models": [
+        {
+          "model": "sl700",
+          "role": "Bass crossover"
+        }
+      ],
+      "confirmed": true,
+      "source": "SL700 spec sheet"
+    },
+    {
+      "number": "SP6675",
+      "category": "component",
+      "type": "Resistor",
+      "value": "2.7 Ω",
+      "models": [
+        {
+          "model": "sl700se",
+          "role": "HF crossover (item 5)"
+        }
+      ],
+      "confirmed": true,
+      "source": "700 SE spec sheet"
+    },
+    {
+      "number": "SP6677",
+      "category": "component",
+      "type": "Capacitor",
+      "value": "4.7 µF",
+      "models": [
+        {
+          "model": "sl700se",
+          "role": "HF crossover ×2 (items 1 & 7)"
+        }
+      ],
+      "confirmed": true,
+      "source": "700 SE spec sheet"
+    },
+    {
+      "number": "SP6678",
+      "category": "component",
+      "type": "Inductor",
+      "value": "0.196 mH",
+      "models": [
+        {
+          "model": "sl700se",
+          "role": "HF crossover (item 8)"
+        }
+      ],
+      "confirmed": true,
+      "source": "700 SE spec sheet"
+    },
+    {
+      "number": "SP6674",
+      "category": "component",
+      "type": "Resistor",
+      "value": "1.8 Ω",
+      "models": [
+        {
+          "model": "sl700se",
+          "role": "HF crossover (item 9)"
+        }
+      ],
+      "confirmed": true,
+      "source": "700 SE spec sheet"
+    },
+    {
+      "number": "SP6676",
+      "category": "component",
+      "type": "Resistor",
+      "value": "3.9 Ω",
+      "models": [
+        {
+          "model": "sl700se",
+          "role": "HF crossover (item 11)"
+        }
+      ],
+      "confirmed": true,
+      "source": "700 SE spec sheet"
+    },
+    {
+      "number": "SA7488",
+      "category": "component",
+      "type": "Inductor",
+      "value": "2.65 mH",
+      "models": [
+        {
+          "model": "sl700se",
+          "role": "Bass crossover (item 1)"
+        }
+      ],
+      "confirmed": true,
+      "source": "700 SE spec sheet"
+    },
+    {
+      "number": "SP6133",
+      "category": "component",
+      "type": "Capacitor",
+      "value": "8 µF",
+      "models": [
+        {
+          "model": "sl700se",
+          "role": "Bass crossover (item 5)"
+        }
+      ],
+      "confirmed": true,
+      "source": "700 SE spec sheet"
+    }
+  ]
+}
