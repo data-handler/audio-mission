@@ -160,6 +160,10 @@ a:hover { text-decoration-thickness: 2px }
     color: var(--muted);
 }
 
+/* Anything given the hidden attribute stays hidden, even when its own class
+   sets a display value (e.g. the Celestion model panel is display: grid). */
+[hidden] { display: none !important }
+
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
 
 /* Site header: brand, the three sections and the theme switch on the top row;

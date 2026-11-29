@@ -1,7 +1,7 @@
 // Served from /tools/, so its scope is /tools/: it only takes over the design
 // tools' pages. The shared site files under /assets/ are cached too, so the
 // tools keep their fonts and styling offline.
-const CACHE_NAME = 'audio-mission-tools-v33';
+const CACHE_NAME = 'audio-mission-tools-v34';
 
 const APP_SHELL = [
   '/tools/',
