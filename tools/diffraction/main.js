@@ -5,6 +5,8 @@ import {
   EDGE_PROFILES,
   baffleDiffractionResponse,
   baffleOutline,
+  diffractionTimeResponse,
+  edgeArrivals,
   logSpace,
   pointInPolygon,
   REFERENCES,
@@ -103,8 +105,8 @@ function downloadJson(project) {
 
 const FREQS = logSpace(20, 20000, 400);
 
-function computeResponse(project, horizontalAngleDeg = project.listenAngleHDeg) {
-  const { gainDb, phaseDeg } = baffleDiffractionResponse(FREQS, {
+function modelParams(project, horizontalAngleDeg) {
+  return {
     baffleWidthM: project.baffleWidthMm / 1000,
     baffleHeightM: project.baffleHeightMm / 1000,
     baffleShape: project.baffleShape,
@@ -118,8 +120,34 @@ function computeResponse(project, horizontalAngleDeg = project.listenAngleHDeg) 
     horizontalAngleDeg,
     verticalAngleDeg: project.listenAngleVDeg,
     reference: project.reference,
-  });
-  return { gains: Array.from(gainDb), phases: Array.from(phaseDeg) };
+  };
+}
+
+function computeResponse(project, horizontalAngleDeg = project.listenAngleHDeg) {
+  const params = modelParams(project, horizontalAngleDeg);
+  const arrivals = edgeArrivals(params);
+  const { gainDb, phaseDeg } = baffleDiffractionResponse(FREQS, params, arrivals);
+  return { gains: Array.from(gainDb), phases: Array.from(phaseDeg), time: diffractionTimeResponse(params, {}, arrivals) };
+}
+
+// Each curve's time response runs until its own last edge arrival, on the
+// same sample grid. To draw them together, extend the shorter ones: after
+// the last arrival the step is constant and the impulse is zero, so this is
+// exact rather than an approximation.
+function alignTimeResponses(times) {
+  const longest = times.reduce((a, t) => (t && (!a || t.timeMs.length > a.timeMs.length) ? t : a), null);
+  const length = longest.timeMs.length;
+  const pad = (t, key, fill) => {
+    if (!t) return new Array(length).fill(null);
+    const out = Array.from(t[key]);
+    while (out.length < length) out.push(fill(t));
+    return out;
+  };
+  return {
+    timeMs: Array.from(longest.timeMs),
+    steps: times.map((t) => pad(t, 'step', (r) => r.step[r.step.length - 1])),
+    impulses: times.map((t) => pad(t, 'impulsePerMs', () => 0)),
+  };
 }
 
 function downloadFrd(project) {
@@ -385,6 +413,10 @@ function App() {
   const phaseChartContainer = el('div');
   let chart;
   let phaseChart;
+  const stepChartContainer = el('div');
+  const impulseChartContainer = el('div');
+  let stepChart;
+  let impulseChart;
   // The pinned trace is kept as a snapshot of the design, not of the curve,
   // so it is recomputed with the current reference and stays comparable.
   let pinnedProject = null;
@@ -427,7 +459,7 @@ function App() {
     saveProject(project);
     try {
       const freqs = Array.from(FREQS);
-      const empty = { gains: freqs.map(() => null), phases: freqs.map(() => null) };
+      const empty = { gains: freqs.map(() => null), phases: freqs.map(() => null), time: null };
       const main = computeResponse(project);
       const warning = baffleView.update(project);
       edgeWarning.textContent = warning ?? '';
@@ -437,6 +469,9 @@ function App() {
       const family = FAMILY_ANGLES_DEG.map((angle) => (project.showOffAxisFamily ? computeResponse(project, angle) : empty));
       chart.setData([freqs, main.gains, pinned.gains, ...family.map((f) => f.gains)]);
       phaseChart.setData([freqs, main.phases, pinned.phases, ...family.map((f) => f.phases)]);
+      const { timeMs, steps, impulses } = alignTimeResponses([main.time, pinned.time, ...family.map((f) => f.time)]);
+      stepChart.setData([timeMs, ...steps]);
+      impulseChart.setData([timeMs, ...impulses]);
     } catch (err) {
       errorBox.textContent = err.message;
       errorBox.style.display = '';
@@ -531,6 +566,20 @@ function App() {
       el('div.actions', [frdButton]),
     ]),
     el('div.chart-panel', [
+      el('h2', 'Step and impulse response'),
+      el(
+        'p.baffle-view-caption',
+        'Time 0 is when the direct sound arrives. The step response jumps to full level, then drops as sound from the edge arrives, inverted and at half strength, settling at half level (−6 dB): the baffle step, seen in time. A smooth slope means edge sound spread out in time; sharp drops mean lots of edge arriving at once, which is what causes strong ripple.'
+      ),
+      stepChartContainer,
+      el('h3', 'Impulse response: edge arrivals'),
+      el(
+        'p.baffle-view-caption',
+        'When the edge sound arrives and how strongly. The direct sound’s spike at 0 ms is left off so the edge part is visible; it is lightly smoothed (about a 15 kHz bandwidth).'
+      ),
+      impulseChartContainer,
+    ]),
+    el('div.chart-panel', [
       el('h3', 'About the model'),
       el(
         'p.baffle-view-caption',
@@ -546,16 +595,20 @@ function App() {
   mount(document.getElementById('app'), root);
 
   const theme = chartTheme();
-  function makeChart(container, yLabel, height, yRange) {
+  function makeChart(container, yLabel, height, yRange, xAxis = 'frequency') {
+    const isTime = xAxis === 'time';
     const u = new uPlot(
       {
         width: container.clientWidth,
         height,
-        scales: { x: { time: false, distr: 3 /* log */ }, ...(yRange ? { y: { range: yRange } } : {}) },
+        scales: {
+          x: isTime ? { time: false } : { time: false, distr: 3 /* log */ },
+          ...(yRange ? { y: { range: yRange } } : {}),
+        },
         axes: [
           {
-            label: 'Frequency (Hz)',
-            values: (_u, vals) => vals.map((v) => (v >= 1000 ? `${v / 1000}k` : v)),
+            label: isTime ? 'Time after the direct sound (ms)' : 'Frequency (Hz)',
+            ...(isTime ? {} : { values: (_u, vals) => vals.map((v) => (v >= 1000 ? `${v / 1000}k` : v)) }),
             stroke: theme.inkMuted,
             grid: { stroke: theme.border, width: 1 },
             font: `12px ${theme.fontSans}`,
@@ -584,6 +637,8 @@ function App() {
   // Diffraction phase can never leave +/-30 degrees (see src/diffraction.js),
   // so a fixed scale keeps the curve from jumping around while dragging.
   phaseChart = makeChart(phaseChartContainer, 'Phase (degrees)', 220, [-30, 30]);
+  stepChart = makeChart(stepChartContainer, 'Step (relative level)', 260, null, 'time');
+  impulseChart = makeChart(impulseChartContainer, 'Edge arrivals (per ms)', 220, null, 'time');
 
   recompute();
 }
