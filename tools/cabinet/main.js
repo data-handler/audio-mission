@@ -277,7 +277,7 @@ function App() {
     design.baffleHeightMm = Math.round(latest.external.height);
     localStorage.setItem('diffraction-project', JSON.stringify(design));
     showMessage([
-      `Set the diffraction tool’s current design to a ${mm(latest.external.width)} × ${mm(latest.external.height)} mm baffle (its drivers are unchanged — check they still fit). `,
+      `Set the diffraction tool’s current design to a ${mm(latest.external.width)} × ${mm(latest.external.height)} mm baffle (its drivers are unchanged — check they still fit). If it’s already open in another tab it updates there too. `,
       el('a', { href: '../diffraction/' }, 'Open the diffraction tool'),
     ]);
   });

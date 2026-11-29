@@ -116,14 +116,18 @@ export function driverModelParams(project, driverIndex, overrides = {}) {
 
 /**
  * The diffraction (gain and excess phase) one driver of a saved design adds,
- * at the given frequencies and horizontal angle - what the crossover tool
- * multiplies onto a driver's response. Always relative to an infinite baffle
- * (half space), which is what an "infinite baffle" driver response expects.
+ * at the given frequencies and listening angles from the design's listening
+ * axis - what the crossover tool multiplies onto a driver's response.
+ * Always relative to an infinite baffle (half space), which is what an
+ * "infinite baffle" driver response expects.
+ * @param {number|{horizontalAngleDeg?: number, verticalAngleDeg?: number}} [angles] - a bare
+ *   number is a horizontal angle (positive towards the baffle's right edge)
  */
-export function driverDiffraction(project, driverIndex, frequenciesHz, horizontalAngleDeg = 0) {
+export function driverDiffraction(project, driverIndex, frequenciesHz, angles = {}) {
+  const { horizontalAngleDeg = 0, verticalAngleDeg = 0 } = typeof angles === 'number' ? { horizontalAngleDeg: angles } : angles;
   const params = driverModelParams(migrateDiffractionProject(project), driverIndex, {
     horizontalAngleDeg,
-    verticalAngleDeg: 0,
+    verticalAngleDeg,
     reference: 'half-space',
   });
   return baffleDiffractionResponse(frequenciesHz, params);
