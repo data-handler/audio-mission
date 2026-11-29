@@ -24,6 +24,8 @@ Purpose: answer "why does my graph look like that?" and build intuition (e.g. wh
 
 ## 3. Validation
 
+Harness in place: see [validation/README.md](validation/README.md). Cases, setup sheet, our curves and the comparison are automated; the reference curves from VituixCAD / The Edge still have to be exported by hand on Windows and committed under `validation/reference/`.
+
 Credibility matters with the diyAudio audience. In order of effort:
 
 1. **Physics sanity checks**
