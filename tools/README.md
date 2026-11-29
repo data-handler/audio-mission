@@ -29,7 +29,7 @@ npm test
 ## Structure
 
 - `index.html` — landing page / tool index
-- `tools/<tool-name>/` — one self-contained page + script per tool
+- `<tool-name>/` — one self-contained page + script per tool
 - `src/<tool-name>.js` — that tool's pure calculation code, unit-tested
   independently of its UI (e.g. `src/diffraction.js`)
 - `css/app.css` — the tools' own components (site-wide fonts and tokens are in `/assets/site.css`);
