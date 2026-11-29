@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Speaker Design Tools</title>
+  <meta name="description" content="Free, browser-based loudspeaker design tools for DIY builders: baffle diffraction, box alignment, passive crossover simulation and more.">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3e2e22">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <script>
+    // Apply a saved theme choice before first paint (see src/theme-switch.js).
+    try {
+      const t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/">Speaker Design Tools</a>
+      <nav class="site-nav">
+        <a href="tools/diffraction/">Diffraction</a>
+        <a href="tools/box/">Box modeller</a>
+        <a href="tools/cabinet/">Cabinet</a>
+        <a href="tools/crossover/">Crossover</a>
+        <span class="site-nav-ext">
+          <a href="https://www.audiomission.co.uk/">Audio Mission ↗</a>
+          <a href="https://celestion.audiomission.co.uk/">Celestion SL ↗</a>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <p class="beta-note" role="note"><strong>Beta.</strong> These tools haven&rsquo;t yet been checked against measurements or other design software, so please treat the results as a guide and double-check anything important.
+      <a href="https://github.com/data-handler/speaker-design-tools/issues/new">Report a problem or suggestion</a> (needs a free GitHub account).</p>
+    <header>
+      <h1>Design tools for DIY speaker builders</h1>
+      <p>Free and browser-based. Everything runs locally &mdash; no accounts, no uploads, nothing leaves your device.</p>
+    </header>
+
+    <section class="tool-grid" aria-label="Tools">
+      <a class="tool-card" href="tools/diffraction/">
+        <svg class="tool-preview" viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true"><path class="grid" d="M0 20H240M0 40H240M0 60H240M0 80H240M48 0V100M96 0V100M144 0V100M192 0V100"/><path class="trace" d="M6 74C40 73 62 70 82 60S112 34 128 30S146 40 156 38S170 26 180 30S196 36 204 33S222 30 234 31"/></svg>
+        <span class="tool-body">
+          <span class="tool-tags">Vanderkooy edge diffraction</span>
+          <span class="tool-name">Baffle Diffraction</span>
+          <span class="tool-summary">Baffle step and edge diffraction for a driver on a real baffle.</span>
+          <span class="tool-open">Open tool<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </span>
+      </a>
+      <a class="tool-card" href="tools/box/">
+        <svg class="tool-preview" viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true"><path class="grid" d="M0 20H240M0 40H240M0 60H240M0 80H240M48 0V100M96 0V100M144 0V100M192 0V100"/><path class="trace" d="M6 92C40 88 62 76 80 58S108 30 128 26S180 24 234 24"/><path class="trace alt" d="M6 96C46 94 66 84 84 64S104 30 118 24S180 24 234 24"/></svg>
+        <span class="tool-body">
+          <span class="tool-tags">Sealed · vented</span>
+          <span class="tool-name">Box Modeller</span>
+          <span class="tool-summary">Sealed and vented alignments from Thiele–Small parameters.</span>
+          <span class="tool-open">Open tool<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </span>
+      </a>
+      <a class="tool-card" href="tools/cabinet/">
+        <svg class="tool-preview" viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true"><path class="grid" d="M0 92H240"/><path class="trace" d="M82 30L120 16L170 30L170 82L132 96L82 82Z M82 30L132 44L170 30 M132 44V96"/><circle class="trace" cx="107" cy="54" r="11"/><circle class="trace" cx="107" cy="76" r="5"/></svg>
+        <span class="tool-body">
+          <span class="tool-tags">Panels · port · cut list</span>
+          <span class="tool-name">Cabinet Designer</span>
+          <span class="tool-summary">From net volume to real panels, port length and a cut list.</span>
+          <span class="tool-open">Open tool<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </span>
+      </a>
+      <a class="tool-card" href="tools/crossover/">
+        <svg class="tool-preview" viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true"><path class="grid" d="M0 20H240M0 40H240M0 60H240M0 80H240M48 0V100M96 0V100M144 0V100M192 0V100"/><path class="trace alt" d="M6 30C70 30 104 32 124 44S150 76 176 96"/><path class="trace alt" d="M64 96C90 76 104 52 124 44S170 30 234 30"/><path class="trace" d="M6 28H234"/></svg>
+        <span class="tool-body">
+          <span class="tool-tags">Summed · off-axis · power</span>
+          <span class="tool-name">Crossover</span>
+          <span class="tool-summary">Simulate a passive crossover from measured driver responses.</span>
+          <span class="tool-open">Open tool<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </span>
+      </a>
+    </section>
+
+    <footer>
+      Inspired by the work of the late Jeff Bagby, whose free design tools helped a generation of DIY speaker builders.
+      Not affiliated with or endorsed by Jeff Bagby's estate. Built from scratch from published maths and physics &mdash;
+      source on <a href="https://github.com/data-handler/speaker-design-tools">GitHub</a>.
+    </footer>
+  </main>
+
+  <script type="module" src="src/theme-switch.js"></script>
+  <script type="module" src="src/register-sw.js"></script>
+</body>
+</html>

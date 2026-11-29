@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cabinet Designer &mdash; Speaker Design Tools</title>
+  <link rel="manifest" href="../../manifest.json">
+  <meta name="theme-color" content="#3e2e22">
+  <link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+  <script>
+    // Apply a saved theme choice before first paint (see src/theme-switch.js).
+    try {
+      const t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="../../css/app.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/">Speaker Design Tools</a>
+      <nav class="site-nav">
+        <a href="../diffraction/">Diffraction</a>
+        <a href="../box/">Box modeller</a>
+        <a href="./" aria-current="page">Cabinet</a>
+        <a href="../crossover/">Crossover</a>
+        <span class="site-nav-ext">
+          <a href="https://www.audiomission.co.uk/">Audio Mission ↗</a>
+          <a href="https://celestion.audiomission.co.uk/">Celestion SL ↗</a>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <p class="beta-note" role="note"><strong>Beta.</strong> These tools haven&rsquo;t yet been checked against measurements or other design software, so please treat the results as a guide and double-check anything important.
+      <a href="https://github.com/data-handler/speaker-design-tools/issues/new">Report a problem or suggestion</a> (needs a free GitHub account).</p>
+    <header>
+      <p class="breadcrumb"><a href="../../">Speaker Design Tools</a> / Cabinet Designer</p>
+      <h1>Cabinet Designer</h1>
+      <p>From the net volume your box model needs to the panels you cut: allows for what goes inside
+        the box, works out the port length for a vented box, suggests proportions that keep the internal
+        standing waves apart, and gives a cut list.</p>
+    </header>
+
+    <section id="app">
+      <!-- RE:DOM-mounted tool UI goes here -->
+    </section>
+
+    <footer>Inspired by the work of the late Jeff Bagby. Not affiliated with or endorsed by his estate.</footer>
+  </main>
+
+  <script type="module" src="./main.js"></script>
+  <script type="module" src="../../src/theme-switch.js"></script>
+  <script type="module" src="../../src/register-sw.js"></script>
+</body>
+</html>
