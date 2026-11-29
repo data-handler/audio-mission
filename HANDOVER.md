@@ -123,6 +123,10 @@ Start small and get one tool genuinely good before moving on.
   < 0.5 degrees). Impulse is shown without the direct spike, as edge arrivals per ms, lightly
   smoothed (Gaussian, sigma ~10 us). That completes the list of The Edge's main outputs; see
   DIFFRACTION-NICE-TO-HAVE.md for what's left (validation against VituixCAD/The Edge first).
+  Validation harness: `validation/` (cases.json, generated SETUP.md and our curves, compare
+  script, `npm run validate:generate` / `npm run validate`), `src/validation.js` for the
+  comparison maths, and a test that enforces 1 dB agreement (200 Hz-5 kHz) for sharp-edged
+  cases once reference .frd files are committed. Waiting on VituixCAD exports.
 - **Box modeller (item 2):** sealed box is complete (response + cone excursion, both
   validated). Vented box is now complete too: response validated against the standard
   4th-order Butterworth filter coefficients independent of Small's own paper, and cone
