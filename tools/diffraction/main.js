@@ -251,12 +251,14 @@ function createBaffleView({ onDrag }) {
   let heightMm = 1;
   let radiusMm = 1;
 
+  // Uses the SVG's own screen transform rather than its bounding box, so it
+  // stays right when the drawing is letterboxed inside a fixed-size view
+  // (the wide-screen layout gives the view a fixed height).
   function clientPointToMm(clientX, clientY) {
-    const rect = svg.getBoundingClientRect();
-    return {
-      x: ((clientX - rect.left) / rect.width) * widthMm,
-      y: ((clientY - rect.top) / rect.height) * heightMm,
-    };
+    const matrix = svg.getScreenCTM();
+    if (!matrix) return { x: 0, y: 0 };
+    const point = new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse());
+    return { x: point.x, y: point.y };
   }
 
   function startDrag(pointerEvent) {
@@ -534,30 +536,39 @@ function App() {
     defaultProjectData: DEFAULT_PROJECT,
   });
 
+  // On wide screens (see .diffraction-top in app.css) the inputs sit in a
+  // left column and the baffle view + response chart stay in view beside
+  // them while you scroll; phase, step/impulse and notes go full width below.
   const root = el('div', [
-    el('form', { onsubmit: (e) => e.preventDefault() }, [
-      el('fieldset', [el('legend', 'Save or open a design'), projectLibraryPanel.element]),
-      el(
-        'small.hint',
-        'Saved automatically in this browser as you work. Export a project file to back it up, move it to another device, or share it — clearing this browser’s site data will otherwise lose it.'
-      ),
-      el('div.actions', [exportButton, importButton, importInput]),
-      ...fieldsets,
-      errorBox,
+    el('div.diffraction-top', [
+      el('form', { onsubmit: (e) => e.preventDefault() }, [
+        el('fieldset', [el('legend', 'Save or open a design'), projectLibraryPanel.element]),
+        el(
+          'small.hint',
+          'Saved automatically in this browser as you work. Export a project file to back it up, move it to another device, or share it — clearing this browser’s site data will otherwise lose it.'
+        ),
+        el('div.actions', [exportButton, importButton, importInput]),
+        ...fieldsets,
+        errorBox,
+      ]),
+      el('div.diffraction-live', [
+        el('div.chart-panel', [
+          el('h2', 'Baffle layout'),
+          baffleView.element,
+          el('p.baffle-view-caption', 'Drag the driver to reposition it, or use arrow keys (hold Shift to move faster) once it has focus.'),
+          edgeWarning,
+        ]),
+        el('div.chart-panel', [
+          responseHeading,
+          referenceField,
+          chartContainer,
+          familyToggle,
+          el('div.actions', [pinButton, clearPinButton, pinnedLabel]),
+        ]),
+      ]),
     ]),
     el('div.chart-panel', [
-      el('h2', 'Baffle layout'),
-      baffleView.element,
-      el('p.baffle-view-caption', 'Drag the driver to reposition it, or use arrow keys (hold Shift to move faster) once it has focus.'),
-      edgeWarning,
-    ]),
-    el('div.chart-panel', [
-      responseHeading,
-      referenceField,
-      chartContainer,
-      familyToggle,
-      el('div.actions', [pinButton, clearPinButton, pinnedLabel]),
-      el('h3', 'Phase'),
+      el('h2', 'Phase'),
       el(
         'p.baffle-view-caption',
         'The extra phase diffraction adds on top of the direct sound. Export it with the magnitude as an .frd file to multiply onto a driver response in VituixCAD, XSim or the crossover tool.'

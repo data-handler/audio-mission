@@ -1,4 +1,4 @@
-const CACHE_NAME = 'speaker-design-tools-v21';
+const CACHE_NAME = 'speaker-design-tools-v22';
 
 const APP_SHELL = [
   '/',
