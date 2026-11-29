@@ -154,8 +154,12 @@ Start small and get one tool genuinely good before moving on.
   and ports too narrow for the tuning. Cut list for a butt-jointed box (tested to add up to
   exactly the wood in the shell) with CSV download. Takes volume/type/tuning from a box
   modeller design, and can send its baffle size to the diffraction tool's current design and
-  the box modeller's baffle step. Maths in `src/cabinet.js`. Not done yet: sheet-goods cutting
-  layout, slot ports, port air speed.
+  the box modeller's baffle step. Maths in `src/cabinet.js`. Not done yet: slot ports, port air speed.
+  Sheet layout: cut list times the number of cabinets, grouped by thickness, packed onto
+  stock sheets with guillotine cuts (best short-side fit, largest first, split along the
+  shorter leftover), allowing for kerf and edge trim, optional no-rotation for grain.
+  `src/sheet-layout.js`, tested for no overlaps / kerf gaps / staying on the sheet, all parts
+  placed, and sheet count within one of the area lower bound on a mixed case.
 - **Diffraction "Explain this" panel:** see DIFFRACTION-NICE-TO-HAVE.md item 2. The model's
   listener-independent part is now `edgeGeometry` in `src/diffraction.js` (edgeArrivals is
   built on it; results unchanged, compared exactly). Per-arc contributions sum exactly to the
