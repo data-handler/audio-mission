@@ -32,7 +32,11 @@
       "spec_sheet": null,
       "specs": {},
       "crossover": null,
-      "notes": null
+      "notes": null,
+      "restoration": {
+        "label": "How I restored my pair",
+        "url": "/restorations/celestion-sl600/"
+      }
     },
     {
       "id": "sl700",
