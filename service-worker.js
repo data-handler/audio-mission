@@ -1,4 +1,4 @@
-const CACHE_NAME = 'speaker-design-tools-v15';
+const CACHE_NAME = 'speaker-design-tools-v16';
 
 const APP_SHELL = [
   '/',
@@ -19,6 +19,7 @@ const APP_SHELL = [
   '/src/sealed-box.js',
   '/src/vented-box.js',
   '/src/chart-theme.js',
+  '/src/theme-switch.js',
   '/src/complex.js',
   '/src/measurement-import.js',
   '/src/resample.js',

@@ -7,6 +7,13 @@
   <link rel="manifest" href="../../manifest.json">
   <meta name="theme-color" content="#3e2e22">
   <link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+  <script>
+    // Apply a saved theme choice before first paint (see src/theme-switch.js).
+    try {
+      const t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="../../css/app.css">
   <link rel="stylesheet" href="../../vendor/uplot/uPlot.min.css">
 </head>
@@ -46,6 +53,7 @@
   </main>
 
   <script type="module" src="./main.js"></script>
+  <script type="module" src="../../src/theme-switch.js"></script>
   <script type="module" src="../../src/register-sw.js"></script>
 </body>
 </html>

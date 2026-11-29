@@ -63,11 +63,13 @@
   --radius: 4px;
   --gutter: 1rem;
 
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
+/* Dark theme: follows the device unless the switch picks light (first block),
+   or forces it when the switch picks dark (second block). Keep both in step. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --color-bg: #1c1815;
     --color-panel: #221d18;
     --color-ink: #ede7dc;
@@ -82,7 +84,28 @@
     --color-series-2: #d95926;
     --color-series-3: #199e70;
     --color-series-4: #9085e9;
+
+    color-scheme: dark;
   }
+}
+
+:root[data-theme='dark'] {
+  --color-bg: #1c1815;
+  --color-panel: #221d18;
+  --color-ink: #ede7dc;
+  --color-ink-muted: #a79c8a;
+  --color-border: #3e342b;
+  --color-accent: #d99a4e;
+  --color-accent-strong: #e8b06e;
+  --color-accent-ink: #1c1815;
+  --color-error: #d97860;
+
+  --color-series-1: #3987e5;
+  --color-series-2: #d95926;
+  --color-series-3: #199e70;
+  --color-series-4: #9085e9;
+
+  color-scheme: dark;
 }
 
 * {
@@ -511,9 +534,63 @@ footer {
   cursor: not-allowed;
 }
 
+/* Auto/Light/Dark switch (added to the header by src/theme-switch.js) */
+.has-theme-switch .brand {
+  margin-right: auto;
+}
+.has-theme-switch .site-nav {
+  order: 3;
+  width: 100%;
+}
+.theme-switch {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 2px;
+  background: var(--color-panel);
+}
+.theme-switch button {
+  font: 500 0.8rem var(--font-sans);
+  color: var(--color-ink-muted);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+  margin: 0;
+  width: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.theme-switch svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.theme-switch button:hover {
+  color: var(--color-ink);
+}
+.theme-switch button[aria-pressed='true'] {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
 @media (max-width: 600px) {
   .site-nav-ext {
     padding-left: 0;
     border-left: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .theme-switch .lbl {
+    display: none;
+  }
+  .theme-switch button {
+    padding: 0.35rem 0.45rem;
   }
 }

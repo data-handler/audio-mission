@@ -8,7 +8,7 @@ import { complexMul, complexMagnitude, fromPolar, fromPolarDb, real } from '../.
 import { applyLevelDelayPolarity, sumResponses, distanceMmToDelayMs } from '../../src/driver-combine.js';
 import { presetComponents } from '../../src/crossover-presets.js';
 import { powerResponseDb, nearestAngleIndex } from '../../src/directivity.js';
-import { chartTheme } from '../../src/chart-theme.js';
+import { chartTheme, seriesCssColor } from '../../src/chart-theme.js';
 import { createProjectLibraryPanel } from '../../src/project-library-panel.js';
 
 const SCHEMA_VERSION = 2;
@@ -688,9 +688,8 @@ function App() {
 
   function renderDrivers() {
     driversContainer.textContent = '';
-    const theme = chartTheme();
     project.drivers.forEach((driver, index) => {
-      driversContainer.appendChild(driverCard(driver, index, theme.series[index % theme.series.length]));
+      driversContainer.appendChild(driverCard(driver, index, seriesCssColor(index)));
     });
   }
 
