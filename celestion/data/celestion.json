@@ -254,11 +254,15 @@
       "dcr": null,
       "models": [
         {
+          "model": "sl6",
+          "role": "Bass/mid unit"
+        },
+        {
           "model": "sl600",
           "role": "Bass/mid unit"
         }
       ],
-      "notes": "Ink-stamped T3785 on the magnet, with \"LV5\" stamped above it (meaning unknown). \"Celestion International, Ipswich England\" label. Cast-aluminium chassis, black cone with domed dust cap, roll surround, woven spider, red paint dot beside one terminal. A UK seller has listed a used SL600 bass/mid unit under the same number. A Pinkfish Media forum thread says the SL6 and SL600 woofers use a single rolled PVC surround, while the SL6si uses a two-part PVC and rubber surround (forum report, not a Celestion document).",
+      "notes": "Ink-stamped T3785 on the magnet, with \"LV5\" stamped above it (meaning unknown). \"Celestion International, Ipswich England\" label. Cast-aluminium chassis, black cone with domed dust cap, roll surround, woven spider, red paint dot beside one terminal. A UK seller has listed a used SL600 bass/mid unit under the same number. My own SL6 pair has the same driver set as my SL600, so the SL6 is listed here too. Drivers were sometimes replaced at a service, so that is one pair, not proof of the factory fit. A Pinkfish Media forum thread says the SL6 and SL600 woofers use a single rolled PVC surround, while the SL6si uses a two-part PVC and rubber surround (forum report, not a Celestion document).",
       "links": [
         {
           "label": "Pinkfish Media: SL6si surround replacement thread",
@@ -266,7 +270,7 @@
         }
       ],
       "confirmed": true,
-      "source": "Magnet stamp on my own SL600 woofer",
+      "source": "Magnet stamp on my own SL600 woofer; my own SL6 pair has the same driver set as my SL600",
       "photos": [
         {
           "full": "assets/photos/sl600/t3785-stamp.webp",
