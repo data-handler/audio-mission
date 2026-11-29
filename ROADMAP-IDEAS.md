@@ -39,7 +39,7 @@ A guided path for newcomers through the whole process. For beginners, the hard p
 
 ## Cabinet designer (gap in existing tools)
 
-Built as `tools/cabinet/` (see HANDOVER.md). Still to do from the list below: a layout for cutting from sheet sizes.
+Built as `tools/cabinet/` (see HANDOVER.md), including the layout for cutting from sheet sizes.
 
 Box modellers work in internal volume and port dimensions, but as far as I know none of the mainstream DIY tools turn that into an actual cabinet. A cabinet designer could:
 

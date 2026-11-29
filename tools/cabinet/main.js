@@ -8,6 +8,7 @@ import {
   proportionWarnings,
   solveDimensions,
 } from '../../src/cabinet.js';
+import { layoutSheets, partsByThickness } from '../../src/sheet-layout.js';
 import { loadLibrary } from '../../src/project-library.js';
 import { createProjectLibraryPanel } from '../../src/project-library-panel.js';
 import { defaultDiffractionProject, migrateDiffractionProject } from '../../src/diffraction-project.js';
@@ -33,6 +34,13 @@ const DEFAULT_PROJECT = {
   fixedWidthMm: null,
   fixedHeightMm: null,
   fixedDepthMm: null,
+  // Sheet layout (additive fields; older projects get these defaults).
+  cabinetCount: 2,
+  sheetLengthMm: 2440,
+  sheetWidthMm: 1220,
+  kerfMm: 3,
+  trimMm: 10,
+  allowRotation: true,
 };
 
 const FIELD_GROUPS = [
@@ -73,6 +81,17 @@ const FIELD_GROUPS = [
       { key: 'fixedDepthMm', label: 'Depth (mm)', min: 20, hint: 'Leave blank to work it out' },
     ],
   },
+  {
+    legend: 'Sheets',
+    sheets: true,
+    fields: [
+      { key: 'cabinetCount', label: 'Number of cabinets', min: 1, step: 1, hint: 'Usually 2 for a stereo pair' },
+      { key: 'sheetLengthMm', label: 'Sheet length (mm)', min: 100, hint: '2440 × 1220 (8 × 4 ft) is common; 2500 × 1250 or 1830 × 610 elsewhere' },
+      { key: 'sheetWidthMm', label: 'Sheet width (mm)', min: 100, hint: '' },
+      { key: 'kerfMm', label: 'Saw kerf (mm)', min: 0, hint: 'Width of the cut, about 3 mm for most blades' },
+      { key: 'trimMm', label: 'Edge trim (mm)', min: 0, hint: 'Taken off every sheet edge first; factory edges are often damaged' },
+    ],
+  },
 ];
 
 function loadProject() {
@@ -102,6 +121,13 @@ function download(text, fileName, type) {
 }
 
 const mm = (v) => v.toFixed(0);
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs = {}) => {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  return node;
+};
 const litres = (v) => (v >= 10 ? v.toFixed(1) : v.toFixed(2));
 
 function readoutItem(label, value, unit) {
@@ -145,6 +171,8 @@ function App() {
   boxTypeSelect.addEventListener('change', recompute);
   const flangedCheckbox = el('input', { type: 'checkbox', id: 'field-portBothEndsFlanged' });
   flangedCheckbox.addEventListener('change', recompute);
+  const rotationCheckbox = el('input', { type: 'checkbox', id: 'field-allowRotation' });
+  rotationCheckbox.addEventListener('change', recompute);
 
   // --- Take the volume (and tuning) from a box modeller design ---
   const boxSelect = el('select', { id: 'field-fromBox' });
@@ -187,6 +215,9 @@ function App() {
       labels.unshift(el('label', ['Box type', boxTypeSelect]));
       labels.push(el('label', ['From the box modeller', boxSelect, el('small.hint', 'Fills in the volume, box type and tuning')]));
     }
+    if (group.sheets) {
+      labels.push(el('label.checkbox', [rotationCheckbox, ' Panels may be turned sideways (no grain to follow, e.g. MDF)']));
+    }
     if (group.vented) {
       labels.push(el('label.checkbox', [flangedCheckbox, ' Both port ends flanged (inner end flush with a panel or flared)']));
     }
@@ -198,6 +229,16 @@ function App() {
   const readout = el('div.readout');
   const warningsBox = el('div');
   const cutListBody = el('tbody');
+  const cutListTotalHeading = el('th', 'Total');
+  const sheetsBox = el('div');
+  const sheetsPanel = el('div.chart-panel', [
+    el('h2', 'Sheet layout'),
+    el(
+      'p.baffle-view-caption',
+      'Every panel for all the cabinets, laid out on your sheets with straight cuts right across (as on a table saw or with a track saw), allowing for the saw kerf and edge trim. The sheet’s length runs left to right; sizes are length × width as in the cut list, and ↻ marks a panel turned sideways on the sheet. Not guaranteed to be the fewest sheets possible, but realistic to cut — check it against your own offcuts and grain before cutting.'
+    ),
+    sheetsBox,
+  ]);
   const cutListPanel = el('div.chart-panel', [
     el('h2', 'Cut list'),
     el(
@@ -205,7 +246,7 @@ function App() {
       'For a simple butt-jointed box: the baffle and back cover the full width and height; the sides run full height between them; the top and bottom fit between the sides. Check every size against your own joints, rebates and any veneer before cutting.'
     ),
     el('div.table-scroll', el('table.cut-list', [
-      el('thead', el('tr', [el('th', 'Part'), el('th', 'Qty'), el('th', 'Length (mm)'), el('th', 'Width (mm)'), el('th', 'Thickness (mm)')])),
+      el('thead', el('tr', [el('th', 'Part'), el('th', 'Per cabinet'), cutListTotalHeading, el('th', 'Length (mm)'), el('th', 'Width (mm)'), el('th', 'Thickness (mm)')])),
       cutListBody,
     ])),
   ]);
@@ -213,7 +254,10 @@ function App() {
   const csvButton = el('button.secondary', { type: 'button' }, 'Download cut list (.csv)');
   csvButton.addEventListener('click', () => {
     if (!latest) return;
-    const rows = [['Part', 'Qty', 'Length (mm)', 'Width (mm)', 'Thickness (mm)'], ...latest.cuts.map((c) => [c.part, c.count, mm(c.lengthMm), mm(c.widthMm), mm(c.thicknessMm)])];
+    const rows = [
+      ['Part', 'Per cabinet', 'Total', 'Length (mm)', 'Width (mm)', 'Thickness (mm)'],
+      ...latest.cuts.map((c) => [c.part, c.count, c.count * project.cabinetCount, mm(c.lengthMm), mm(c.widthMm), mm(c.thicknessMm)]),
+    ];
     download(rows.map((r) => r.join(',')).join('\n') + '\n', `${project.name || 'cabinet'} cut list.csv`, 'text/csv');
   });
 
@@ -268,6 +312,80 @@ function App() {
     return value;
   }
 
+  // One drawing per sheet, grouped by panel thickness (each thickness is a
+  // different sheet material). Parts of the same name share a colour.
+  const PART_COLOURS = ['var(--color-series-1)', 'var(--color-series-2)', 'var(--color-series-3)', 'var(--color-series-4)'];
+  function renderSheets(cuts) {
+    sheetsBox.textContent = '';
+    const partNames = [...new Set(cuts.map((c) => c.part))];
+    for (const { thicknessMm, parts } of partsByThickness(cuts, project.cabinetCount)) {
+      let layout;
+      try {
+        layout = layoutSheets(parts, {
+          sheetLengthMm: project.sheetLengthMm,
+          sheetWidthMm: project.sheetWidthMm,
+          kerfMm: project.kerfMm,
+          trimMm: project.trimMm,
+          allowRotation: project.allowRotation,
+        });
+      } catch (err) {
+        sheetsBox.append(el('h3', `${thicknessMm} mm`), el('p.error-text', err.message));
+        continue;
+      }
+      const used = layout.sheets.reduce((a, sheet) => a + sheet.usedAreaMm2, 0);
+      const share = used / (layout.sheets.length * layout.sheetAreaMm2);
+      sheetsBox.append(
+        el(
+          'h3',
+          `${thicknessMm} mm: ${layout.sheets.length} sheet${layout.sheets.length === 1 ? '' : 's'} of ${project.sheetLengthMm} × ${project.sheetWidthMm} mm (${Math.round(share * 100)}% used)`
+        )
+      );
+      layout.sheets.forEach((sheet, i) => sheetsBox.append(sheetDrawing(sheet, i, layout, partNames)));
+    }
+  }
+
+  function sheetDrawing(sheet, index, layout, partNames) {
+    const L = project.sheetLengthMm;
+    const W = project.sheetWidthMm;
+    const t = project.trimMm;
+    const svg = svgEl('svg', {
+      class: 'sheet-drawing',
+      viewBox: `0 0 ${L} ${W}`,
+      role: 'img',
+      'aria-label': `Sheet ${index + 1}: ${sheet.placements.map((p) => `${p.part} ${mm(p.lengthMm)} × ${mm(p.widthMm)}`).join(', ')}`,
+    });
+    svg.append(svgEl('rect', { class: 'sheet-stock', x: 0, y: 0, width: L, height: W }));
+    if (t > 0) svg.append(svgEl('rect', { class: 'sheet-trim', x: t, y: t, width: layout.usableLengthMm, height: layout.usableWidthMm }));
+    for (const p of sheet.placements) {
+      const colour = PART_COLOURS[partNames.indexOf(p.part) % PART_COLOURS.length];
+      const g = svgEl('g');
+      const rect = svgEl('rect', { class: 'sheet-part', x: t + p.x, y: t + p.y, width: p.lengthMm, height: p.widthMm });
+      rect.style.fill = colour;
+      rect.style.stroke = colour;
+      g.append(rect);
+      // Label inside the panel with its cut-list size (whichever way it's
+      // been turned on the sheet), running along the panel's longer side and
+      // sized to fit; skipped on slivers.
+      const cx = t + p.x + p.lengthMm / 2;
+      const cy = t + p.y + p.widthMm / 2;
+      const upright = p.widthMm > p.lengthMm * 1.2;
+      const along = upright ? p.widthMm : p.lengthMm;
+      const across = upright ? p.lengthMm : p.widthMm;
+      const size = Math.min(across * 0.22, along * 0.09, 60);
+      if (size >= 14) {
+        const [partLength, partWidth] = p.rotated ? [p.widthMm, p.lengthMm] : [p.lengthMm, p.widthMm];
+        const label = svgEl('text', { class: 'sheet-label', x: cx, y: cy, 'font-size': size, transform: upright ? `rotate(-90 ${cx} ${cy})` : '' });
+        label.append(
+          Object.assign(svgEl('tspan', { x: cx, dy: '-0.2em' }), { textContent: p.part }),
+          Object.assign(svgEl('tspan', { x: cx, dy: '1.2em' }), { textContent: `${mm(partLength)} × ${mm(partWidth)}${p.rotated ? ' ↻' : ''}` })
+        );
+        g.append(label);
+      }
+      svg.append(g);
+    }
+    return el('figure.sheet-figure', [svg, el('figcaption.baffle-view-caption', `Sheet ${index + 1}: ${sheet.placements.length} panels, ${Math.round((100 * sheet.usedAreaMm2) / layout.sheetAreaMm2)}% used`)]);
+  }
+
   function recompute() {
     try {
       for (const group of FIELD_GROUPS) {
@@ -287,6 +405,8 @@ function App() {
     project.name = nameInput.value;
     project.boxType = boxTypeSelect.value;
     project.portBothEndsFlanged = flangedCheckbox.checked;
+    project.allowRotation = rotationCheckbox.checked;
+    project.cabinetCount = Math.max(1, Math.round(project.cabinetCount));
     project.portCount = Math.max(1, Math.round(project.portCount));
     const portGroup = FIELD_GROUPS.find((g) => g.vented);
     portGroup.element.style.display = project.boxType === 'vented' ? '' : 'none';
@@ -361,9 +481,20 @@ function App() {
       warnings.push(...proportionWarnings(internal));
       for (const w of warnings) warningsBox.append(el('p.error-text', w));
 
+      cutListTotalHeading.textContent = `Total (${project.cabinetCount} cabinet${project.cabinetCount === 1 ? '' : 's'})`;
       cutListBody.replaceChildren(
-        ...cuts.map((c) => el('tr', [el('td', c.part), el('td', String(c.count)), el('td', mm(c.lengthMm)), el('td', mm(c.widthMm)), el('td', mm(c.thicknessMm))]))
+        ...cuts.map((c) =>
+          el('tr', [
+            el('td', c.part),
+            el('td', String(c.count)),
+            el('td', String(c.count * project.cabinetCount)),
+            el('td', mm(c.lengthMm)),
+            el('td', mm(c.widthMm)),
+            el('td', mm(c.thicknessMm)),
+          ])
+        )
       );
+      renderSheets(cuts);
     } catch (err) {
       latest = null;
       showError(err.message);
@@ -380,6 +511,7 @@ function App() {
     for (const group of FIELD_GROUPS) for (const { key } of group.fields) inputs[key].value = project[key] ?? '';
     boxTypeSelect.value = project.boxType;
     flangedCheckbox.checked = project.portBothEndsFlanged;
+    rotationCheckbox.checked = project.allowRotation;
   }
 
   function applyProject(parsed) {
@@ -435,6 +567,7 @@ function App() {
     ]),
     cutListPanel,
     el('div.actions', [csvButton]),
+    sheetsPanel,
   ]);
 
   mount(document.getElementById('app'), root);

@@ -822,3 +822,37 @@ footer {
 .explain-swatch.neutral {
   background: var(--color-panel);
 }
+
+/* --- Cabinet designer: sheet layout --- */
+
+.sheet-figure {
+  margin: 0 0 1.25rem;
+}
+.sheet-drawing {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.sheet-stock {
+  fill: var(--color-panel);
+  stroke: var(--color-ink-muted);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.sheet-trim {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+.sheet-part {
+  fill-opacity: 0.22;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.sheet-label {
+  fill: var(--color-ink);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  font-family: var(--font-mono);
+}
