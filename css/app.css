@@ -688,3 +688,27 @@ footer {
     padding: 0.35rem 0.45rem;
   }
 }
+
+/* --- Cabinet designer: cut list --- */
+
+.table-scroll {
+  overflow-x: auto;
+}
+.cut-list {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.cut-list th,
+.cut-list td {
+  text-align: left;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+.cut-list th {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-ink-muted);
+  font-weight: 500;
+}
