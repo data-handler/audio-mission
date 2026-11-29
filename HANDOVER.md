@@ -127,6 +127,16 @@ Start small and get one tool genuinely good before moving on.
   script, `npm run validate:generate` / `npm run validate`), `src/validation.js` for the
   comparison maths, and a test that enforces 1 dB agreement (200 Hz-5 kHz) for sharp-edged
   cases once reference .frd files are committed. Waiting on VituixCAD exports.
+  Multiple drivers (up to 4) on one baffle: diffraction project schema v2 (`drivers[]` plus a
+  listening axis point the distance/angles are measured from, usually the tweeter); v1 projects
+  migrate to one driver with the axis on it and give identical curves (tested). Format and
+  migration live in `src/diffraction-project.js`, shared with the crossover tool. Wide screens
+  get a two-column layout with the baffle view and response chart kept in view.
+  Crossover link: each crossover driver can apply a diffraction design's driver
+  (`src/diffraction-link.js`): saved designs or the diffraction tool's current one, applied at
+  each measured angle, latest version used when available in this browser, with a stored copy
+  in the crossover project as a fallback. Meant for responses without the baffle in them
+  (infinite-baffle/simulated), not in-cabinet measurements; the UI says so.
 - **Box modeller (item 2):** sealed box is complete (response + cone excursion, both
   validated). Vented box is now complete too: response validated against the standard
   4th-order Butterworth filter coefficients independent of Small's own paper, and cone
