@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { baffleDiffractionDb, listenerPosition, logSpace } from '../src/diffraction.js';
+import { baffleDiffractionDb, baffleDiffractionResponse, listenerPosition, logSpace } from '../src/diffraction.js';
 
 const square = { baffleWidthM: 0.3, baffleHeightM: 0.3, driverOffsetXM: 0.15, driverOffsetYM: 0.15 };
 
@@ -142,4 +142,43 @@ test('listener position keeps the distance and follows the angle conventions', (
 test('rejects listening positions at or behind the baffle plane', () => {
   assert.throws(() => baffleDiffractionDb([100], { ...square, horizontalAngleDeg: 90 }));
   assert.throws(() => baffleDiffractionDb([100], { ...square, verticalAngleDeg: -120 }));
+});
+
+// ---- Phase and reference ----
+
+test('phase is zero at very low and stays within +/-30 degrees everywhere', () => {
+  const freqs = logSpace(1, 20000, 1000);
+  for (const horizontalAngleDeg of [0, 40]) {
+    const { phaseDeg } = baffleDiffractionResponse(freqs, { ...square, driverDiameterM: 0.1, horizontalAngleDeg });
+    assert.ok(Math.abs(phaseDeg[0]) < 0.5, `phase at 1 Hz should be ~0, got ${phaseDeg[0]}`);
+    for (const p of phaseDeg) assert.ok(Math.abs(p) <= 30 + 1e-9, `phase ${p} outside +/-30 degrees`);
+  }
+});
+
+test('phase is non-trivial around the baffle step', () => {
+  const freqs = logSpace(100, 2000, 200);
+  const { phaseDeg } = baffleDiffractionResponse(freqs, square);
+  assert.ok(Math.max(...phaseDeg.map(Math.abs)) > 10);
+});
+
+test('magnitude from the response function matches baffleDiffractionDb', () => {
+  const freqs = logSpace(20, 20000, 100);
+  const { gainDb } = baffleDiffractionResponse(freqs, square);
+  const db = baffleDiffractionDb(freqs, square);
+  for (let i = 0; i < freqs.length; i++) assert.equal(gainDb[i], db[i]);
+});
+
+test('full-space reference is the half-space curve shifted by exactly +6.02 dB', () => {
+  const freqs = logSpace(20, 20000, 100);
+  const half = baffleDiffractionResponse(freqs, square);
+  const full = baffleDiffractionResponse(freqs, { ...square, reference: 'full-space' });
+  for (let i = 0; i < freqs.length; i++) {
+    assert.ok(Math.abs(full.gainDb[i] - half.gainDb[i] - 20 * Math.log10(2)) < 1e-12);
+    assert.equal(full.phaseDeg[i], half.phaseDeg[i]);
+  }
+  assert.ok(Math.abs(full.gainDb[0]) < 0.05, `full-space curve should start at ~0 dB, got ${full.gainDb[0]}`);
+});
+
+test('rejects an unknown reference', () => {
+  assert.throws(() => baffleDiffractionResponse([100], { ...square, reference: 'quarter-space' }));
 });

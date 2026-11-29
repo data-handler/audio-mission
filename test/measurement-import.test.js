@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFrd, parseZma } from '../src/measurement-import.js';
+import { parseFrd, parseZma, formatFrd } from '../src/measurement-import.js';
 
 test('parses basic space-delimited .frd data', () => {
   const text = '20 80.5 170.2\n100 85.1 120.0\n1000 83.2 -45.0\n';
@@ -58,4 +58,16 @@ test('parses .zma impedance data', () => {
 test('rejects .zma data with a non-positive impedance magnitude', () => {
   assert.throws(() => parseZma('20 0 0\n100 6 5\n'), /positive/);
   assert.throws(() => parseZma('20 -3 0\n100 6 5\n'), /positive/);
+});
+
+test('formatFrd output round-trips through parseFrd', () => {
+  const freqs = [20, 1000.5, 20000];
+  const db = [-6.02, 1.234567, 0];
+  const phase = [0.1, -12.5, 29.99];
+  const text = formatFrd(freqs, db, phase, ['Baffle diffraction', 'multi\nline header']);
+  assert.ok(text.startsWith('* Baffle diffraction\n* multi line header\n'));
+  const parsed = parseFrd(text);
+  assert.deepEqual(Array.from(parsed.frequenciesHz), freqs);
+  parsed.magnitudeDb.forEach((v, i) => assert.ok(Math.abs(v - db[i]) < 1e-4));
+  parsed.phaseDeg.forEach((v, i) => assert.ok(Math.abs(v - phase[i]) < 1e-4));
 });

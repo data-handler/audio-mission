@@ -56,3 +56,19 @@ export function parseZma(text) {
     phaseDeg: Float64Array.from(rows, (r) => r[2]),
   };
 }
+
+/**
+ * Formats a frequency response as .frd text (frequency, dB, phase in degrees,
+ * one row per line) - the same three-column layout parseFrd reads, which
+ * VituixCAD, XSim, REW and the crossover tool all accept. Header lines are
+ * written as '*' comments.
+ * @param {ArrayLike<number>} frequenciesHz
+ * @param {ArrayLike<number>} magnitudeDb
+ * @param {ArrayLike<number>} phaseDeg
+ * @param {string[]} [headerLines]
+ */
+export function formatFrd(frequenciesHz, magnitudeDb, phaseDeg, headerLines = []) {
+  const header = headerLines.map((line) => `* ${line.replace(/[\r\n]+/g, ' ')}`);
+  const rows = Array.from(frequenciesHz, (f, i) => `${f.toFixed(4)}\t${magnitudeDb[i].toFixed(4)}\t${phaseDeg[i].toFixed(4)}`);
+  return [...header, ...rows].join('\n') + '\n';
+}

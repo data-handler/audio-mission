@@ -40,6 +40,14 @@
 
 const SPEED_OF_SOUND = 343; // m/s, 20C dry air
 
+// Full space (free field, 4*pi) is exactly twice the pressure of the
+// low-frequency limit above, so changing reference is a flat +6.02 dB shift:
+// the curve then starts at 0 dB and rises to +6.02 dB above the baffle step.
+export const REFERENCES = {
+  'half-space': { label: 'Infinite baffle (half space)', offsetDb: 0 },
+  'full-space': { label: 'Full space (free field)', offsetDb: 20 * Math.log10(2) },
+};
+
 /**
  * Perimeter arcs of a rectangular baffle as seen from a source point inside it.
  * @returns {{weight: number, distance: number}[]} weights sum to 1
@@ -113,6 +121,31 @@ function driverSourcePoints(centerX, centerY, coneDiameterM) {
 }
 
 /**
+ * Magnitude and phase of the diffraction transfer function, across the given
+ * frequencies. Phase is the excess phase diffraction adds on top of the direct
+ * sound (no propagation delay), so it can be multiplied straight onto a
+ * driver's own response. Because the edge term is at most half the direct
+ * sound, the real part never drops below 0.5 and the phase stays within
+ * +/-30 degrees: it never wraps, so no unwrapping is needed.
+ *
+ * Takes the same params as baffleDiffractionDb, plus
+ * @param {'half-space'|'full-space'} [params.reference='half-space']
+ * @returns {{gainDb: Float64Array, phaseDeg: Float64Array}}
+ */
+export function baffleDiffractionResponse(frequenciesHz, params) {
+  const reference = REFERENCES[params.reference ?? 'half-space'];
+  if (!reference) throw new Error(`Unknown reference "${params.reference}"`);
+  const { real, imag } = diffractionTransferFunction(frequenciesHz, params);
+  const gainDb = new Float64Array(frequenciesHz.length);
+  const phaseDeg = new Float64Array(frequenciesHz.length);
+  for (let i = 0; i < frequenciesHz.length; i++) {
+    gainDb[i] = 10 * Math.log10(real[i] * real[i] + imag[i] * imag[i]) + reference.offsetDb;
+    phaseDeg[i] = (Math.atan2(imag[i], real[i]) * 180) / Math.PI;
+  }
+  return { gainDb, phaseDeg };
+}
+
+/**
  * Gain in dB relative to an infinite baffle, across the given frequencies,
  * for a driver mounted on a flat rectangular baffle, heard from a listening
  * position given as a distance and angles from the driver centre.
@@ -132,6 +165,10 @@ function driverSourcePoints(centerX, centerY, coneDiameterM) {
  * @returns {Float64Array} gain in dB, same length as frequenciesHz
  */
 export function baffleDiffractionDb(frequenciesHz, params) {
+  return baffleDiffractionResponse(frequenciesHz, params).gainDb;
+}
+
+function diffractionTransferFunction(frequenciesHz, params) {
   const {
     baffleWidthM,
     baffleHeightM,
@@ -162,7 +199,8 @@ export function baffleDiffractionDb(frequenciesHz, params) {
     }));
   });
 
-  const gainDb = new Float64Array(frequenciesHz.length);
+  const real = new Float64Array(frequenciesHz.length);
+  const imag = new Float64Array(frequenciesHz.length);
   for (let i = 0; i < frequenciesHz.length; i++) {
     const wavenumber = (2 * Math.PI * frequenciesHz[i]) / speedOfSoundMps;
 
@@ -179,13 +217,11 @@ export function baffleDiffractionDb(frequenciesHz, params) {
       realSum += 1 - 0.5 * edgeReal;
       imagSum += -0.5 * edgeImag;
     }
-    realSum /= sources.length;
-    imagSum /= sources.length;
-
-    gainDb[i] = 10 * Math.log10(realSum * realSum + imagSum * imagSum);
+    real[i] = realSum / sources.length;
+    imag[i] = imagSum / sources.length;
   }
 
-  return gainDb;
+  return { real, imag };
 }
 
 /**
