@@ -17,7 +17,14 @@ const DEFAULT_PROJECT = {
   driverOffsetYMm: 150,
   driverDiameterMm: 130,
   listenDistanceMm: 1000,
+  listenAngleHDeg: 0,
+  listenAngleVDeg: 0,
+  showOffAxisFamily: false,
 };
+
+// Horizontal angles drawn by the "off-axis family" overlay, one per chart
+// series colour token (--color-series-1..4).
+const FAMILY_ANGLES_DEG = [15, 30, 45, 60];
 
 const FIELD_GROUPS = [
   {
@@ -38,7 +45,9 @@ const FIELD_GROUPS = [
   {
     legend: 'Listening position',
     fields: [
-      { key: 'listenDistanceMm', label: 'On-axis distance (mm)', min: 100, hint: 'Measurement/listening distance from the baffle' },
+      { key: 'listenDistanceMm', label: 'Distance (mm)', min: 100, hint: 'Measurement/listening distance from the driver centre' },
+      { key: 'listenAngleHDeg', label: 'Horizontal angle (°)', min: -89, max: 89, hint: 'Off axis left/right; positive is towards the right edge' },
+      { key: 'listenAngleVDeg', label: 'Vertical angle (°)', min: -89, max: 89, hint: 'Off axis up/down; positive is towards the top edge' },
     ],
   },
 ];
@@ -71,17 +80,26 @@ function downloadJson(project) {
   URL.revokeObjectURL(url);
 }
 
-function computeCurve(project) {
-  const freqs = logSpace(20, 20000, 400);
-  const gainDb = baffleDiffractionDb(freqs, {
+const FREQS = logSpace(20, 20000, 400);
+
+function computeGains(project, horizontalAngleDeg = project.listenAngleHDeg) {
+  return Array.from(baffleDiffractionDb(FREQS, {
     baffleWidthM: project.baffleWidthMm / 1000,
     baffleHeightM: project.baffleHeightMm / 1000,
     driverOffsetXM: project.driverOffsetXMm / 1000,
     driverOffsetYM: project.driverOffsetYMm / 1000,
     driverDiameterM: project.driverDiameterMm / 1000,
     listenDistanceM: project.listenDistanceMm / 1000,
-  });
-  return [Array.from(freqs), Array.from(gainDb)];
+    horizontalAngleDeg,
+    verticalAngleDeg: project.listenAngleVDeg,
+  }));
+}
+
+function responseTitle(project) {
+  const h = project.listenAngleHDeg;
+  const v = project.listenAngleVDeg;
+  if (h === 0 && v === 0) return 'On-axis response';
+  return `Response at ${h}° horizontal, ${v}° vertical`;
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -101,8 +119,11 @@ function createBaffleView({ onDrag }) {
   const crosshairX = svgEl('line', { class: 'driver-crosshair' });
   const crosshairY = svgEl('line', { class: 'driver-crosshair' });
   const handle = svgEl('circle', { class: 'driver-handle', tabindex: '0', role: 'slider', 'aria-label': 'Driver position' });
+  // Shows which way the listener is when off axis: the listener's position
+  // projected onto the baffle plane, drawn as a line from the driver centre.
+  const listenerLine = svgEl('line', { class: 'listener-direction' });
   const svg = svgEl('svg', { class: 'baffle-view' });
-  svg.append(outline, crosshairX, crosshairY, handle);
+  svg.append(outline, crosshairX, crosshairY, listenerLine, handle);
 
   let widthMm = 1;
   let heightMm = 1;
@@ -165,6 +186,15 @@ function createBaffleView({ onDrag }) {
     crosshairY.setAttribute('y1', 0);
     crosshairY.setAttribute('y2', heightMm);
 
+    const h = (project.listenAngleHDeg * Math.PI) / 180;
+    const v = (project.listenAngleVDeg * Math.PI) / 180;
+    const reach = Math.max(widthMm, heightMm) * 0.45;
+    listenerLine.setAttribute('x1', x);
+    listenerLine.setAttribute('y1', y);
+    listenerLine.setAttribute('x2', x + reach * Math.sin(h) * Math.cos(v));
+    listenerLine.setAttribute('y2', y - reach * Math.sin(v));
+    listenerLine.style.display = h === 0 && v === 0 ? 'none' : '';
+
     const overlapsEdge = x - radiusMm < 0 || x + radiusMm > widthMm || y - radiusMm < 0 || y + radiusMm > heightMm;
     handle.setAttribute('stroke-dasharray', overlapsEdge ? '3 2' : 'none');
     return overlapsEdge;
@@ -182,8 +212,8 @@ function App() {
       el('legend', legend),
       el(
         'div.field-grid',
-        fields.map(({ key, label, min, hint }) => {
-          const input = el('input', { type: 'number', min, step: 'any', value: project[key], id: `field-${key}` });
+        fields.map(({ key, label, min, max, hint }) => {
+          const input = el('input', { type: 'number', min, max, step: 'any', value: project[key], id: `field-${key}` });
           input.addEventListener('input', recompute);
           inputs[key] = input;
           return el('label', [label, input, el('small.hint', hint)]);
@@ -191,6 +221,14 @@ function App() {
       ),
     ])
   );
+
+  const familyCheckbox = el('input', { type: 'checkbox', checked: project.showOffAxisFamily, id: 'field-showOffAxisFamily' });
+  familyCheckbox.addEventListener('change', recompute);
+  const familyToggle = el('label.checkbox', [
+    familyCheckbox,
+    ` Also show ${FAMILY_ANGLES_DEG.join('°, ')}° horizontal`,
+  ]);
+  const responseHeading = el('h2', responseTitle(project));
 
   const nameInput = el('input', { type: 'text', value: project.name, id: 'field-name' });
   const errorBox = el('p.error-text', { style: { display: 'none' } });
@@ -210,25 +248,32 @@ function App() {
   });
 
   function recompute() {
-    for (const { key, min } of FIELDS) {
+    for (const { key, label, min, max } of FIELDS) {
       const value = Number(inputs[key].value);
-      if (!Number.isFinite(value) || value < (min ?? -Infinity)) {
-        errorBox.textContent = `${inputs[key].id} must be a number ≥ ${min}`;
+      if (!Number.isFinite(value) || value < (min ?? -Infinity) || value > (max ?? Infinity)) {
+        errorBox.textContent =
+          max === undefined ? `${label} must be a number ≥ ${min}` : `${label} must be between ${min} and ${max}`;
         errorBox.style.display = '';
         return;
       }
       project[key] = value;
     }
     project.name = nameInput.value;
+    project.showOffAxisFamily = familyCheckbox.checked;
     errorBox.style.display = 'none';
 
     saveProject(project);
     try {
-      const [freqs, gains] = computeCurve(project);
+      const freqs = Array.from(FREQS);
+      const gains = computeGains(project);
       const overlapsEdge = baffleView.update(project);
       edgeWarning.style.display = overlapsEdge ? '' : 'none';
+      responseHeading.textContent = responseTitle(project);
       const pinned = chart.data[2] ?? freqs.map(() => null);
-      chart.setData([freqs, gains, pinned]);
+      const family = FAMILY_ANGLES_DEG.map((angle) =>
+        project.showOffAxisFamily ? computeGains(project, angle) : freqs.map(() => null)
+      );
+      chart.setData([freqs, gains, pinned, ...family]);
     } catch (err) {
       errorBox.textContent = err.message;
       errorBox.style.display = '';
@@ -239,14 +284,14 @@ function App() {
 
   const pinButton = el('button.secondary', { type: 'button' }, 'Pin this trace');
   pinButton.addEventListener('click', () => {
-    const [freqs, gains] = chart.data;
-    chart.setData([freqs, gains, gains.slice()]);
+    const [freqs, gains, , ...family] = chart.data;
+    chart.setData([freqs, gains, gains.slice(), ...family]);
     pinnedLabel.textContent = `Pinned: ${project.name}`;
   });
   const clearPinButton = el('button.secondary', { type: 'button' }, 'Clear pinned trace');
   clearPinButton.addEventListener('click', () => {
-    const [freqs, gains] = chart.data;
-    chart.setData([freqs, gains, freqs.map(() => null)]);
+    const [freqs, gains, , ...family] = chart.data;
+    chart.setData([freqs, gains, freqs.map(() => null), ...family]);
     pinnedLabel.textContent = 'No trace pinned';
   });
 
@@ -257,6 +302,7 @@ function App() {
     project = { ...DEFAULT_PROJECT, ...parsed };
     nameInput.value = project.name;
     for (const { key } of FIELDS) inputs[key].value = project[key];
+    familyCheckbox.checked = project.showOffAxisFamily;
     recompute();
   }
 
@@ -302,8 +348,9 @@ function App() {
       edgeWarning,
     ]),
     el('div.chart-panel', [
-      el('h2', 'On-axis response'),
+      responseHeading,
       chartContainer,
+      familyToggle,
       el('div.actions', [pinButton, clearPinButton, pinnedLabel]),
     ]),
   ]);
@@ -333,11 +380,12 @@ function App() {
       ],
       series: [
         {},
-        { label: 'On-axis response', stroke: theme.accent, width: 2 },
+        { label: 'Response', stroke: theme.accent, width: 2 },
         { label: 'Pinned', stroke: theme.inkMuted, width: 1, dash: [4, 3] },
+        ...FAMILY_ANGLES_DEG.map((angle, i) => ({ label: `${angle}° H`, stroke: theme.series[i], width: 1.5 })),
       ],
     },
-    [[1, 2], [0, 0], [null, null]],
+    [[1, 2], [0, 0], [null, null], ...FAMILY_ANGLES_DEG.map(() => [null, null])],
     chartContainer
   );
   new ResizeObserver(([entry]) => chart.setSize({ width: entry.contentRect.width, height: 360 })).observe(

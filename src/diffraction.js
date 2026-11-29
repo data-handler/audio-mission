@@ -1,5 +1,6 @@
-// On-axis baffle-step / edge-diffraction response for a driver on a flat
-// rectangular baffle, relative to an infinite baffle (half-space) reference.
+// Baffle-step / edge-diffraction response for a driver on a flat rectangular
+// baffle, on or off axis, relative to an infinite baffle (half-space)
+// reference at the same listening position.
 //
 // Model: J. Vanderkooy, "A Simple Theory of Cabinet Edge Diffraction",
 // J. Audio Eng. Soc. 39(12), 1991. Sound radiated towards the baffle edge is
@@ -13,7 +14,21 @@
 //
 // where w_i sums to 1 around the full perimeter, k = 2*pi*f/c, and
 // pathExcess_i is how much further sound travels via that arc of the edge
-// than straight from the driver to the listener. |H(f)|, in dB, is -6.02 dB
+// than straight from the driver to the listener:
+//
+//   pathExcess_i = |E_i - S| + |L - E_i| - |L - S|
+//
+// for source point S and edge point E_i on the baffle plane and listener L
+// in front of it. On axis (L straight in front of S at distance r) this
+// reduces to d_i + sqrt(d_i^2 + r^2) - r, with d_i the source-to-edge
+// distance. Off axis, edges on the listener's side get shorter paths and
+// edges on the far side longer ones, which is what moves and reshapes the
+// ripple as you walk round the speaker.
+//
+// Limitations of this simple model off axis: the edge source strength is the
+// same in every direction (no angle-dependent diffraction coefficient as in
+// full Biot-Tolstoy-Medwin models), cabinet sides and depth are ignored, and
+// only the front hemisphere is valid (listener angles under 90 degrees). |H(f)|, in dB, is -6.02 dB
 // well below the baffle step (cabinet radiating into full space) rising to
 // 0 dB well above it (driver radiating into the half-space of a baffle
 // that's acoustically infinite at that wavelength), with diffraction ripple
@@ -73,7 +88,7 @@ function baffleEdgeArcs(width, height, sourceX, sourceY, arcCount) {
     const midY = (ay + by) / 2 - sourceY;
     const weight = Math.abs(deltaAngle);
     totalWeight += weight;
-    arcs.push({ weight, distance: Math.hypot(midX, midY) });
+    arcs.push({ weight, distance: Math.hypot(midX, midY), x: midX + sourceX, y: midY + sourceY });
   }
 
   for (const arc of arcs) arc.weight /= totalWeight;
@@ -98,8 +113,9 @@ function driverSourcePoints(centerX, centerY, coneDiameterM) {
 }
 
 /**
- * On-axis gain in dB relative to an infinite baffle, across the given
- * frequencies, for a driver mounted on a flat rectangular baffle.
+ * Gain in dB relative to an infinite baffle, across the given frequencies,
+ * for a driver mounted on a flat rectangular baffle, heard from a listening
+ * position given as a distance and angles from the driver centre.
  *
  * @param {number[]|Float64Array} frequenciesHz
  * @param {object} params
@@ -108,7 +124,9 @@ function driverSourcePoints(centerX, centerY, coneDiameterM) {
  * @param {number} params.driverOffsetXM - from the baffle's left edge
  * @param {number} params.driverOffsetYM - from the baffle's top edge
  * @param {number} [params.driverDiameterM] - cone diameter, for finite-source averaging
- * @param {number} [params.listenDistanceM=1] - on-axis listening/measurement distance
+ * @param {number} [params.listenDistanceM=1] - listening/measurement distance from the driver centre
+ * @param {number} [params.horizontalAngleDeg=0] - listener angle off axis horizontally; positive towards the baffle's right edge
+ * @param {number} [params.verticalAngleDeg=0] - listener angle off axis vertically; positive towards the baffle's top edge
  * @param {number} [params.speedOfSoundMps=343]
  * @param {number} [params.arcCount=360] - perimeter discretisation; higher is more accurate, slower
  * @returns {Float64Array} gain in dB, same length as frequenciesHz
@@ -123,20 +141,24 @@ export function baffleDiffractionDb(frequenciesHz, params) {
     listenDistanceM = 1,
     speedOfSoundMps = SPEED_OF_SOUND,
     arcCount = 360,
+    horizontalAngleDeg = 0,
+    verticalAngleDeg = 0,
   } = params;
 
   if (!(baffleWidthM > 0) || !(baffleHeightM > 0)) {
     throw new Error('Baffle width and height must be positive');
   }
+  const listener = listenerPosition(driverOffsetXM, driverOffsetYM, listenDistanceM, horizontalAngleDeg, verticalAngleDeg);
 
   const margin = 1e-4;
   const sources = driverSourcePoints(driverOffsetXM, driverOffsetYM, driverDiameterM).map(([x, y]) => {
     const clampedX = Math.min(baffleWidthM - margin, Math.max(margin, x));
     const clampedY = Math.min(baffleHeightM - margin, Math.max(margin, y));
     const arcs = baffleEdgeArcs(baffleWidthM, baffleHeightM, clampedX, clampedY, arcCount);
+    const direct = Math.hypot(listener.x - clampedX, listener.y - clampedY, listener.z);
     return arcs.map((arc) => ({
       weight: arc.weight,
-      pathExcess: arc.distance + Math.hypot(arc.distance, listenDistanceM) - listenDistanceM,
+      pathExcess: arc.distance + Math.hypot(listener.x - arc.x, listener.y - arc.y, listener.z) - direct,
     }));
   });
 
@@ -164,6 +186,24 @@ export function baffleDiffractionDb(frequenciesHz, params) {
   }
 
   return gainDb;
+}
+
+/**
+ * Listener position in baffle coordinates (x right from the left edge, y down
+ * from the top edge, z out of the front of the baffle), from a distance and
+ * horizontal/vertical angles measured at the driver centre.
+ */
+export function listenerPosition(centerX, centerY, distanceM, horizontalAngleDeg = 0, verticalAngleDeg = 0) {
+  if (!(Math.abs(horizontalAngleDeg) < 90) || !(Math.abs(verticalAngleDeg) < 90)) {
+    throw new Error('Listening angles must be between -90 and 90 degrees (front of the baffle only)');
+  }
+  const h = (horizontalAngleDeg * Math.PI) / 180;
+  const v = (verticalAngleDeg * Math.PI) / 180;
+  return {
+    x: centerX + distanceM * Math.sin(h) * Math.cos(v),
+    y: centerY - distanceM * Math.sin(v),
+    z: distanceM * Math.cos(h) * Math.cos(v),
+  };
 }
 
 /** Generates count frequencies log-spaced from minHz to maxHz, inclusive. */
