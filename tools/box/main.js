@@ -4,6 +4,9 @@ import { logSpace } from '../../src/diffraction.js';
 import { sealedBoxAlignment, sealedBoxResponseDb, sealedBoxExcursionMm } from '../../src/sealed-box.js';
 import { ventedBoxAlignment, ventedBoxResponseDb, ventedBoxExcursionMm } from '../../src/vented-box.js';
 import { chartTheme } from '../../src/chart-theme.js';
+import { baffleStepDb, baffleStepMidpointHz, combineDb, simpleBaffleDesign } from '../../src/box-baffle.js';
+import { diffractionChoices, makeLink, resolveLink } from '../../src/diffraction-link.js';
+import { loadDiffractionSources } from '../../src/diffraction-sources.js';
 import { createProjectLibraryPanel } from '../../src/project-library-panel.js';
 
 const SCHEMA_VERSION = 1;
@@ -24,7 +27,28 @@ const DEFAULT_PROJECT = {
   mmsGrams: 15,
   sdCm2: 133,
   voltageV: 2.83,
+  // Optional baffle step (see src/box-baffle.js). Additive fields, so no
+  // schemaVersion bump: older projects just get 'none'.
+  baffleStep: 'none', // 'none' | 'simple' | 'design'
+  baffleWidthMm: 220,
+  baffleHeightMm: 380,
+  driverFromTopMm: 250,
+  diffraction: null, // link to a diffraction-tool design when baffleStep is 'design' (src/diffraction-link.js)
 };
+
+const BAFFLE_STEP_MODES = {
+  none: 'None (infinite baffle)',
+  simple: 'Simple baffle',
+  design: 'From a diffraction tool design',
+};
+
+const SD_FIELD = { key: 'sdCm2', label: 'Sd - effective piston area (cm²)', min: 1, hint: 'From the datasheet; sets the cone size on the baffle' };
+
+const SIMPLE_BAFFLE_FIELDS = [
+  { key: 'baffleWidthMm', label: 'Baffle width (mm)', min: 50, hint: 'Front panel, edge to edge' },
+  { key: 'baffleHeightMm', label: 'Baffle height (mm)', min: 50, hint: '' },
+  { key: 'driverFromTopMm', label: 'Driver centre from top (mm)', min: 1, hint: 'Driver is centred left to right; its cone size comes from Sd' },
+];
 
 const DRIVER_FIELDS = [
   { key: 'fsHz', label: 'Fs - free-air resonance (Hz)', min: 1, hint: 'From the driver’s datasheet' },
@@ -60,6 +84,15 @@ function fieldGroups(project) {
     { legend: 'Driver (Thiele-Small)', fields: DRIVER_FIELDS },
     { legend: 'Enclosure', fields: BOX_FIELDS[project.boxType] },
     { legend: 'Drive signal (for excursion)', fields: EXCURSION_FIELDS[project.boxType] },
+    ...(project.baffleStep === 'simple'
+      ? [
+          {
+            legend: 'Baffle (for the baffle step)',
+            // Sd sizes the cone; vented boxes already ask for it under the drive signal.
+            fields: project.boxType === 'sealed' ? [...SIMPLE_BAFFLE_FIELDS, SD_FIELD] : SIMPLE_BAFFLE_FIELDS,
+          },
+        ]
+      : []),
   ];
 }
 
@@ -107,6 +140,55 @@ function App() {
     el('option', { value: 'vented' }, 'Vented (reflex, port)'),
   ]);
   boxTypeSelect.value = project.boxType;
+
+  // --- Baffle step ---
+  const baffleStepSelect = el(
+    'select',
+    { id: 'field-baffleStep' },
+    Object.entries(BAFFLE_STEP_MODES).map(([value, label]) => el('option', { value }, label))
+  );
+  baffleStepSelect.value = project.baffleStep;
+  const designSelect = el('select', { id: 'field-diffractionDesign' });
+  const designStatus = el('small.hint');
+  const designField = el('label', ['Design and driver', designSelect, designStatus]);
+  let designChoices = [];
+  function refreshDesignChoices() {
+    const { records, current } = loadDiffractionSources();
+    designChoices = diffractionChoices(records, current);
+    const options = [el('option', { value: '' }, designChoices.length ? 'Choose…' : 'No designs yet — open the diffraction tool first')];
+    for (const c of designChoices) options.push(el('option', { value: c.key }, `${c.designName} — ${c.driverName}`));
+    const link = project.diffraction;
+    const key = link ? `${link.sourceId}#${link.driverIndex}` : '';
+    if (link && !designChoices.some((c) => c.key === key)) {
+      options.push(el('option', { value: key }, `${link.designName} — ${link.driverName} (copy stored in this project)`));
+    }
+    designSelect.replaceChildren(...options);
+    designSelect.value = key;
+    designStatus.textContent = link
+      ? 'Uses this driver’s position, the baffle’s shape and edge from that design. Changes you save there are picked up when you come back to this tab.'
+      : 'Lets you include roundovers, chamfers and other baffle shapes.';
+  }
+  designSelect.addEventListener('focus', refreshDesignChoices);
+  designSelect.addEventListener('change', () => {
+    const choice = designChoices.find((c) => c.key === designSelect.value);
+    project.diffraction = choice ? makeLink(choice) : designSelect.value ? project.diffraction : null;
+    refreshDesignChoices();
+    recompute();
+  });
+  const baffleStepFieldset = el('fieldset', [
+    el('legend', 'Baffle step'),
+    el('div.field-grid', [
+      el('label', [
+        'Include',
+        baffleStepSelect,
+        el(
+          'small.hint',
+          'Box models assume an infinite baffle. A real cabinet loses up to 6 dB of bass relative to the treble once the wavelength outgrows its front panel.'
+        ),
+      ]),
+      designField,
+    ]),
+  ]);
 
   const fieldsetsContainer = el('div');
   const errorBox = el('p.error-text', { style: { display: 'none' } });
@@ -156,11 +238,51 @@ function App() {
     }
     project.name = nameInput.value;
     project.boxType = boxTypeSelect.value;
+    project.baffleStep = baffleStepSelect.value;
+    designField.style.display = project.baffleStep === 'design' ? '' : 'none';
     errorBox.style.display = 'none';
+
+    // Keep a linked design's stored copy up to date with this browser's latest.
+    let baffleDesign = null;
+    let baffleDriverIndex = 0;
+    if (project.baffleStep === 'simple') {
+      baffleDesign = simpleBaffleDesign({
+        widthMm: project.baffleWidthMm,
+        heightMm: project.baffleHeightMm,
+        driverFromTopMm: project.driverFromTopMm,
+        sdCm2: project.sdCm2,
+      });
+    } else if (project.baffleStep === 'design' && project.diffraction) {
+      const { records, current } = loadDiffractionSources();
+      const resolved = resolveLink(project.diffraction, records, current);
+      if (resolved) {
+        if (resolved.from !== 'stored') project.diffraction.design = resolved.design;
+        baffleDesign = resolved.design;
+        baffleDriverIndex = project.diffraction.driverIndex;
+      }
+    }
     saveProject(project);
 
     try {
-      const freqs = logSpace(10, 2000, 500);
+      // Up to 5 kHz so the whole baffle step (and the edge ripple after it) shows.
+      const freqs = logSpace(10, 5000, 600);
+      let applyBaffle = (gains) => {
+        responseChart.setData([Array.from(freqs), Array.from(gains), freqs.map(() => null), freqs.map(() => null)]);
+        responseChart.setSeries(2, { show: false });
+        responseChart.setSeries(3, { show: false });
+      };
+      if (baffleDesign) {
+        const step = baffleStepDb(baffleDesign, baffleDriverIndex, freqs);
+        const midpoint = baffleStepMidpointHz(freqs, step);
+        const ruleOfThumb = 115 / (baffleDesign.baffleWidthMm / 1000);
+        applyBaffle = (gains) => {
+          responseChart.setData([Array.from(freqs), Array.from(gains), Array.from(step), Array.from(combineDb(gains, step))]);
+          responseChart.setSeries(2, { show: true });
+          responseChart.setSeries(3, { show: true });
+          readout.appendChild(readoutItem('Baffle step −3 dB', midpoint ? midpoint.toFixed(0) : '–', 'Hz'));
+          readout.appendChild(readoutItem('Rule of thumb 115/W', ruleOfThumb.toFixed(0), 'Hz'));
+        };
+      }
       const sealedParams = { fsHz: project.fsHz, qts: project.qts, vasL: project.vasL, vbL: project.vbL };
       readout.textContent = '';
 
@@ -170,7 +292,7 @@ function App() {
         readout.appendChild(readoutItem('h (Fb/Fs)', h.toFixed(3)));
         readout.appendChild(readoutItem('α (Vas/Vb)', alpha.toFixed(3)));
         const gains = ventedBoxResponseDb(freqs, ventedParams);
-        responseChart.setData([Array.from(freqs), Array.from(gains)]);
+        applyBaffle(gains);
 
         const excursionParams = {
           ...ventedParams,
@@ -186,7 +308,7 @@ function App() {
         readout.appendChild(readoutItem('Fc', fcHz.toFixed(1), 'Hz'));
         readout.appendChild(readoutItem('Qtc', qtc.toFixed(3)));
         const gains = sealedBoxResponseDb(freqs, sealedParams);
-        responseChart.setData([Array.from(freqs), Array.from(gains)]);
+        applyBaffle(gains);
 
         const excursionParams = {
           ...sealedParams,
@@ -210,6 +332,19 @@ function App() {
     recompute();
   });
   nameInput.addEventListener('input', recompute);
+  baffleStepSelect.addEventListener('change', () => {
+    project.baffleStep = baffleStepSelect.value;
+    if (project.baffleStep === 'design') refreshDesignChoices();
+    rebuildFields();
+    recompute();
+  });
+  // Coming back from the diffraction tool with a design changed.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && project.baffleStep === 'design') {
+      refreshDesignChoices();
+      recompute();
+    }
+  });
 
   const exportButton = el('button', { type: 'button' }, 'Export project (.json)');
   exportButton.addEventListener('click', () => downloadJson(project));
@@ -218,6 +353,8 @@ function App() {
     project = { ...DEFAULT_PROJECT, ...parsed };
     nameInput.value = project.name;
     boxTypeSelect.value = project.boxType;
+    baffleStepSelect.value = project.baffleStep;
+    refreshDesignChoices();
     rebuildFields();
     for (const { fields } of fieldGroups(project)) for (const { key } of fields) inputs[key].value = project[key];
     recompute();
@@ -257,13 +394,22 @@ function App() {
       el('div.actions', [exportButton, importButton, importInput]),
       el('label', ['Box type', boxTypeSelect]),
       fieldsetsContainer,
+      baffleStepFieldset,
       errorBox,
       readout,
     ]),
-    el('div.chart-panel', [el('h2', 'On-axis response'), responseChartContainer]),
+    el('div.chart-panel', [
+      el('h2', 'On-axis response'),
+      responseChartContainer,
+      el(
+        'p.baffle-view-caption',
+        'With a baffle step included: the box on its own (as if in an infinite baffle), the baffle step on its own, and the two together — what you’d measure outdoors, far from any wall. In a room, placement near a wall wins some of that bass back, which is why baffle step compensation is often set to 3–4 dB rather than the full 6.'
+      ),
+    ]),
     excursionPanel,
   ]);
 
+  refreshDesignChoices();
   rebuildFields();
   mount(document.getElementById('app'), root);
 
@@ -285,7 +431,19 @@ function App() {
     series: [{}, { label: yLabel, stroke: theme.accent, width: 2 }],
   });
 
-  responseChart = new uPlot(chartOptionsFor('Gain relative to infinite baffle (dB)'), [[1, 2], [0, 0]], responseChartContainer);
+  responseChart = new uPlot(
+    {
+      ...chartOptionsFor('Gain relative to infinite baffle (dB)'),
+      series: [
+        {},
+        { label: 'Box', stroke: theme.accent, width: 2 },
+        { label: 'Baffle step', stroke: theme.series[0], width: 1.5, dash: [4, 3] },
+        { label: 'Box + baffle step', stroke: theme.series[1], width: 2.5 },
+      ],
+    },
+    [[1, 2], [0, 0], [null, null], [null, null]],
+    responseChartContainer
+  );
   excursionChart = new uPlot(
     { ...chartOptionsFor('Excursion (mm)'), width: excursionChartContainer.clientWidth },
     [[1, 2], [0, 0]],
