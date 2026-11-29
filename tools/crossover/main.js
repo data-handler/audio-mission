@@ -10,6 +10,8 @@ import { presetComponents } from '../../src/crossover-presets.js';
 import { powerResponseDb, nearestAngleIndex } from '../../src/directivity.js';
 import { chartTheme, seriesCssColor } from '../../src/chart-theme.js';
 import { createProjectLibraryPanel } from '../../src/project-library-panel.js';
+import { loadLibrary } from '../../src/project-library.js';
+import { addDiffraction, cachedDriverDiffraction, diffractionChoices, makeLink, resolveLink } from '../../src/diffraction-link.js';
 
 const SCHEMA_VERSION = 2;
 const KIND = 'crossover';
@@ -48,6 +50,7 @@ function defaultDriver(name) {
     distanceMm: 0,
     invertPolarity: false,
     offAxis: [], // [{ angleDeg, frdText, frdFileName }, ...] - off-axis measurements for this driver's own directivity/power response
+    diffraction: null, // optional link to a diffraction-tool design whose baffle diffraction is applied (see src/diffraction-link.js)
   };
 }
 
@@ -125,9 +128,43 @@ function downloadJson(project) {
 // on-axis .frd, or one of its off-axis ones - the network, load impedance
 // and alignment are all properties of the driver and crossover, not of the
 // angle a particular measurement was taken at).
-function computeFilteredResponse(driver, frdText) {
+// Saved diffraction designs and the diffraction tool's current design, as
+// this browser has them right now (both tools share the same storage).
+function diffractionSources() {
+  let current = null;
+  try {
+    const saved = localStorage.getItem('diffraction-project');
+    if (saved) current = JSON.parse(saved);
+  } catch {
+    current = null;
+  }
+  return { records: loadLibrary('diffraction'), current };
+}
+
+// Brings every driver's stored copy of its linked diffraction design up to
+// date with the latest version in this browser, so the project (and its
+// export) carries what's actually being applied.
+function syncDiffractionLinks(project) {
+  const { records, current } = diffractionSources();
+  for (const driver of project.drivers) {
+    if (!driver.diffraction) continue;
+    const resolved = resolveLink(driver.diffraction, records, current);
+    if (resolved && resolved.from !== 'stored') {
+      driver.diffraction.design = resolved.design;
+      driver.diffraction.driverName = resolved.driverName;
+    }
+  }
+}
+
+function computeFilteredResponse(driver, frdText, angleDeg = 0) {
   const frd = parseFrd(frdText);
-  const { magnitudeDb: rawDb, phaseDeg: rawPhaseDeg } = resampleMagnitudePhase(frd, COMMON_FREQS);
+  let { magnitudeDb: rawDb, phaseDeg: rawPhaseDeg } = resampleMagnitudePhase(frd, COMMON_FREQS);
+  // Optional baffle diffraction from a diffraction-tool design, at the angle
+  // this response was measured at (0 for the main on-axis response).
+  if (driver.diffraction?.design) {
+    const diffraction = cachedDriverDiffraction(driver.diffraction.design, driver.diffraction.driverIndex, COMMON_FREQS, angleDeg);
+    ({ magnitudeDb: rawDb, phaseDeg: rawPhaseDeg } = addDiffraction(rawDb, rawPhaseDeg, diffraction));
+  }
 
   let loadImpedances;
   if (driver.zmaText) {
@@ -182,7 +219,7 @@ function computeDriverAngleResponses(driver) {
   const frdTexts = [driver.frdText, ...offAxisWithData.map((m) => m.frdText)];
   return {
     anglesDeg: order.map((i) => anglesDeg[i]),
-    responses: order.map((i) => computeFilteredResponse(driver, frdTexts[i])),
+    responses: order.map((i) => computeFilteredResponse(driver, frdTexts[i], anglesDeg[i])),
   };
 }
 
@@ -592,6 +629,43 @@ function App() {
       directivity.refresh();
     }
 
+    // --- Baffle diffraction from a diffraction-tool design (optional) ---
+    const diffractionSelect = el('select');
+    const diffractionStatus = el('small.hint');
+    let choices = [];
+    function refreshDiffractionChoices() {
+      const { records, current } = diffractionSources();
+      choices = diffractionChoices(records, current);
+      const options = [el('option', { value: '' }, 'None')];
+      for (const c of choices) options.push(el('option', { value: c.key }, `${c.designName} — ${c.driverName}`));
+      const link = driver.diffraction;
+      let selectedKey = '';
+      if (link) {
+        selectedKey = `${link.sourceId}#${link.driverIndex}`;
+        if (!choices.some((c) => c.key === selectedKey)) {
+          // Linked design isn't in this browser (e.g. an imported project): offer its stored copy.
+          options.push(el('option', { value: selectedKey }, `${link.designName} — ${link.driverName} (copy stored in this project)`));
+        }
+      }
+      diffractionSelect.replaceChildren(...options);
+      diffractionSelect.value = selectedKey;
+      const resolved = link ? resolveLink(link, records, current) : null;
+      diffractionStatus.textContent = !link
+        ? 'Only for a response that doesn’t already include your baffle — e.g. a manufacturer’s infinite-baffle curve or a simulated driver. A measurement taken in the finished cabinet already has its diffraction in it, so leave this at None.'
+        : resolved?.from === 'stored'
+          ? `Using the copy of “${link.designName}” stored in this project — the saved design isn’t in this browser or no longer has this driver.`
+          : `Applying ${resolved?.driverName ?? link.driverName}’s diffraction from “${link.designName}”, at each measured angle (positive angles towards the baffle’s right edge). Changes you save in the diffraction tool are picked up when you come back to this tab.`;
+    }
+    diffractionSelect.addEventListener('focus', refreshDiffractionChoices);
+    diffractionSelect.addEventListener('change', () => {
+      const choice = choices.find((c) => c.key === diffractionSelect.value);
+      if (choice) driver.diffraction = makeLink(choice);
+      else if (diffractionSelect.value === '') driver.diffraction = null;
+      refreshDiffractionChoices();
+      recomputeAll();
+    });
+    refreshDiffractionChoices();
+
     nameField.addEventListener('input', () => {
       driver.name = nameField.value;
       recompute();
@@ -673,6 +747,10 @@ function App() {
           ]),
         ]),
       ]),
+      el('fieldset', [
+        el('legend', 'Baffle diffraction (optional)'),
+        el('div.field-grid', [el('label', ['Apply diffraction from', diffractionSelect, diffractionStatus])]),
+      ]),
       el('fieldset', [el('legend', 'Crossover network (source side to driver side)'), networkEditor(driver, recomputeAll)]),
       el('fieldset', [
         el('legend', 'Level & acoustic alignment'),
@@ -738,6 +816,7 @@ function App() {
 
   function recompute() {
     project.name = nameInput.value;
+    syncDiffractionLinks(project);
     saveProject(project);
     refreshSystemDirectivity();
 
@@ -843,6 +922,17 @@ function App() {
   mount(document.getElementById('app'), root);
   rebuildChart();
   recompute();
+
+  // Coming back from the diffraction tool (another tab) with a design
+  // changed: rebuild the driver cards so linked diffraction, each driver's
+  // directivity chart and the design pickers all reflect it.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (!project.drivers.some((d) => d.diffraction)) return;
+    syncDiffractionLinks(project);
+    renderDrivers();
+    recompute();
+  });
 
   // A single long-lived observer, rather than one per rebuildChart() call -
   // chart is reassigned on every rebuild, so this always resizes the current

@@ -8,7 +8,7 @@ Implemented: drag the driver on an SVG top-down baffle view (pointer events, so 
 
 Not done (still genuinely future, not just unticked):
 - **Snap-to-grid.** Mentioned in the original idea; skipped for now since free dragging plus the numeric fields covers precision adequately.
-- **Per-driver views / multiple drivers.** The tool only models a single driver on a baffle right now; multi-driver support (tweeter + woofer each with their own curve) would be a bigger scope change, not a drag-and-drop addition.
+- **Per-driver views / multiple drivers.** Done: up to 4 drivers per baffle, one curve each, shared listening axis.
 - **Roundover-aware overlap warnings.** No roundover modelling exists yet (flat baffles only), so there's nothing to warn about there.
 
 ## 2. "Explain this" visualisation

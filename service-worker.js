@@ -1,4 +1,4 @@
-const CACHE_NAME = 'speaker-design-tools-v21';
+const CACHE_NAME = 'speaker-design-tools-v23';
 
 const APP_SHELL = [
   '/',
@@ -16,6 +16,8 @@ const APP_SHELL = [
   '/vendor/uplot/uPlot.min.css',
   '/src/register-sw.js',
   '/src/diffraction.js',
+  '/src/diffraction-project.js',
+  '/src/diffraction-link.js',
   '/src/sealed-box.js',
   '/src/vented-box.js',
   '/src/chart-theme.js',

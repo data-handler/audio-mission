@@ -448,6 +448,47 @@ button.secondary:hover {
   margin: 0 0 0.75rem;
 }
 
+/* --- Diffraction tool: two-column layout on wide screens --- */
+
+/* Narrow screens keep the single column (inputs, then charts). From about
+   1150px the page widens, the inputs take the left column and the baffle
+   view + response chart sit side by side on the right, staying in view
+   while you scroll the inputs, so you can see each change as you make it. */
+@media (min-width: 72rem) {
+  .container-wide {
+    max-width: 88rem;
+  }
+  .diffraction-top {
+    display: grid;
+    grid-template-columns: minmax(20rem, 26rem) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    margin-bottom: 1.25rem;
+  }
+  .diffraction-top > form {
+    margin-bottom: 0;
+  }
+  .diffraction-live {
+    position: sticky;
+    top: 1rem;
+    display: grid;
+    grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+  }
+  .diffraction-live .chart-panel {
+    margin-bottom: 0;
+  }
+  /* Fixed height, drawing fitted inside, so a tall baffle can't push the
+     chart off screen. */
+  .diffraction-live .baffle-view {
+    height: 18rem;
+    max-width: none;
+  }
+}
+
 /* --- Baffle view: drag-to-position driver --- */
 
 .baffle-view {
@@ -469,6 +510,39 @@ button.secondary:hover {
   stroke: var(--color-accent);
   stroke-width: 2;
   cursor: grab;
+}
+.baffle-view .driver-handle {
+  fill-opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+.baffle-view .driver-handle.selected {
+  stroke-width: 3.5;
+  fill-opacity: 0.85;
+}
+.baffle-view .listen-axis {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.baffle-view .listen-axis * {
+  vector-effect: non-scaling-stroke;
+}
+.series-swatch {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  flex: none;
+}
+.driver-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.driver-picker select {
+  flex: 1;
 }
 .baffle-view .driver-handle:active {
   cursor: grabbing;
