@@ -144,6 +144,18 @@ Start small and get one tool genuinely good before moving on.
   comes out at ~0.45x the rule of thumb for typical rectangular baffles (it matches the
   model's own closed form for a circle exactly, tested) - worth settling with the VituixCAD
   comparison / a measurement before quoting either.
+- **Cabinet designer (roadmap idea, now a fourth tool, `tools/cabinet/`):** net volume plus
+  displacement (drivers, bracing, other, and the port tube itself) gives the gross internal
+  volume; panel and baffle thickness; outside width/height/depth can each be fixed or left to
+  be solved, keeping golden-ratio proportions (0.618 : 1 : 1.618) between the free ones. Port
+  length for round ports straight from the Helmholtz equation with end corrections 0.85r
+  (flanged) / 0.61r (free) - round-trip tested and within 0.5 cm of the classic cm/litre
+  formula. Warns about inside dimensions within 10% of each other, ports as long as the box,
+  and ports too narrow for the tuning. Cut list for a butt-jointed box (tested to add up to
+  exactly the wood in the shell) with CSV download. Takes volume/type/tuning from a box
+  modeller design, and can send its baffle size to the diffraction tool's current design and
+  the box modeller's baffle step. Maths in `src/cabinet.js`. Not done yet: sheet-goods cutting
+  layout, slot ports, port air speed.
 - **Box modeller (item 2):** sealed box is complete (response + cone excursion, both
   validated). Vented box is now complete too: response validated against the standard
   4th-order Butterworth filter coefficients independent of Small's own paper, and cone

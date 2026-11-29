@@ -1,4 +1,4 @@
-const CACHE_NAME = 'speaker-design-tools-v24';
+const CACHE_NAME = 'speaker-design-tools-v25';
 
 const APP_SHELL = [
   '/',
@@ -20,6 +20,7 @@ const APP_SHELL = [
   '/src/diffraction-link.js',
   '/src/diffraction-sources.js',
   '/src/box-baffle.js',
+  '/src/cabinet.js',
   '/src/sealed-box.js',
   '/src/vented-box.js',
   '/src/chart-theme.js',
@@ -39,6 +40,9 @@ const APP_SHELL = [
   '/tools/box/',
   '/tools/box/index.html',
   '/tools/box/main.js',
+  '/tools/cabinet/',
+  '/tools/cabinet/index.html',
+  '/tools/cabinet/main.js',
   '/tools/crossover/',
   '/tools/crossover/index.html',
   '/tools/crossover/main.js',
