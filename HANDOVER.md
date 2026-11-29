@@ -137,6 +137,13 @@ Start small and get one tool genuinely good before moving on.
   each measured angle, latest version used when available in this browser, with a stored copy
   in the crossover project as a fallback. Meant for responses without the baffle in them
   (infinite-baffle/simulated), not in-cabinet measurements; the UI says so.
+  Box modeller baffle step: optional, either a simple rectangular baffle (driver centred left
+  to right, cone sized from Sd) or a diffraction-tool design via the same link as the
+  crossover. Chart shows box, baffle step and the two combined (10 Hz-5 kHz); readout gives
+  the model's -3 dB point next to the 115/W rule of thumb. Note: the model's -3 dB point
+  comes out at ~0.45x the rule of thumb for typical rectangular baffles (it matches the
+  model's own closed form for a circle exactly, tested) - worth settling with the VituixCAD
+  comparison / a measurement before quoting either.
 - **Box modeller (item 2):** sealed box is complete (response + cone excursion, both
   validated). Vented box is now complete too: response validated against the standard
   4th-order Butterworth filter coefficients independent of Small's own paper, and cone

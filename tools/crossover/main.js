@@ -10,7 +10,7 @@ import { presetComponents } from '../../src/crossover-presets.js';
 import { powerResponseDb, nearestAngleIndex } from '../../src/directivity.js';
 import { chartTheme, seriesCssColor } from '../../src/chart-theme.js';
 import { createProjectLibraryPanel } from '../../src/project-library-panel.js';
-import { loadLibrary } from '../../src/project-library.js';
+import { loadDiffractionSources as diffractionSources } from '../../src/diffraction-sources.js';
 import { addDiffraction, cachedDriverDiffraction, diffractionChoices, makeLink, resolveLink } from '../../src/diffraction-link.js';
 
 const SCHEMA_VERSION = 2;
@@ -128,19 +128,6 @@ function downloadJson(project) {
 // on-axis .frd, or one of its off-axis ones - the network, load impedance
 // and alignment are all properties of the driver and crossover, not of the
 // angle a particular measurement was taken at).
-// Saved diffraction designs and the diffraction tool's current design, as
-// this browser has them right now (both tools share the same storage).
-function diffractionSources() {
-  let current = null;
-  try {
-    const saved = localStorage.getItem('diffraction-project');
-    if (saved) current = JSON.parse(saved);
-  } catch {
-    current = null;
-  }
-  return { records: loadLibrary('diffraction'), current };
-}
-
 // Brings every driver's stored copy of its linked diffraction design up to
 // date with the latest version in this browser, so the project (and its
 // export) carries what's actually being applied.

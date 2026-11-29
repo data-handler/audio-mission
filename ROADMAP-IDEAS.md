@@ -20,7 +20,7 @@ Professional companies follow the same principles with heavier kit (anechoic cha
 Data flow between tools should be a first-class design concern:
 
 - T/S parameters → box model
-- Box model + diffraction → expected baffle response
+- Box model + diffraction → expected baffle response: done — the box modeller has an optional baffle step (see HANDOVER.md)
 - Diffraction → crossover: done — a crossover driver can apply a diffraction design's driver (see HANDOVER.md)
 - Measurements (.frd/.zma) → crossover simulator
 - Near-field bass + far-field measurements → merged full-range response
