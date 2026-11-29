@@ -11,37 +11,26 @@ import {
   pointInPolygon,
   REFERENCES,
 } from '../../src/diffraction.js';
+import {
+  DIFFRACTION_KIND as KIND,
+  defaultDiffractionProject,
+  defaultDriver,
+  driverModelParams,
+  migrateDiffractionProject,
+} from '../../src/diffraction-project.js';
 import { formatFrd } from '../../src/measurement-import.js';
-import { chartTheme } from '../../src/chart-theme.js';
+import { chartTheme, seriesCssColor } from '../../src/chart-theme.js';
 import { createProjectLibraryPanel } from '../../src/project-library-panel.js';
 
-const SCHEMA_VERSION = 1;
-const KIND = 'diffraction';
+const DEFAULT_PROJECT = defaultDiffractionProject();
+const MAX_DRIVERS = 4; // one per chart series colour token (--color-series-1..4)
 
-const DEFAULT_PROJECT = {
-  schemaVersion: SCHEMA_VERSION,
-  kind: KIND,
-  name: 'Example: 6.5" two-way baffle',
-  baffleWidthMm: 300,
-  baffleHeightMm: 500,
-  driverOffsetXMm: 150,
-  driverOffsetYMm: 150,
-  driverDiameterMm: 130,
-  listenDistanceMm: 1000,
-  listenAngleHDeg: 0,
-  listenAngleVDeg: 0,
-  showOffAxisFamily: false,
-  reference: 'half-space',
-  baffleShape: 'rectangle',
-  cornerRadiusMm: 0,
-  edgeProfile: 'sharp',
-  edgeProfileSizeMm: 0,
-};
-
-// Horizontal angles drawn by the "off-axis family" overlay, one per chart
-// series colour token (--color-series-1..4).
+// Horizontal angles drawn by the "off-axis family" overlay, for the selected
+// driver, in its colour with a different dash pattern each.
 const FAMILY_ANGLES_DEG = [15, 30, 45, 60];
+const FAMILY_DASHES = [[8, 3], [4, 3], [2, 3], [8, 3, 2, 3]];
 
+// Numeric fields stored at the top level of the project.
 const FIELD_GROUPS = [
   {
     legend: 'Baffle',
@@ -58,34 +47,34 @@ const FIELD_GROUPS = [
     ],
   },
   {
-    legend: 'Driver position',
-    fields: [
-      { key: 'driverOffsetXMm', label: 'Offset from left (mm)', min: 0, hint: 'Driver centre to the nearest side edge' },
-      { key: 'driverOffsetYMm', label: 'Offset from top (mm)', min: 0, hint: 'Driver centre to the top edge' },
-      { key: 'driverDiameterMm', label: 'Cone diameter (mm)', min: 0, hint: 'Softens ripple vs. treating the driver as a point source' },
-    ],
-  },
-  {
     legend: 'Listening position',
     fields: [
-      { key: 'listenDistanceMm', label: 'Distance (mm)', min: 100, hint: 'Measurement/listening distance from the driver centre' },
+      { key: 'listenDistanceMm', label: 'Distance (mm)', min: 100, hint: 'From the listening axis point on the baffle' },
       { key: 'listenAngleHDeg', label: 'Horizontal angle (°)', min: -89, max: 89, hint: 'Off axis left/right; positive is towards the right edge' },
       { key: 'listenAngleVDeg', label: 'Vertical angle (°)', min: -89, max: 89, hint: 'Off axis up/down; positive is towards the top edge' },
+      { key: 'listenAxisXMm', label: 'Axis from left (mm)', min: 0, hint: 'The point on the baffle distance and angles are measured from — usually the tweeter' },
+      { key: 'listenAxisYMm', label: 'Axis from top (mm)', min: 0, hint: '' },
     ],
   },
 ];
 const FIELDS = FIELD_GROUPS.flatMap((g) => g.fields);
 
+// Numeric fields of the selected driver.
+const DRIVER_FIELDS = [
+  { key: 'offsetXMm', label: 'Offset from left (mm)', min: 0, hint: 'Driver centre to the left edge' },
+  { key: 'offsetYMm', label: 'Offset from top (mm)', min: 0, hint: 'Driver centre to the top edge' },
+  { key: 'diameterMm', label: 'Cone diameter (mm)', min: 0, hint: 'Softens ripple vs. treating the driver as a point source (0)' },
+];
+
 function loadProject() {
   try {
     const saved = localStorage.getItem('diffraction-project');
-    if (!saved) return { ...DEFAULT_PROJECT };
+    if (!saved) return structuredClone(DEFAULT_PROJECT);
     const parsed = JSON.parse(saved);
-    if (parsed.kind !== KIND) return { ...DEFAULT_PROJECT };
-    // No migrations exist yet; add one per schemaVersion bump when needed.
-    return { ...DEFAULT_PROJECT, ...parsed };
+    if (parsed.kind !== KIND) return structuredClone(DEFAULT_PROJECT);
+    return migrateDiffractionProject(parsed);
   } catch {
-    return { ...DEFAULT_PROJECT };
+    return structuredClone(DEFAULT_PROJECT);
   }
 }
 
@@ -93,38 +82,22 @@ function saveProject(project) {
   localStorage.setItem('diffraction-project', JSON.stringify(project));
 }
 
-function downloadJson(project) {
-  const blob = new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' });
+function downloadText(text, fileName, type) {
+  const blob = new Blob([text], { type });
   const url = URL.createObjectURL(blob);
-  const link = el('a', { href: url, download: `${project.name || 'baffle'}.json` });
+  const link = el('a', { href: url, download: fileName });
   document.body.appendChild(link);
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
 }
 
+const safeFileName = (name) => (name || 'baffle').replace(/[\\/:*?"<>|]+/g, '-');
+
 const FREQS = logSpace(20, 20000, 400);
 
-function modelParams(project, horizontalAngleDeg) {
-  return {
-    baffleWidthM: project.baffleWidthMm / 1000,
-    baffleHeightM: project.baffleHeightMm / 1000,
-    baffleShape: project.baffleShape,
-    cornerRadiusM: project.cornerRadiusMm / 1000,
-    edgeProfile: project.edgeProfile,
-    edgeProfileSizeM: project.edgeProfileSizeMm / 1000,
-    driverOffsetXM: project.driverOffsetXMm / 1000,
-    driverOffsetYM: project.driverOffsetYMm / 1000,
-    driverDiameterM: project.driverDiameterMm / 1000,
-    listenDistanceM: project.listenDistanceMm / 1000,
-    horizontalAngleDeg,
-    verticalAngleDeg: project.listenAngleVDeg,
-    reference: project.reference,
-  };
-}
-
-function computeResponse(project, horizontalAngleDeg = project.listenAngleHDeg) {
-  const params = modelParams(project, horizontalAngleDeg);
+function computeResponse(project, driverIndex, horizontalAngleDeg = project.listenAngleHDeg) {
+  const params = driverModelParams(project, driverIndex, { horizontalAngleDeg });
   const arrivals = edgeArrivals(params);
   const { gainDb, phaseDeg } = baffleDiffractionResponse(FREQS, params, arrivals);
   return { gains: Array.from(gainDb), phases: Array.from(phaseDeg), time: diffractionTimeResponse(params, {}, arrivals) };
@@ -150,26 +123,25 @@ function alignTimeResponses(times) {
   };
 }
 
-function downloadFrd(project) {
-  const { gains, phases } = computeResponse(project);
+function downloadFrd(project, driverIndex) {
+  const driver = project.drivers[driverIndex];
+  const { gains, phases } = computeResponse(project, driverIndex);
   const angles = `${project.listenAngleHDeg}° H, ${project.listenAngleVDeg}° V`;
   const text = formatFrd(FREQS, gains, phases, [
-    `Baffle diffraction: ${project.name}`,
+    `Baffle diffraction: ${project.name} - ${driver.name}`,
     `Baffle: ${BAFFLE_SHAPES[project.baffleShape]} ${project.baffleWidthMm} x ${project.baffleHeightMm} mm${
       project.baffleShape === 'rectangle' && project.cornerRadiusMm > 0 ? `, ${project.cornerRadiusMm} mm corner radius` : ''
-    }; edge: ${EDGE_PROFILES[project.edgeProfile]}${project.edgeProfile === 'sharp' ? '' : ` ${project.edgeProfileSizeMm} mm`}; driver ${project.driverDiameterMm} mm at ${project.driverOffsetXMm} mm from left, ${project.driverOffsetYMm} mm from top`,
-    `Listener ${project.listenDistanceMm} mm at ${angles}; reference: ${REFERENCES[project.reference].label}`,
+    }; edge: ${EDGE_PROFILES[project.edgeProfile]}${project.edgeProfile === 'sharp' ? '' : ` ${project.edgeProfileSizeMm} mm`}`,
+    `Driver ${driver.name}: ${driver.diameterMm} mm at ${driver.offsetXMm} mm from left, ${driver.offsetYMm} mm from top`,
+    `Listener ${project.listenDistanceMm} mm at ${angles} from the axis at ${project.listenAxisXMm} mm from left, ${project.listenAxisYMm} mm from top; reference: ${REFERENCES[project.reference].label}`,
     'Diffraction transfer function only (excess phase, no propagation delay): multiply onto a driver response',
     'Generated by tools.audiomission.co.uk (Vanderkooy edge-diffraction model)',
   ]);
-  const blob = new Blob([text], { type: 'text/plain' });
-  const url = URL.createObjectURL(blob);
-  const safeName = (project.name || 'baffle').replace(/[\\/:*?"<>|]+/g, '-');
-  const link = el('a', { href: url, download: `${safeName} ${project.listenAngleHDeg}H ${project.listenAngleVDeg}V.frd` });
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  downloadText(
+    text,
+    `${safeFileName(project.name)} ${safeFileName(driver.name)} ${project.listenAngleHDeg}H ${project.listenAngleVDeg}V.frd`,
+    'text/plain'
+  );
 }
 
 function responseTitle(project) {
@@ -209,12 +181,12 @@ function pathData(vertices) {
   return `M${vertices.map(([vx, vy]) => `${vx},${vy}`).join('L')}Z`;
 }
 
-// Whether the whole cone sits on the baffle: checks points round its rim,
-// which works for any outline shape, not just rectangles.
-function driverFitsOnBaffle(project, vertices = projectOutlineMm(project)) {
-  const r = project.driverDiameterMm / 2;
-  const x = project.driverOffsetXMm;
-  const y = project.driverOffsetYMm;
+// Whether the whole cone sits inside the outline: checks points round its
+// rim, which works for any outline shape, not just rectangles.
+function driverFitsInside(driver, vertices) {
+  const r = driver.diameterMm / 2;
+  const x = driver.offsetXMm;
+  const y = driver.offsetYMm;
   if (!pointInPolygon(x, y, vertices)) return false;
   for (let i = 0; i < 48; i++) {
     const angle = (i / 48) * 2 * Math.PI;
@@ -230,26 +202,27 @@ function svgEl(tag, attrs) {
   return node;
 }
 
-// A draggable top-down view of the baffle: lets you reposition the driver by
-// dragging, nudging with arrow keys, or typing in the numeric fields (both
-// directions stay in sync). viewBox is set to the baffle's own mm
-// dimensions, so SVG handles the pixel scaling and all the geometry below is
-// just plain millimetres.
+// A draggable top-down view of the baffle: every driver can be dragged or
+// nudged with the arrow keys (which also selects it); the numeric fields
+// stay in sync both ways. viewBox is set to the baffle's own mm dimensions,
+// so SVG handles the pixel scaling and all the geometry below is just plain
+// millimetres. The listening axis is drawn as a small target, with a line
+// showing which way the listener is when off axis.
 function createBaffleView({ onDrag }) {
   const outline = svgEl('path', { class: 'baffle-outline' });
+  const profileLine = svgEl('path', { class: 'profile-start' });
   const crosshairX = svgEl('line', { class: 'driver-crosshair' });
   const crosshairY = svgEl('line', { class: 'driver-crosshair' });
-  const handle = svgEl('circle', { class: 'driver-handle', tabindex: '0', role: 'slider', 'aria-label': 'Driver position' });
-  // Shows which way the listener is when off axis: the listener's position
-  // projected onto the baffle plane, drawn as a line from the driver centre.
   const listenerLine = svgEl('line', { class: 'listener-direction' });
+  const axisMarker = svgEl('g', { class: 'listen-axis' });
+  const axisRing = svgEl('circle');
+  const axisH = svgEl('line');
+  const axisV = svgEl('line');
+  axisMarker.append(axisRing, axisH, axisV);
+  const handlesGroup = svgEl('g');
   const svg = svgEl('svg', { class: 'baffle-view' });
-  const profileLine = svgEl('path', { class: 'profile-start' });
-  svg.append(outline, profileLine, crosshairX, crosshairY, listenerLine, handle);
-
-  let widthMm = 1;
-  let heightMm = 1;
-  let radiusMm = 1;
+  svg.append(outline, profileLine, crosshairX, crosshairY, listenerLine, handlesGroup, axisMarker);
+  let handles = [];
 
   // Uses the SVG's own screen transform rather than its bounding box, so it
   // stays right when the drawing is letterboxed inside a fixed-size view
@@ -261,113 +234,234 @@ function createBaffleView({ onDrag }) {
     return { x: point.x, y: point.y };
   }
 
-  function startDrag(pointerEvent) {
-    pointerEvent.preventDefault();
-    handle.setPointerCapture(pointerEvent.pointerId);
-    handle.focus();
-    const move = (e) => onDrag(clientPointToMm(e.clientX, e.clientY));
-    move(pointerEvent);
-    handle.addEventListener('pointermove', move);
-    handle.addEventListener(
-      'pointerup',
-      () => handle.removeEventListener('pointermove', move),
-      { once: true }
-    );
+  function makeHandle(index) {
+    const handle = svgEl('circle', { class: 'driver-handle', tabindex: '0', role: 'slider' });
+    handle.addEventListener('pointerdown', (pointerEvent) => {
+      pointerEvent.preventDefault();
+      handle.setPointerCapture(pointerEvent.pointerId);
+      handle.focus();
+      const move = (e) => onDrag(index, clientPointToMm(e.clientX, e.clientY));
+      move(pointerEvent);
+      handle.addEventListener('pointermove', move);
+      handle.addEventListener('pointerup', () => handle.removeEventListener('pointermove', move), { once: true });
+    });
+    handle.addEventListener('keydown', (e) => {
+      const step = e.shiftKey ? 5 : 1;
+      const deltas = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+      const delta = deltas[e.key];
+      if (!delta) return;
+      e.preventDefault();
+      onDrag(index, { x: handle._mmX + delta[0], y: handle._mmY + delta[1] });
+    });
+    return handle;
   }
-  handle.addEventListener('pointerdown', startDrag);
-
-  handle.addEventListener('keydown', (e) => {
-    const step = e.shiftKey ? 5 : 1;
-    const deltas = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
-    const delta = deltas[e.key];
-    if (!delta) return;
-    e.preventDefault();
-    onDrag({ x: handle._mmX + delta[0], y: handle._mmY + delta[1] });
-  });
 
   function update(project) {
-    widthMm = project.baffleWidthMm;
-    heightMm = project.baffleHeightMm;
-    radiusMm = project.driverDiameterMm / 2;
+    const widthMm = project.baffleWidthMm;
+    const heightMm = project.baffleHeightMm;
+    const scale = Math.max(widthMm, heightMm);
     svg.setAttribute('viewBox', `0 0 ${widthMm} ${heightMm}`);
     const vertices = projectOutlineMm(project);
     outline.setAttribute('d', pathData(vertices));
     const profileVertices = profileStartOutlineMm(project);
     profileLine.setAttribute('d', profileVertices ? pathData(profileVertices) : '');
 
-    const x = project.driverOffsetXMm;
-    const y = project.driverOffsetYMm;
-    handle._mmX = x;
-    handle._mmY = y;
-    handle.setAttribute('cx', x);
-    handle.setAttribute('cy', y);
-    // A point source (0 mm cone) still needs something visible to drag.
-    handle.setAttribute('r', Math.max(radiusMm, Math.max(widthMm, heightMm) * 0.015));
-    handle.setAttribute('aria-valuetext', `${x.toFixed(0)}mm from left, ${y.toFixed(0)}mm from top`);
+    if (handles.length !== project.drivers.length) {
+      const focusedIndex = handles.indexOf(document.activeElement);
+      handles.forEach((h) => h.remove());
+      handles = project.drivers.map((_, i) => makeHandle(i));
+      handlesGroup.append(...handles);
+      if (focusedIndex >= 0 && handles[focusedIndex]) handles[focusedIndex].focus();
+    }
+
+    const problems = [];
+    project.drivers.forEach((driver, i) => {
+      const handle = handles[i];
+      const x = driver.offsetXMm;
+      const y = driver.offsetYMm;
+      handle._mmX = x;
+      handle._mmY = y;
+      handle.setAttribute('cx', x);
+      handle.setAttribute('cy', y);
+      // A point source (0 mm cone) still needs something visible to drag.
+      handle.setAttribute('r', Math.max(driver.diameterMm / 2, scale * 0.015));
+      handle.style.stroke = seriesCssColor(i);
+      handle.classList.toggle('selected', i === project.selectedDriver);
+      handle.setAttribute('aria-label', `${driver.name} position`);
+      handle.setAttribute('aria-valuetext', `${x.toFixed(0)}mm from left, ${y.toFixed(0)}mm from top`);
+
+      let problem = null;
+      if (!driverFitsInside(driver, vertices)) problem = `${driver.name} overlaps the baffle edge.`;
+      else if (profileVertices && !driverFitsInside(driver, profileVertices)) {
+        problem = `${driver.name} overlaps the ${project.edgeProfile === 'chamfer' ? 'chamfer' : 'roundover'}, which the model can’t represent.`;
+      }
+      handle.setAttribute('stroke-dasharray', problem ? '3 2' : 'none');
+      if (problem) problems.push(problem);
+    });
+    // Keep the selected driver on top so it's the one you grab where drivers overlap.
+    const selectedHandle = handles[project.selectedDriver];
+    if (selectedHandle && handlesGroup.lastChild !== selectedHandle) handlesGroup.append(selectedHandle);
+
+    const selected = project.drivers[project.selectedDriver];
     crosshairX.setAttribute('x1', 0);
     crosshairX.setAttribute('x2', widthMm);
-    crosshairX.setAttribute('y1', y);
-    crosshairX.setAttribute('y2', y);
-    crosshairY.setAttribute('x1', x);
-    crosshairY.setAttribute('x2', x);
+    crosshairX.setAttribute('y1', selected.offsetYMm);
+    crosshairX.setAttribute('y2', selected.offsetYMm);
+    crosshairY.setAttribute('x1', selected.offsetXMm);
+    crosshairY.setAttribute('x2', selected.offsetXMm);
     crosshairY.setAttribute('y1', 0);
     crosshairY.setAttribute('y2', heightMm);
 
+    const ax = project.listenAxisXMm;
+    const ay = project.listenAxisYMm;
+    const markerR = scale * 0.022;
+    axisRing.setAttribute('cx', ax);
+    axisRing.setAttribute('cy', ay);
+    axisRing.setAttribute('r', markerR);
+    axisH.setAttribute('x1', ax - markerR * 1.6);
+    axisH.setAttribute('x2', ax + markerR * 1.6);
+    axisH.setAttribute('y1', ay);
+    axisH.setAttribute('y2', ay);
+    axisV.setAttribute('x1', ax);
+    axisV.setAttribute('x2', ax);
+    axisV.setAttribute('y1', ay - markerR * 1.6);
+    axisV.setAttribute('y2', ay + markerR * 1.6);
+
     const h = (project.listenAngleHDeg * Math.PI) / 180;
     const v = (project.listenAngleVDeg * Math.PI) / 180;
-    // Fixed length outside the cone, pointing the way the listener is
-    // offset, so even small angles are visible beyond the driver outline.
+    // Fixed length, pointing the way the listener is offset from the axis,
+    // so even small angles are visible.
     const dirX = Math.sin(h) * Math.cos(v);
     const dirY = -Math.sin(v);
     const dirLength = Math.hypot(dirX, dirY) || 1;
-    const start = radiusMm;
-    const end = radiusMm + Math.max(widthMm, heightMm) * 0.25;
-    listenerLine.setAttribute('x1', x + (start * dirX) / dirLength);
-    listenerLine.setAttribute('y1', y + (start * dirY) / dirLength);
-    listenerLine.setAttribute('x2', x + (end * dirX) / dirLength);
-    listenerLine.setAttribute('y2', y + (end * dirY) / dirLength);
+    const start = markerR * 1.6;
+    const end = start + scale * 0.25;
+    listenerLine.setAttribute('x1', ax + (start * dirX) / dirLength);
+    listenerLine.setAttribute('y1', ay + (start * dirY) / dirLength);
+    listenerLine.setAttribute('x2', ax + (end * dirX) / dirLength);
+    listenerLine.setAttribute('y2', ay + (end * dirY) / dirLength);
     listenerLine.style.display = h === 0 && v === 0 ? 'none' : '';
 
-    let warning = null;
-    if (!driverFitsOnBaffle(project, vertices)) warning = 'The driver overlaps the baffle edge.';
-    else if (profileVertices && !driverFitsOnBaffle(project, profileVertices)) {
-      warning = `The driver overlaps the ${project.edgeProfile === 'chamfer' ? 'chamfer' : 'roundover'}, which the model can’t represent.`;
-    }
-    handle.setAttribute('stroke-dasharray', warning ? '3 2' : 'none');
-    return warning;
+    return problems;
   }
 
   return { element: svg, update };
 }
 
+function numberField({ key, label, min, max, hint }, value, onInput) {
+  const input = el('input', { type: 'number', min, max, step: 'any', value, id: `field-${key}` });
+  input.addEventListener('input', onInput);
+  return { input, label: el('label', [label, input, hint ? el('small.hint', hint) : null].filter(Boolean)) };
+}
+
 function App() {
   let project = loadProject();
   const inputs = {};
+  const driverInputs = {};
+
+  const errorBox = el('p.error-text', { style: { display: 'none' } });
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.style.display = message ? '' : 'none';
+  }
 
   const shapeSelect = el(
     'select',
     { id: 'field-baffleShape' },
     Object.entries(BAFFLE_SHAPES).map(([value, label]) => el('option', { value }, label))
   );
-  shapeSelect.value = project.baffleShape;
   shapeSelect.addEventListener('change', recompute);
-  const shapeField = el('label', [
-    'Shape',
-    shapeSelect,
-    el('small.hint', 'Make width and height equal for a circle'),
-  ]);
+  const shapeField = el('label', ['Shape', shapeSelect, el('small.hint', 'Make width and height equal for a circle')]);
 
   const profileSelect = el(
     'select',
     { id: 'field-edgeProfile' },
     Object.entries(EDGE_PROFILES).map(([value, label]) => el('option', { value }, label))
   );
-  profileSelect.value = project.edgeProfile;
   profileSelect.addEventListener('change', recompute);
   const profileField = el('label', [
     'Profile',
     profileSelect,
     el('small.hint', 'Applies all the way round. Approximate: an extension of the edge model, see the note below the charts'),
+  ]);
+
+  // --- Drivers: pick one to edit, add/remove, name and position it ---
+  const driverSelect = el('select', { id: 'field-selectedDriver' });
+  driverSelect.addEventListener('change', () => selectDriver(Number(driverSelect.value)));
+  const driverSwatch = el('span.series-swatch');
+  const driverNameInput = el('input', { type: 'text', id: 'field-driverName' });
+  driverNameInput.addEventListener('input', () => {
+    project.drivers[project.selectedDriver].name = driverNameInput.value || `Driver ${project.selectedDriver + 1}`;
+    refreshDriverSelect();
+    recompute();
+  });
+  const driverFieldLabels = DRIVER_FIELDS.map((field) => {
+    const { input, label } = numberField(field, '', recompute);
+    driverInputs[field.key] = input;
+    return label;
+  });
+  const addDriverButton = el('button.secondary', { type: 'button' }, 'Add driver');
+  addDriverButton.addEventListener('click', () => {
+    if (project.drivers.length >= MAX_DRIVERS) return;
+    // Same size and column as the last driver, just below it, kept on the
+    // baffle (it can still overlap another driver: drag it where it goes).
+    const last = project.drivers[project.drivers.length - 1];
+    const r = last.diameterMm / 2;
+    const lowest = r + 5;
+    const highest = project.baffleHeightMm - r - 5;
+    const wanted = last.offsetYMm + Math.max(40, last.diameterMm + 10);
+    project.drivers.push(
+      defaultDriver(`Driver ${project.drivers.length + 1}`, {
+        offsetXMm: last.offsetXMm,
+        offsetYMm: Math.round(highest >= lowest ? Math.min(highest, Math.max(lowest, wanted)) : project.baffleHeightMm / 2),
+        diameterMm: last.diameterMm,
+      })
+    );
+    selectDriver(project.drivers.length - 1);
+  });
+  const removeDriverButton = el('button.secondary', { type: 'button' }, 'Remove this driver');
+  removeDriverButton.addEventListener('click', () => {
+    if (project.drivers.length <= 1) return;
+    project.drivers.splice(project.selectedDriver, 1);
+    selectDriver(Math.min(project.selectedDriver, project.drivers.length - 1));
+  });
+  const axisToDriverButton = el('button.secondary', { type: 'button' }, 'Put the listening axis on this driver');
+  axisToDriverButton.addEventListener('click', () => {
+    const d = project.drivers[project.selectedDriver];
+    inputs.listenAxisXMm.value = d.offsetXMm;
+    inputs.listenAxisYMm.value = d.offsetYMm;
+    recompute();
+  });
+
+  function refreshDriverSelect() {
+    driverSelect.replaceChildren(...project.drivers.map((d, i) => el('option', { value: i }, `${i + 1}. ${d.name}`)));
+    driverSelect.value = String(project.selectedDriver);
+    driverSwatch.style.background = seriesCssColor(project.selectedDriver);
+    addDriverButton.disabled = project.drivers.length >= MAX_DRIVERS;
+    removeDriverButton.disabled = project.drivers.length <= 1;
+  }
+
+  function fillDriverInputs() {
+    const d = project.drivers[project.selectedDriver];
+    driverNameInput.value = d.name;
+    for (const { key } of DRIVER_FIELDS) driverInputs[key].value = d[key];
+  }
+
+  function selectDriver(index) {
+    project.selectedDriver = index;
+    refreshDriverSelect();
+    fillDriverInputs();
+    recompute();
+  }
+
+  const driverFieldset = el('fieldset', [
+    el('legend', 'Drivers'),
+    el('div.field-grid', [
+      el('label', ['Editing', el('span.driver-picker', [driverSwatch, driverSelect]), el('small.hint', `Up to ${MAX_DRIVERS} drivers on one baffle`)]),
+      el('label', ['Name', driverNameInput]),
+      ...driverFieldLabels,
+    ]),
+    el('div.actions', [addDriverButton, removeDriverButton, axisToDriverButton]),
   ]);
 
   const fieldsets = FIELD_GROUPS.map(({ legend, fields }) =>
@@ -376,22 +470,20 @@ function App() {
       el('div.field-grid', [
         ...(legend === 'Baffle' ? [shapeField] : []),
         ...(legend === 'Front edge' ? [profileField] : []),
-        ...fields.map(({ key, label, min, max, hint }) => {
-          const input = el('input', { type: 'number', min, max, step: 'any', value: project[key], id: `field-${key}` });
-          input.addEventListener('input', recompute);
-          inputs[key] = input;
-          return el('label', [label, input, el('small.hint', hint)]);
+        ...fields.map((field) => {
+          const { input, label } = numberField(field, project[field.key], recompute);
+          inputs[field.key] = input;
+          return label;
         }),
       ]),
     ])
   );
+  // Drivers go after the baffle and its edge, before the listening position.
+  fieldsets.splice(2, 0, driverFieldset);
 
-  const familyCheckbox = el('input', { type: 'checkbox', checked: project.showOffAxisFamily, id: 'field-showOffAxisFamily' });
+  const familyCheckbox = el('input', { type: 'checkbox', id: 'field-showOffAxisFamily' });
   familyCheckbox.addEventListener('change', recompute);
-  const familyToggle = el('label.checkbox', [
-    familyCheckbox,
-    ` Also show ${FAMILY_ANGLES_DEG.join('°, ')}° horizontal`,
-  ]);
+  const familyToggle = el('label.checkbox', [familyCheckbox, ` Also show ${FAMILY_ANGLES_DEG.join('°, ')}° horizontal for the selected driver`]);
   const responseHeading = el('h2', responseTitle(project));
 
   const referenceSelect = el(
@@ -399,7 +491,6 @@ function App() {
     { id: 'field-reference' },
     Object.entries(REFERENCES).map(([value, { label }]) => el('option', { value }, label))
   );
-  referenceSelect.value = project.reference;
   referenceSelect.addEventListener('change', recompute);
   const referenceField = el('label', [
     'Show gain relative to',
@@ -408,46 +499,124 @@ function App() {
   ]);
 
   const nameInput = el('input', { type: 'text', value: project.name, id: 'field-name' });
-  const errorBox = el('p.error-text', { style: { display: 'none' } });
-  const edgeWarning = el('p.error-text', { style: { display: 'none' } }, 'The driver overlaps the baffle edge.');
+  const edgeWarning = el('p.error-text', { style: { display: 'none' } });
 
-  const chartContainer = el('div');
-  const phaseChartContainer = el('div');
-  let chart;
-  let phaseChart;
-  const stepChartContainer = el('div');
-  const impulseChartContainer = el('div');
-  let stepChart;
-  let impulseChart;
+  const charts = {
+    gain: { container: el('div'), yLabel: 'Gain (dB)', height: 360 },
+    // Diffraction phase can never leave +/-30 degrees (see src/diffraction.js),
+    // so a fixed scale keeps the curve from jumping around while dragging.
+    phase: { container: el('div'), yLabel: 'Phase (degrees)', height: 220, yRange: [-30, 30] },
+    step: { container: el('div'), yLabel: 'Step (relative level)', height: 260, xAxis: 'time' },
+    impulse: { container: el('div'), yLabel: 'Edge arrivals (per ms)', height: 220, xAxis: 'time' },
+  };
+  let chartsKey = null;
+
   // The pinned trace is kept as a snapshot of the design, not of the curve,
   // so it is recomputed with the current reference and stays comparable.
+  // It shows that snapshot's selected driver.
   let pinnedProject = null;
-  let pinnedLabel = el('span', 'No trace pinned');
+  const pinnedLabel = el('span', 'No trace pinned');
 
   const baffleView = createBaffleView({
-    onDrag: (mm) => {
-      const margin = project.driverDiameterMm / 2;
+    onDrag: (index, mm) => {
+      const driver = project.drivers[index];
+      const margin = driver.diameterMm / 2;
       const x = Math.max(margin, Math.min(project.baffleWidthMm - margin, mm.x));
       const y = Math.max(margin, Math.min(project.baffleHeightMm - margin, mm.y));
       // On curved outlines the box clamp above isn't enough: don't let the
       // driver centre be dragged off the baffle altogether.
       if (!pointInPolygon(x, y, projectOutlineMm(project))) return;
-      inputs.driverOffsetXMm.value = x.toFixed(0);
-      inputs.driverOffsetYMm.value = y.toFixed(0);
+      // Keep the listening axis on a driver that's being dragged if it was on it.
+      const axisOnDriver = project.listenAxisXMm === driver.offsetXMm && project.listenAxisYMm === driver.offsetYMm;
+      if (index !== project.selectedDriver) {
+        project.selectedDriver = index;
+        refreshDriverSelect();
+      }
+      driver.offsetXMm = Math.round(x);
+      driver.offsetYMm = Math.round(y);
+      if (axisOnDriver) {
+        inputs.listenAxisXMm.value = driver.offsetXMm;
+        inputs.listenAxisYMm.value = driver.offsetYMm;
+      }
+      fillDriverInputs();
       recompute();
     },
   });
 
-  function recompute() {
-    for (const { key, label, min, max } of FIELDS) {
-      const value = Number(inputs[key].value);
-      if (!Number.isFinite(value) || value < (min ?? -Infinity) || value > (max ?? Infinity)) {
-        errorBox.textContent =
-          max === undefined ? `${label} must be a number ≥ ${min}` : `${label} must be between ${min} and ${max}`;
-        errorBox.style.display = '';
-        return;
+  function readNumber({ label, min, max }, input) {
+    const value = Number(input.value);
+    if (!Number.isFinite(value) || value < (min ?? -Infinity) || value > (max ?? Infinity)) {
+      throw new Error(max === undefined ? `${label} must be a number ≥ ${min}` : `${label} must be between ${min} and ${max}`);
+    }
+    return value;
+  }
+
+  const theme = chartTheme();
+  function seriesConfig(selected) {
+    return [
+      {},
+      ...project.drivers.map((d, i) => ({ label: d.name, stroke: theme.series[i], width: i === selected ? 2.5 : 1.5 })),
+      { label: 'Pinned', stroke: theme.inkMuted, width: 1, dash: [4, 3] },
+      ...(project.showOffAxisFamily
+        ? FAMILY_ANGLES_DEG.map((angle, i) => ({ label: `${angle}° H`, stroke: theme.series[selected], width: 1, dash: FAMILY_DASHES[i] }))
+        : []),
+    ];
+  }
+
+  // Charts are rebuilt when their series change (drivers added, removed,
+  // renamed or reselected, or the off-axis family toggled); otherwise only
+  // their data is updated.
+  function ensureCharts() {
+    const key = JSON.stringify([project.drivers.map((d) => d.name), project.selectedDriver, project.showOffAxisFamily]);
+    if (key === chartsKey) return;
+    chartsKey = key;
+    const series = seriesConfig(project.selectedDriver);
+    for (const chart of Object.values(charts)) {
+      chart.u?.destroy();
+      const isTime = chart.xAxis === 'time';
+      chart.u = new uPlot(
+        {
+          width: chart.container.clientWidth || 600,
+          height: chart.height,
+          scales: {
+            x: isTime ? { time: false } : { time: false, distr: 3 /* log */ },
+            ...(chart.yRange ? { y: { range: chart.yRange } } : {}),
+          },
+          axes: [
+            {
+              label: isTime ? 'Time after the direct sound (ms)' : 'Frequency (Hz)',
+              ...(isTime ? {} : { values: (_u, vals) => vals.map((v) => (v >= 1000 ? `${v / 1000}k` : v)) }),
+              stroke: theme.inkMuted,
+              grid: { stroke: theme.border, width: 1 },
+              font: `12px ${theme.fontSans}`,
+            },
+            {
+              label: chart.yLabel,
+              stroke: theme.inkMuted,
+              grid: { stroke: theme.border, width: 1 },
+              font: `12px ${theme.fontSans}`,
+            },
+          ],
+          series: series.map((s) => ({ ...s })),
+        },
+        series.map(() => [1, 2]).map((pair, i) => (i === 0 ? pair : [null, null])),
+        chart.container
+      );
+      if (!chart.observer) {
+        chart.observer = new ResizeObserver(([entry]) => chart.u?.setSize({ width: entry.contentRect.width, height: chart.height }));
+        chart.observer.observe(chart.container);
       }
-      project[key] = value;
+    }
+  }
+
+  function recompute() {
+    try {
+      for (const field of FIELDS) project[field.key] = readNumber(field, inputs[field.key]);
+      const driver = project.drivers[project.selectedDriver];
+      for (const field of DRIVER_FIELDS) driver[field.key] = readNumber(field, driverInputs[field.key]);
+    } catch (err) {
+      showError(err.message);
+      return;
     }
     project.name = nameInput.value;
     project.showOffAxisFamily = familyCheckbox.checked;
@@ -456,36 +625,46 @@ function App() {
     inputs.cornerRadiusMm.disabled = project.baffleShape !== 'rectangle';
     project.edgeProfile = profileSelect.value;
     inputs.edgeProfileSizeMm.disabled = project.edgeProfile === 'sharp';
-    errorBox.style.display = 'none';
+    showError(null);
 
     saveProject(project);
     try {
-      const freqs = Array.from(FREQS);
-      const empty = { gains: freqs.map(() => null), phases: freqs.map(() => null), time: null };
-      const main = computeResponse(project);
-      const warning = baffleView.update(project);
-      edgeWarning.textContent = warning ?? '';
-      edgeWarning.style.display = warning ? '' : 'none';
+      if (!pointInPolygon(project.listenAxisXMm, project.listenAxisYMm, projectOutlineMm(project))) {
+        throw new Error('The listening axis is off the baffle');
+      }
+      const problems = baffleView.update(project);
+      edgeWarning.textContent = problems.join(' ');
+      edgeWarning.style.display = problems.length ? '' : 'none';
       responseHeading.textContent = responseTitle(project);
-      const pinned = pinnedProject ? computeResponse({ ...pinnedProject, reference: project.reference }) : empty;
-      const family = FAMILY_ANGLES_DEG.map((angle) => (project.showOffAxisFamily ? computeResponse(project, angle) : empty));
-      chart.setData([freqs, main.gains, pinned.gains, ...family.map((f) => f.gains)]);
-      phaseChart.setData([freqs, main.phases, pinned.phases, ...family.map((f) => f.phases)]);
-      const { timeMs, steps, impulses } = alignTimeResponses([main.time, pinned.time, ...family.map((f) => f.time)]);
-      stepChart.setData([timeMs, ...steps]);
-      impulseChart.setData([timeMs, ...impulses]);
+
+      const freqs = Array.from(FREQS);
+      const drivers = project.drivers.map((_, i) => computeResponse(project, i));
+      const empty = { gains: freqs.map(() => null), phases: freqs.map(() => null), time: null };
+      let pinned = empty;
+      if (pinnedProject) {
+        const snapshot = { ...pinnedProject, reference: project.reference };
+        pinned = computeResponse(snapshot, snapshot.selectedDriver);
+      }
+      const family = project.showOffAxisFamily ? FAMILY_ANGLES_DEG.map((angle) => computeResponse(project, project.selectedDriver, angle)) : [];
+      const curves = [...drivers, pinned, ...family];
+
+      ensureCharts();
+      charts.gain.u.setData([freqs, ...curves.map((c) => c.gains)]);
+      charts.phase.u.setData([freqs, ...curves.map((c) => c.phases)]);
+      const { timeMs, steps, impulses } = alignTimeResponses(curves.map((c) => c.time));
+      charts.step.u.setData([timeMs, ...steps]);
+      charts.impulse.u.setData([timeMs, ...impulses]);
     } catch (err) {
-      errorBox.textContent = err.message;
-      errorBox.style.display = '';
+      showError(err.message);
     }
   }
 
   nameInput.addEventListener('input', recompute);
 
-  const pinButton = el('button.secondary', { type: 'button' }, 'Pin this trace');
+  const pinButton = el('button.secondary', { type: 'button' }, 'Pin selected driver');
   pinButton.addEventListener('click', () => {
-    pinnedProject = { ...project };
-    pinnedLabel.textContent = `Pinned: ${project.name}`;
+    pinnedProject = structuredClone(project);
+    pinnedLabel.textContent = `Pinned: ${project.drivers[project.selectedDriver].name}, ${responseTitle(project).toLowerCase()}`;
     recompute();
   });
   const clearPinButton = el('button.secondary', { type: 'button' }, 'Clear pinned trace');
@@ -495,20 +674,26 @@ function App() {
     recompute();
   });
 
-  const frdButton = el('button.secondary', { type: 'button' }, 'Export response (.frd)');
-  frdButton.addEventListener('click', () => downloadFrd(project));
+  const frdButton = el('button.secondary', { type: 'button' }, 'Export selected driver (.frd)');
+  frdButton.addEventListener('click', () => downloadFrd(project, project.selectedDriver));
 
   const exportButton = el('button', { type: 'button' }, 'Export project (.json)');
-  exportButton.addEventListener('click', () => downloadJson(project));
+  exportButton.addEventListener('click', () => downloadText(JSON.stringify(project, null, 2), `${project.name || 'baffle'}.json`, 'application/json'));
 
-  function applyProject(parsed) {
-    project = { ...DEFAULT_PROJECT, ...parsed };
+  function fillAllInputs() {
     nameInput.value = project.name;
     for (const { key } of FIELDS) inputs[key].value = project[key];
     familyCheckbox.checked = project.showOffAxisFamily;
     referenceSelect.value = project.reference;
     shapeSelect.value = project.baffleShape;
     profileSelect.value = project.edgeProfile;
+    refreshDriverSelect();
+    fillDriverInputs();
+  }
+
+  function applyProject(parsed) {
+    project = migrateDiffractionProject(parsed);
+    fillAllInputs();
     recompute();
   }
 
@@ -521,8 +706,7 @@ function App() {
       if (parsed.kind !== KIND) throw new Error(`Expected kind "${KIND}", got "${parsed.kind}"`);
       applyProject(parsed);
     } catch (err) {
-      errorBox.textContent = `Could not load project: ${err.message}`;
-      errorBox.style.display = '';
+      showError(`Could not load project: ${err.message}`);
     }
   });
   const importButton = el('button.secondary', { type: 'button' }, 'Import project…');
@@ -555,13 +739,20 @@ function App() {
         el('div.chart-panel', [
           el('h2', 'Baffle layout'),
           baffleView.element,
-          el('p.baffle-view-caption', 'Drag the driver to reposition it, or use arrow keys (hold Shift to move faster) once it has focus.'),
+          el(
+            'p.baffle-view-caption',
+            'Drag any driver to move it (that also selects it), or use the arrow keys once it has focus (Shift moves faster). The target marks the listening axis.'
+          ),
           edgeWarning,
         ]),
         el('div.chart-panel', [
           responseHeading,
           referenceField,
-          chartContainer,
+          charts.gain.container,
+          el(
+            'p.baffle-view-caption',
+            'One curve per driver: the diffraction each driver gets from this baffle, heard from the same listening position. The drivers’ own responses and the delay between them aren’t included — that’s for the crossover tool, which can apply these curves to your drivers.'
+          ),
           familyToggle,
           el('div.actions', [pinButton, clearPinButton, pinnedLabel]),
         ]),
@@ -571,9 +762,9 @@ function App() {
       el('h2', 'Phase'),
       el(
         'p.baffle-view-caption',
-        'The extra phase diffraction adds on top of the direct sound. Export it with the magnitude as an .frd file to multiply onto a driver response in VituixCAD, XSim or the crossover tool.'
+        'The extra phase diffraction adds on top of the direct sound. Export it with the magnitude as an .frd file to multiply onto a driver response in VituixCAD or XSim, or pick this design in the crossover tool.'
       ),
-      phaseChartContainer,
+      charts.phase.container,
       el('div.actions', [frdButton]),
     ]),
     el('div.chart-panel', [
@@ -582,13 +773,13 @@ function App() {
         'p.baffle-view-caption',
         'Time 0 is when the direct sound arrives. The step response jumps to full level, then drops as sound from the edge arrives, inverted and at half strength, settling at half level (−6 dB): the baffle step, seen in time. A smooth slope means edge sound spread out in time; sharp drops mean lots of edge arriving at once, which is what causes strong ripple.'
       ),
-      stepChartContainer,
+      charts.step.container,
       el('h3', 'Impulse response: edge arrivals'),
       el(
         'p.baffle-view-caption',
         'When the edge sound arrives and how strongly. The direct sound’s spike at 0 ms is left off so the edge part is visible; it is lightly smoothed (about a 15 kHz bandwidth).'
       ),
-      impulseChartContainer,
+      charts.impulse.container,
     ]),
     el('div.chart-panel', [
       el('h3', 'About the model'),
@@ -604,53 +795,7 @@ function App() {
   ]);
 
   mount(document.getElementById('app'), root);
-
-  const theme = chartTheme();
-  function makeChart(container, yLabel, height, yRange, xAxis = 'frequency') {
-    const isTime = xAxis === 'time';
-    const u = new uPlot(
-      {
-        width: container.clientWidth,
-        height,
-        scales: {
-          x: isTime ? { time: false } : { time: false, distr: 3 /* log */ },
-          ...(yRange ? { y: { range: yRange } } : {}),
-        },
-        axes: [
-          {
-            label: isTime ? 'Time after the direct sound (ms)' : 'Frequency (Hz)',
-            ...(isTime ? {} : { values: (_u, vals) => vals.map((v) => (v >= 1000 ? `${v / 1000}k` : v)) }),
-            stroke: theme.inkMuted,
-            grid: { stroke: theme.border, width: 1 },
-            font: `12px ${theme.fontSans}`,
-          },
-          {
-            label: yLabel,
-            stroke: theme.inkMuted,
-            grid: { stroke: theme.border, width: 1 },
-            font: `12px ${theme.fontSans}`,
-          },
-        ],
-        series: [
-          {},
-          { label: 'Response', stroke: theme.accent, width: 2 },
-          { label: 'Pinned', stroke: theme.inkMuted, width: 1, dash: [4, 3] },
-          ...FAMILY_ANGLES_DEG.map((angle, i) => ({ label: `${angle}° H`, stroke: theme.series[i], width: 1.5 })),
-        ],
-      },
-      [[1, 2], [0, 0], [null, null], ...FAMILY_ANGLES_DEG.map(() => [null, null])],
-      container
-    );
-    new ResizeObserver(([entry]) => u.setSize({ width: entry.contentRect.width, height })).observe(container);
-    return u;
-  }
-  chart = makeChart(chartContainer, 'Gain (dB)', 360);
-  // Diffraction phase can never leave +/-30 degrees (see src/diffraction.js),
-  // so a fixed scale keeps the curve from jumping around while dragging.
-  phaseChart = makeChart(phaseChartContainer, 'Phase (degrees)', 220, [-30, 30]);
-  stepChart = makeChart(stepChartContainer, 'Step (relative level)', 260, null, 'time');
-  impulseChart = makeChart(impulseChartContainer, 'Edge arrivals (per ms)', 220, null, 'time');
-
+  fillAllInputs();
   recompute();
 }
 

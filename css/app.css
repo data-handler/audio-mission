@@ -511,6 +511,39 @@ button.secondary:hover {
   stroke-width: 2;
   cursor: grab;
 }
+.baffle-view .driver-handle {
+  fill-opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+.baffle-view .driver-handle.selected {
+  stroke-width: 3.5;
+  fill-opacity: 0.85;
+}
+.baffle-view .listen-axis {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.baffle-view .listen-axis * {
+  vector-effect: non-scaling-stroke;
+}
+.series-swatch {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  flex: none;
+}
+.driver-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.driver-picker select {
+  flex: 1;
+}
 .baffle-view .driver-handle:active {
   cursor: grabbing;
 }

@@ -303,6 +303,10 @@ export function baffleDiffractionResponse(frequenciesHz, params, arrivals = edge
  * @param {number} [params.listenDistanceM=1] - listening/measurement distance from the driver centre
  * @param {number} [params.horizontalAngleDeg=0] - listener angle off axis horizontally; positive towards the baffle's right edge
  * @param {number} [params.verticalAngleDeg=0] - listener angle off axis vertically; positive towards the baffle's top edge
+ * @param {number} [params.listenerAxisXM] - where on the baffle the listening distance and angles are
+ *   measured from (from the left); defaults to the driver centre. Set it to share one listening
+ *   position between several drivers on the same baffle, e.g. on the tweeter's axis.
+ * @param {number} [params.listenerAxisYM] - as listenerAxisXM, from the top
  * @param {number} [params.speedOfSoundMps=343]
  * @param {number} [params.arcCount=360] - perimeter discretisation; higher is more accurate, slower
  * @returns {Float64Array} gain in dB, same length as frequenciesHz
@@ -331,6 +335,8 @@ export function edgeArrivals(params) {
     arcCount = 360,
     horizontalAngleDeg = 0,
     verticalAngleDeg = 0,
+    listenerAxisXM = driverOffsetXM,
+    listenerAxisYM = driverOffsetYM,
     baffleShape = 'rectangle',
     cornerRadiusM = 0,
     edgeProfile = 'sharp',
@@ -348,7 +354,7 @@ export function edgeArrivals(params) {
   if (!pointInPolygon(driverOffsetXM, driverOffsetYM, outline)) {
     throw new Error('The driver centre is off the baffle');
   }
-  const listener = listenerPosition(driverOffsetXM, driverOffsetYM, listenDistanceM, horizontalAngleDeg, verticalAngleDeg);
+  const listener = listenerPosition(listenerAxisXM, listenerAxisYM, listenDistanceM, horizontalAngleDeg, verticalAngleDeg);
 
   const margin = 1e-4;
   // Points of the cone that hang over the edge are pulled back inside the

@@ -459,3 +459,30 @@ test('a roundover spreads the edge arrivals out in time', () => {
   const deepest = (r) => Math.min(...r.impulsePerMs);
   assert.ok(deepest(round) > deepest(sharp) * 0.5, `roundover peak ${deepest(round)} vs sharp ${deepest(sharp)}`);
 });
+
+// ---- Shared listening axis (several drivers on one baffle) ----
+
+test('listening axis on the driver centre gives the same result as the default', () => {
+  const freqs = logSpace(20, 20000, 100);
+  const params = { baffleWidthM: 0.25, baffleHeightM: 0.4, driverOffsetXM: 0.09, driverOffsetYM: 0.14, driverDiameterM: 0.1, horizontalAngleDeg: 20 };
+  const a = baffleDiffractionDb(freqs, params);
+  const b = baffleDiffractionDb(freqs, { ...params, listenerAxisXM: 0.09, listenerAxisYM: 0.14 });
+  for (let i = 0; i < freqs.length; i++) assert.equal(a[i], b[i]);
+});
+
+test('an axis above the driver equals the same listener point described from the driver', () => {
+  // Woofer 150 mm below the tweeter axis, listener 2 m out on that axis.
+  // From the woofer that point is sqrt(2^2 + 0.15^2) away, atan(0.15/2) above.
+  const freqs = logSpace(100, 10000, 100);
+  const base = { baffleWidthM: 0.25, baffleHeightM: 0.45, driverOffsetXM: 0.125, driverOffsetYM: 0.25 };
+  const fromAxis = baffleDiffractionResponse(freqs, { ...base, listenDistanceM: 2, listenerAxisXM: 0.125, listenerAxisYM: 0.1 });
+  const fromDriver = baffleDiffractionResponse(freqs, {
+    ...base,
+    listenDistanceM: Math.hypot(2, 0.15),
+    verticalAngleDeg: (Math.atan2(0.15, 2) * 180) / Math.PI,
+  });
+  for (let i = 0; i < freqs.length; i++) {
+    assert.ok(Math.abs(fromAxis.gainDb[i] - fromDriver.gainDb[i]) < 1e-9, `${freqs[i]} Hz`);
+    assert.ok(Math.abs(fromAxis.phaseDeg[i] - fromDriver.phaseDeg[i]) < 1e-9, `${freqs[i]} Hz phase`);
+  }
+});
