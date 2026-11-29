@@ -96,6 +96,15 @@ Start small and get one tool genuinely good before moving on.
 
 - **Baffle diffraction (item 1):** working. Vanderkooy edge-source model, validated with a
   `node:test` suite against known closed-form results, live chart, JSON project export/import.
+  Off-axis listening added: listener set by distance plus horizontal/vertical angle from the
+  driver centre (front hemisphere only), with an optional 15/30/45/60° horizontal overlay.
+  Zero angles reproduce the original on-axis formula exactly (tested). Edge strength is still
+  direction-independent, so check off-axis curves against VituixCAD/The Edge before relying
+  on them at wide angles.
+  Also: phase chart (diffraction excess phase, provably within +/-30 degrees so never wraps),
+  .frd export of the current response for VituixCAD/XSim/the crossover tool, and a choice of
+  reference (infinite baffle / full space, a flat 6.02 dB shift). The pinned trace is now a
+  snapshot of the design, recomputed on each change so it follows the chosen reference.
 - **Box modeller (item 2):** sealed box is complete (response + cone excursion, both
   validated). Vented box is now complete too: response validated against the standard
   4th-order Butterworth filter coefficients independent of Small's own paper, and cone
