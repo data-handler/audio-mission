@@ -200,7 +200,7 @@ function App() {
   const responseChartContainer = el('div');
   const excursionChartContainer = el('div');
   const excursionPanel = el('div.chart-panel', [
-    el('h2', 'Cone excursion (peak, for the given drive voltage)'),
+    el('h2', 'Cone excursion (peak, for the given drive voltage — compare with the driver’s Xmax)'),
     excursionChartContainer,
   ]);
   let responseChart;

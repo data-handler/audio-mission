@@ -176,9 +176,9 @@ Start small and get one tool genuinely good before moving on.
   = Pg·Yd·Ys / (Yd+Yab+Yral+Ys), peak = √2 × RMS), using the driver and voltage of an imported
   vented box modeller design; shows the peak, its frequency and the voltage that reaches the
   ~17 m/s guide figure. Tested against the lossless volume-conservation identity.
-- **Known issue, not yet fixed:** the box modeller's "Cone excursion (peak...)" chart is
-  actually RMS (computed from the RMS drive voltage without √2), so it understates peak
-  excursion by a factor of √2 against Xmax.
+- **Fixed:** the box modeller's cone excursion was RMS while labelled "peak" (RMS drive
+  voltage without √2), understating it by √2 against Xmax. Both sealed and vented excursion now
+  return the true peak; a test pins the absolute sealed value below Fc.
 - **Diffraction "Explain this" panel:** see DIFFRACTION-NICE-TO-HAVE.md item 2. The model's
   listener-independent part is now `edgeGeometry` in `src/diffraction.js` (edgeArrivals is
   built on it; results unchanged, compared exactly). Per-arc contributions sum exactly to the

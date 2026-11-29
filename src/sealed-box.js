@@ -44,8 +44,10 @@ export function sealedBoxResponseDb(frequenciesHz, params) {
 }
 
 /**
- * Peak-to-peak-free (one-sided) cone excursion in mm for a constant sine
- * voltage drive, across the given frequencies.
+ * Peak (one-sided, i.e. not peak-to-peak) cone excursion in mm for a
+ * constant sine drive of the given RMS voltage, across the given
+ * frequencies - directly comparable with a datasheet's Xmax. The sine's
+ * peak voltage is sqrt(2) times its RMS value.
  *
  * Below Fc the system is compliance-controlled: for a voltage-driven coil
  * (ignoring voice-coil inductance and back-EMF, the standard simplifying
@@ -70,7 +72,7 @@ export function sealedBoxExcursionMm(frequenciesHz, params) {
   const { fcHz, qtc } = sealedBoxAlignment(params);
   const { blTm, reOhm, mmsKg, voltageV } = params;
   const omegaC = 2 * Math.PI * fcHz;
-  const xRefM = (blTm * voltageV) / (reOhm * mmsKg * omegaC * omegaC);
+  const xRefM = (Math.SQRT2 * blTm * voltageV) / (reOhm * mmsKg * omegaC * omegaC);
 
   const excursionMm = new Float64Array(frequenciesHz.length);
   for (let i = 0; i < frequenciesHz.length; i++) {
