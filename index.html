@@ -40,30 +40,43 @@
       <p>Free and browser-based. Everything runs locally &mdash; no accounts, no uploads, nothing leaves your device.</p>
     </header>
 
-    <section class="tool-grid">
-      <article class="tool-card">
-        <h2>Baffle Diffraction</h2>
-        <p>Model baffle-step and edge-diffraction loss for a driver and cabinet layout, using the Vanderkooy edge-diffraction method.</p>
-        <a href="tools/diffraction/" class="button-like">Open tool</a>
-      </article>
-
-      <article class="tool-card">
-        <h2>Box Modeller</h2>
-        <p>Sealed and vented box alignment from Thiele&ndash;Small parameters. Passive-radiator support is coming later.</p>
-        <a href="tools/box/" class="button-like">Open tool</a>
-      </article>
-
-      <article class="tool-card">
-        <h2>Cabinet Designer</h2>
-        <p>Turn a net box volume into real panels: allowance for drivers, bracing and port, port length, sensible proportions and a cut list.</p>
-        <a href="tools/cabinet/" class="button-like">Open tool</a>
-      </article>
-
-      <article class="tool-card">
-        <h2>Crossover</h2>
-        <p>Simulate a passive crossover network for each driver from its measured response, sum them into the modelled acoustic total, and check off-axis/power response.</p>
-        <a href="tools/crossover/" class="button-like">Open tool</a>
-      </article>
+    <section class="tool-grid" aria-label="Tools">
+      <a class="tool-card" href="tools/diffraction/">
+        <svg class="tool-preview" viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true"><path class="grid" d="M0 20H240M0 40H240M0 60H240M0 80H240M48 0V100M96 0V100M144 0V100M192 0V100"/><path class="trace" d="M6 74C40 73 62 70 82 60S112 34 128 30S146 40 156 38S170 26 180 30S196 36 204 33S222 30 234 31"/></svg>
+        <span class="tool-body">
+          <span class="tool-tags">Vanderkooy edge diffraction</span>
+          <span class="tool-name">Baffle Diffraction</span>
+          <span class="tool-summary">Baffle step and edge diffraction for a driver on a real baffle.</span>
+          <span class="tool-open">Open tool<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </span>
+      </a>
+      <a class="tool-card" href="tools/box/">
+        <svg class="tool-preview" viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true"><path class="grid" d="M0 20H240M0 40H240M0 60H240M0 80H240M48 0V100M96 0V100M144 0V100M192 0V100"/><path class="trace" d="M6 92C40 88 62 76 80 58S108 30 128 26S180 24 234 24"/><path class="trace alt" d="M6 96C46 94 66 84 84 64S104 30 118 24S180 24 234 24"/></svg>
+        <span class="tool-body">
+          <span class="tool-tags">Sealed · vented</span>
+          <span class="tool-name">Box Modeller</span>
+          <span class="tool-summary">Sealed and vented alignments from Thiele–Small parameters.</span>
+          <span class="tool-open">Open tool<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </span>
+      </a>
+      <a class="tool-card" href="tools/cabinet/">
+        <svg class="tool-preview" viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true"><path class="grid" d="M0 92H240"/><path class="trace" d="M82 30L120 16L170 30L170 82L132 96L82 82Z M82 30L132 44L170 30 M132 44V96"/><circle class="trace" cx="107" cy="54" r="11"/><circle class="trace" cx="107" cy="76" r="5"/></svg>
+        <span class="tool-body">
+          <span class="tool-tags">Panels · port · cut list</span>
+          <span class="tool-name">Cabinet Designer</span>
+          <span class="tool-summary">From net volume to real panels, port length and a cut list.</span>
+          <span class="tool-open">Open tool<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </span>
+      </a>
+      <a class="tool-card" href="tools/crossover/">
+        <svg class="tool-preview" viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true"><path class="grid" d="M0 20H240M0 40H240M0 60H240M0 80H240M48 0V100M96 0V100M144 0V100M192 0V100"/><path class="trace alt" d="M6 30C70 30 104 32 124 44S150 76 176 96"/><path class="trace alt" d="M64 96C90 76 104 52 124 44S170 30 234 30"/><path class="trace" d="M6 28H234"/></svg>
+        <span class="tool-body">
+          <span class="tool-tags">Summed · off-axis · power</span>
+          <span class="tool-name">Crossover</span>
+          <span class="tool-summary">Simulate a passive crossover from measured driver responses.</span>
+          <span class="tool-open">Open tool<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </span>
+      </a>
     </section>
 
     <footer>
