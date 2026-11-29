@@ -67,6 +67,22 @@
             background: #eef2ff
         }
 
+        .menu a.menu-ext {
+            color: var(--brand);
+            margin-left: .35rem;
+            border-left: 1px solid var(--border);
+            border-radius: 0 .5rem .5rem 0;
+            padding-left: .75rem
+        }
+
+        @media (max-width: 600px) {
+            .menu a.menu-ext {
+                margin-left: 0;
+                border-left: 0;
+                padding-left: .55rem
+            }
+        }
+
         .brand {
             font-weight: 700
         }
@@ -206,6 +222,7 @@
                 <a href="#cabinet">Cabinet</a>
                 <a href="#damping">Damping & wiring</a>
                 <a href="#finish">Finish</a>
+                <a href="https://celestion.audiomission.co.uk/" class="menu-ext" title="Celestion SL series: drivers, T numbers and spare parts">Celestion SL ↗</a>
             </nav>
         </div>
     </header>
