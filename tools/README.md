@@ -10,7 +10,7 @@ attribution agreement this project operates under.
 No build step. Any static file server works, e.g.:
 
 ```sh
-npx serve .
+npx serve ..   # from tools/: serve the whole site, then open /tools/
 ```
 
 Service workers require a real origin (not `file://`), so always view the
@@ -32,10 +32,10 @@ npm test
 - `tools/<tool-name>/` — one self-contained page + script per tool
 - `src/<tool-name>.js` — that tool's pure calculation code, unit-tested
   independently of its UI (e.g. `src/diffraction.js`)
-- `css/app.css` — the house style (design tokens, fonts, components);
+- `css/app.css` — the tools' own components (site-wide fonts and tokens are in `/assets/site.css`);
   not a third-party library, so it lives outside `vendor/`
-- `vendor/` — vendored third-party libraries (RE:DOM, uPlot) and
-  self-hosted font files, committed directly so the PWA app shell works
+- `vendor/` — vendored third-party libraries (RE:DOM, uPlot),
+  committed directly so the PWA app shell works
   fully offline with no build/bundle step
 - `src/register-sw.js` — shared service worker registration
 - `src/chart-theme.js` — reads the CSS design tokens so uPlot's canvas-drawn
@@ -47,9 +47,8 @@ npm test
 ## Stack
 
 - [RE:DOM](https://redom.js.org/) for UI, in the classic `el`/`mount` style
-- Hand-written CSS (`css/app.css`): a small design-token system, light/dark
-  via `prefers-color-scheme`, no JS required. Self-hosted JetBrains Mono +
-  Public Sans (`vendor/fonts/`)
+- Hand-written CSS: the site-wide `/assets/site.css` (fonts, colour tokens,
+  header, light/dark) plus `css/app.css` for the tools' own components
 - [uPlot](https://github.com/leeoniya/uPlot) for charts
 - Plain JavaScript, ES modules, no bundler
 - Each tool currently persists its current design to `localStorage` and
@@ -59,4 +58,9 @@ npm test
 
 ## Deployment
 
-Hosted on GitHub Pages at `tools.audiomission.co.uk` (see `CNAME`).
+Part of the Audio Mission site: served from `/tools/` on
+https://www.audiomission.co.uk by the repository root's GitHub Pages site.
+The old `tools.audiomission.co.uk` address redirects here (see the
+data-handler/speaker-design-tools repository), and
+`src/import-old-address.js` copies designs saved at the old address across
+once per browser.

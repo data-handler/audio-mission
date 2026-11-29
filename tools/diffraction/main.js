@@ -1,5 +1,5 @@
-import { el, mount } from '../../vendor/redom/redom.es.min.js';
-import uPlot from '../../vendor/uplot/uPlot.esm.js';
+import { el, mount } from '../vendor/redom/redom.es.min.js';
+import uPlot from '../vendor/uplot/uPlot.esm.js';
 import {
   BAFFLE_SHAPES,
   EDGE_PROFILES,
@@ -10,18 +10,18 @@ import {
   logSpace,
   pointInPolygon,
   REFERENCES,
-} from '../../src/diffraction.js';
+} from '../src/diffraction.js';
 import {
   DIFFRACTION_KIND as KIND,
   defaultDiffractionProject,
   defaultDriver,
   driverModelParams,
   migrateDiffractionProject,
-} from '../../src/diffraction-project.js';
-import { formatFrd } from '../../src/measurement-import.js';
+} from '../src/diffraction-project.js';
+import { formatFrd } from '../src/measurement-import.js';
 import { createExplainView } from './explain-view.js';
-import { chartTheme, seriesCssColor } from '../../src/chart-theme.js';
-import { createProjectLibraryPanel } from '../../src/project-library-panel.js';
+import { chartTheme, seriesCssColor } from '../src/chart-theme.js';
+import { createProjectLibraryPanel } from '../src/project-library-panel.js';
 
 const DEFAULT_PROJECT = defaultDiffractionProject();
 const MAX_DRIVERS = 4; // one per chart series colour token (--color-series-1..4)

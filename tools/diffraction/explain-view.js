@@ -4,9 +4,9 @@
 // room seen from above) and in time (where the edge sound is coming from as
 // it arrives). The maths is in src/diffraction-explain.js; this file only
 // draws it.
-import { el } from '../../vendor/redom/redom.es.min.js';
-import { baffleOutline } from '../../src/diffraction.js';
-import { describeFrequency, edgeContributions, fieldMapDb } from '../../src/diffraction-explain.js';
+import { el } from '../vendor/redom/redom.es.min.js';
+import { baffleOutline } from '../src/diffraction.js';
+import { describeFrequency, edgeContributions, fieldMapDb } from '../src/diffraction-explain.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const svgEl = (tag, attrs = {}) => {

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Page not found · Audio Mission</title>
+    <meta name="robots" content="noindex">
+    <meta name="color-scheme" content="light dark">
+    <script>
+        // Apply a saved theme before first paint so there's no flash.
+        try {
+            const t = localStorage.getItem('theme');
+            if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        } catch (e) { }
+    </script>
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/assets/site.css">
+    <style>
+        /* Home: a short masthead, then one card per section of the site. */
+        h1, h2, h3 {
+            font-family: var(--font-display);
+            font-stretch: 125%;
+            font-weight: 750;
+            letter-spacing: -.01em;
+            line-height: 1.05;
+            text-wrap: balance;
+            margin: 0;
+        }
+
+        .mast { border-bottom: 1px solid var(--line) }
+        .mast .wrap { display: grid; gap: 1rem; padding-block: 3rem 2.6rem }
+        .mast h1 { font-size: var(--step-3); max-width: 18ch }
+        .mast h1 em { font-style: normal; color: var(--accent) }
+        .lede { color: var(--muted); font-size: 1.06rem; margin: 0; max-width: 62ch }
+
+        section { padding-block: 2.6rem }
+        section + section { border-top: 1px solid var(--line) }
+
+        .head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; margin-bottom: 1.2rem }
+        .head h2 { font-size: var(--step-2) }
+        .head p { margin: 0; color: var(--muted); font-size: .95rem }
+
+        .areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem }
+        @media (max-width: 900px) { .areas { grid-template-columns: 1fr } }
+
+        .area {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            color: var(--ink);
+            text-decoration: none;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            overflow: hidden;
+            min-width: 0;
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+        .area:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft) }
+
+        .area-media { aspect-ratio: 16 / 10; background: var(--sunken); overflow: hidden }
+        .area-media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease }
+        .area:hover .area-media img { transform: scale(1.03) }
+
+        .area-media svg { display: block; width: 100%; height: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round }
+        .area-media .grid { stroke: var(--line); stroke-width: 1 }
+        .area-media .trace { stroke: var(--accent); stroke-width: 2.5 }
+        .area-media .alt { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4 }
+
+        .area-body { display: grid; gap: .45rem; align-content: start; padding: 1rem 1.1rem 1.15rem }
+        .area-body h2 { font-size: clamp(1.25rem, 1vw + 1rem, 1.55rem) }
+        .area-body p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.5 }
+
+        .go {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            margin-top: .35rem;
+            font-weight: 600;
+            font-size: .92rem;
+            color: var(--accent);
+        }
+
+        .go svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: translate .15s }
+        .area:hover .go svg { translate: 3px 0 }
+
+        .tool-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; margin: 0; padding: 0; list-style: none }
+        @media (max-width: 900px) { .tool-list { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+        @media (max-width: 480px) { .tool-list { grid-template-columns: 1fr } }
+
+        .tool-list a {
+            display: grid;
+            gap: .2rem;
+            height: 100%;
+            padding: .85rem 1rem;
+            color: var(--ink);
+            text-decoration: none;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            transition: border-color .15s;
+        }
+
+        .tool-list a:hover { border-color: var(--accent) }
+        .tool-list b { font-family: var(--font-display); font-stretch: 125%; font-weight: 700; font-size: 1.02rem }
+        .tool-list span { color: var(--muted); font-size: .88rem; line-height: 1.4 }
+    </style>
+</head>
+
+<body>
+    <header class="bar">
+        <div class="wrap">
+            <div class="bar-top">
+                <a class="brand" href="/">Audio <span>Mission</span></a>
+                <nav class="sections" aria-label="Site sections">
+                    <a href="/ax2-clone/" title="Audio Note AX-2 clone build log">AX-2 build</a>
+                    <a href="/celestion/" title="Celestion SL series: drivers, T numbers and spare parts">Celestion SL</a>
+                    <a href="/tools/" title="Free browser-based speaker design tools">Design tools</a>
+                </nav>
+                <div class="theme" role="group" aria-label="Colour theme">
+                    <button type="button" data-theme-set="auto" aria-label="Match device theme" aria-pressed="true" title="Match device theme">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span class="lbl">Auto</span></button>
+                    <button type="button" data-theme-set="light" aria-label="Light theme" aria-pressed="false" title="Light theme">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="lbl">Light</span></button>
+                    <button type="button" data-theme-set="dark" aria-label="Dark theme" aria-pressed="false" title="Dark theme">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span class="lbl">Dark</span></button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="top">
+        <div class="mast">
+            <div class="wrap">
+                <div class="eyebrow">404 · Page not found</div>
+                <h1>That page has <em>moved or gone</em></h1>
+                <p class="lede">Audio Mission is now one site. The build log, the Celestion SL reference and the design
+                    tools each have their own section. Try one of these:</p>
+            </div>
+        </div>
+        <section>
+            <div class="wrap">
+                <ul class="tool-list">
+                    <li><a href="/"><b>Home</b><span>Everything on Audio Mission.</span></a></li>
+                    <li><a href="/ax2-clone/"><b>AX-2 clone build</b><span>The build log, stage by stage.</span></a></li>
+                    <li><a href="/celestion/"><b>Celestion SL series</b><span>Drivers, T numbers and spare parts.</span></a></li>
+                    <li><a href="/tools/"><b>Design tools</b><span>Diffraction, box, cabinet and crossover.</span></a></li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div>© 2026 Audio Mission</div>
+            <nav aria-label="Footer">
+                <a href="/ax2-clone/">AX-2 build</a>
+                <a href="/celestion/">Celestion SL series</a>
+                <a href="/tools/">Speaker design tools</a>
+            </nav>
+        </div>
+    </footer>
+
+    <script src="/assets/theme.js"></script>
+</body>
+
+</html>

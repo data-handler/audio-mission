@@ -1,13 +1,13 @@
-import { el, mount } from '../../vendor/redom/redom.es.min.js';
-import uPlot from '../../vendor/uplot/uPlot.esm.js';
-import { logSpace } from '../../src/diffraction.js';
-import { sealedBoxAlignment, sealedBoxResponseDb, sealedBoxExcursionMm } from '../../src/sealed-box.js';
-import { ventedBoxAlignment, ventedBoxResponseDb, ventedBoxExcursionMm } from '../../src/vented-box.js';
-import { chartTheme } from '../../src/chart-theme.js';
-import { baffleStepDb, baffleStepMidpointHz, combineDb, simpleBaffleDesign } from '../../src/box-baffle.js';
-import { diffractionChoices, isCopyLink, makeLink, resolveLink } from '../../src/diffraction-link.js';
-import { loadDiffractionSources } from '../../src/diffraction-sources.js';
-import { createProjectLibraryPanel } from '../../src/project-library-panel.js';
+import { el, mount } from '../vendor/redom/redom.es.min.js';
+import uPlot from '../vendor/uplot/uPlot.esm.js';
+import { logSpace } from '../src/diffraction.js';
+import { sealedBoxAlignment, sealedBoxResponseDb, sealedBoxExcursionMm } from '../src/sealed-box.js';
+import { ventedBoxAlignment, ventedBoxResponseDb, ventedBoxExcursionMm } from '../src/vented-box.js';
+import { chartTheme } from '../src/chart-theme.js';
+import { baffleStepDb, baffleStepMidpointHz, combineDb, simpleBaffleDesign } from '../src/box-baffle.js';
+import { diffractionChoices, isCopyLink, makeLink, resolveLink } from '../src/diffraction-link.js';
+import { loadDiffractionSources } from '../src/diffraction-sources.js';
+import { createProjectLibraryPanel } from '../src/project-library-panel.js';
 
 const SCHEMA_VERSION = 1;
 const KIND = 'box';

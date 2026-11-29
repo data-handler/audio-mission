@@ -9,7 +9,7 @@
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('/service-worker.js')
+      .register('/tools/service-worker.js', { scope: '/tools/' })
       .then((registration) => {
         registration.update();
         document.addEventListener('visibilitychange', () => {

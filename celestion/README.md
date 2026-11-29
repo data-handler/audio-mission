@@ -1,6 +1,6 @@
 # Celestion SL Series — drivers & T numbers
 
-Source for https://celestion.audiomission.co.uk — a reference for the Celestion SL range
+Source for https://www.audiomission.co.uk/celestion/ — a reference for the Celestion SL range
 (SL6, SL6S, SL600, SL700, SL700SE) and the related Celestion 100.
 
 Static site on GitHub Pages. No build step: `index.html` renders everything from
@@ -67,4 +67,5 @@ Celestion document.
 
 ## Hosting
 
-GitHub Pages from `main`, custom domain from `CNAME` (`celestion.audiomission.co.uk`).
+Served from `/celestion/` by the repository root's GitHub Pages site. The old
+`celestion.audiomission.co.uk` address redirects here (see the data-handler/celestion repository).

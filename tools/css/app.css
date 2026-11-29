@@ -1,53 +1,19 @@
-/* Speaker Design Tools - house style.
-   Palette and type drawn from the hardware itself: plywood cabinets, brass
-   terminals, vintage meter dials - not a generic app theme. */
-
-@font-face {
-  font-family: 'JetBrains Mono';
-  src: url('../vendor/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'JetBrains Mono';
-  src: url('../vendor/fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Public Sans';
-  src: url('../vendor/fonts/public-sans-latin-400-normal.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Public Sans';
-  src: url('../vendor/fonts/public-sans-latin-500-normal.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Public Sans';
-  src: url('../vendor/fonts/public-sans-latin-700-normal.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
+/* Speaker Design Tools: the tools' own components.
+   Fonts, colour tokens, the site header and footer come from /assets/site.css,
+   shared with the rest of Audio Mission. The --color-* names below are aliases
+   for those shared tokens, kept so the tools' components and chart theme
+   (src/chart-theme.js) read the same names as before. */
 
 :root {
-  --color-bg: #eeefe7;
-  --color-panel: #f5f6f0;
-  --color-ink: #2b2a26;
-  --color-ink-muted: #6b6a62;
-  --color-border: #d8d2c0;
-  --color-accent: #b07a3e;
-  --color-accent-strong: #8f5f2c;
-  --color-accent-ink: #2b2a26; /* text color to use on top of the accent */
-  --color-error: #a3402e;
+  --color-bg: var(--bg);
+  --color-panel: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--muted);
+  --color-border: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-ink: var(--accent-ink);
+  --color-error: var(--error);
 
   /* Categorical chart series (per-driver lines) - a validated colour-blind-safe
      order, kept separate from --color-accent (reserved for a single summed
@@ -57,55 +23,26 @@
   --color-series-3: #1baf7a;
   --color-series-4: #6250d6;
 
-  --font-sans: 'Public Sans', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-
-  --radius: 4px;
+  --font-sans: var(--font-body);
   --gutter: 1rem;
-
-  color-scheme: light;
 }
 
-/* Dark theme: follows the device unless the switch picks light (first block),
-   or forces it when the switch picks dark (second block). Keep both in step. */
+/* Dark series colours: follow the device unless the switch picks light (first
+   block), or forced by the switch (second block). Keep both in step. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-bg: #1c1815;
-    --color-panel: #221d18;
-    --color-ink: #ede7dc;
-    --color-ink-muted: #a79c8a;
-    --color-border: #3e342b;
-    --color-accent: #d99a4e;
-    --color-accent-strong: #e8b06e;
-    --color-accent-ink: #1c1815;
-    --color-error: #d97860;
-
     --color-series-1: #3987e5;
     --color-series-2: #d95926;
     --color-series-3: #199e70;
     --color-series-4: #9085e9;
-
-    color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --color-bg: #1c1815;
-  --color-panel: #221d18;
-  --color-ink: #ede7dc;
-  --color-ink-muted: #a79c8a;
-  --color-border: #3e342b;
-  --color-accent: #d99a4e;
-  --color-accent-strong: #e8b06e;
-  --color-accent-ink: #1c1815;
-  --color-error: #d97860;
-
   --color-series-1: #3987e5;
   --color-series-2: #d95926;
   --color-series-3: #199e70;
   --color-series-4: #9085e9;
-
-  color-scheme: dark;
 }
 
 * {
@@ -126,69 +63,32 @@ body {
 }
 
 .container {
-  max-width: 56rem;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 0 var(--gutter);
+  padding-left: var(--gutter-l);
+  padding-right: var(--gutter-r);
+}
+
+main.container {
+  padding-top: 1.5rem;
+}
+
+main > header h1,
+main > header h2 {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  text-wrap: balance;
+  font-size: var(--step-3);
+  margin: 0.4rem 0 0.8rem;
 }
 
 a {
   color: var(--color-accent-strong);
 }
 a:hover {
-  color: var(--color-accent);
-}
-
-/* --- Site header / nav, shared across pages --- */
-
-.site-header {
-  border-bottom: 1px solid var(--color-border);
-  margin-bottom: 2rem;
-}
-.site-header .container {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding-top: 1rem;
-  padding-bottom: 1rem;
-}
-.site-header .brand {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 1.05rem;
-  text-decoration: none;
-  color: var(--color-ink);
-}
-.site-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.25rem;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-}
-.site-nav a {
-  text-decoration: none;
-  color: var(--color-ink-muted);
-  border-bottom: 2px solid transparent;
-  padding-bottom: 2px;
-}
-.site-nav a:hover {
-  color: var(--color-ink);
-}
-.site-nav a[aria-current='page'] {
-  color: var(--color-ink);
-  border-bottom-color: var(--color-accent);
-}
-/* Links to the sister sites, set apart from the tool links. */
-.site-nav-ext {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.25rem;
-  padding-left: 1.25rem;
-  border-left: 1px solid var(--color-border);
-}
-.site-nav-ext a {
   color: var(--color-accent);
 }
 
@@ -470,12 +370,12 @@ button.secondary:hover {
   }
   .diffraction-live {
     position: sticky;
-    top: 1rem;
+    top: 7rem; /* clear the sticky site header */
     display: grid;
     grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr);
     gap: 1.25rem;
     align-items: start;
-    max-height: calc(100vh - 2rem);
+    max-height: calc(100vh - 8rem);
     overflow-y: auto;
   }
   .diffraction-live .chart-panel {
@@ -575,7 +475,7 @@ button.secondary:hover {
   margin: 0.5rem 0 0;
 }
 
-footer {
+main > footer {
   padding: 2rem 0;
   color: var(--color-ink-muted);
   font-size: 0.85rem;
@@ -666,8 +566,10 @@ footer {
   color: var(--color-ink-muted);
 }
 .tool-name {
-  font-family: var(--font-mono);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 750;
+  letter-spacing: -0.01em;
   font-size: 1.15rem;
   line-height: 1.2;
 }
@@ -722,67 +624,6 @@ footer {
   border-color: var(--color-border);
   color: var(--color-ink-muted);
   cursor: not-allowed;
-}
-
-/* Auto/Light/Dark switch (added to the header by src/theme-switch.js) */
-.has-theme-switch .brand {
-  margin-right: auto;
-}
-.has-theme-switch .site-nav {
-  order: 3;
-  width: 100%;
-}
-.theme-switch {
-  display: inline-flex;
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  padding: 2px;
-  background: var(--color-panel);
-}
-.theme-switch button {
-  font: 500 0.8rem var(--font-sans);
-  color: var(--color-ink-muted);
-  background: none;
-  border: 0;
-  border-radius: 4px;
-  padding: 0.25rem 0.5rem;
-  margin: 0;
-  width: auto;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-.theme-switch svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.theme-switch button:hover {
-  color: var(--color-ink);
-}
-.theme-switch button[aria-pressed='true'] {
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
-}
-
-@media (max-width: 600px) {
-  .site-nav-ext {
-    padding-left: 0;
-    border-left: 0;
-  }
-}
-
-@media (max-width: 600px) {
-  .theme-switch .lbl {
-    display: none;
-  }
-  .theme-switch button {
-    padding: 0.35rem 0.45rem;
-  }
 }
 
 /* --- Cabinet designer: cut list --- */

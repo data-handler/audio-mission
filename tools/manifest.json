@@ -2,11 +2,11 @@
   "name": "Speaker Design Tools",
   "short_name": "Speaker Tools",
   "description": "Free, browser-based loudspeaker design tools for DIY builders.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "/tools/",
+  "scope": "/tools/",
   "display": "standalone",
-  "background_color": "#eeefe7",
-  "theme_color": "#3e2e22",
+  "background_color": "#eef0f3",
+  "theme_color": "#0b6a87",
   "icons": [
     {
       "src": "icons/icon.svg",
@@ -14,5 +14,6 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "id": "/tools/"
 }

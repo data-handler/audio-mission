@@ -1,4 +1,4 @@
-import { el, mount } from '../../vendor/redom/redom.es.min.js';
+import { el, mount } from '../vendor/redom/redom.es.min.js';
 import {
   axialModesHz,
   cutList,
@@ -9,13 +9,13 @@ import {
   slotEquivalentDiameterMm,
   slotPortDisplacementL,
   solveDimensions,
-} from '../../src/cabinet.js';
-import { ventedPortAirSpeed } from '../../src/vented-box.js';
-import { logSpace } from '../../src/diffraction.js';
-import { layoutSheets, partsByThickness } from '../../src/sheet-layout.js';
-import { loadLibrary } from '../../src/project-library.js';
-import { createProjectLibraryPanel } from '../../src/project-library-panel.js';
-import { defaultDiffractionProject, migrateDiffractionProject } from '../../src/diffraction-project.js';
+} from '../src/cabinet.js';
+import { ventedPortAirSpeed } from '../src/vented-box.js';
+import { logSpace } from '../src/diffraction.js';
+import { layoutSheets, partsByThickness } from '../src/sheet-layout.js';
+import { loadLibrary } from '../src/project-library.js';
+import { createProjectLibraryPanel } from '../src/project-library-panel.js';
+import { defaultDiffractionProject, migrateDiffractionProject } from '../src/diffraction-project.js';
 
 const SCHEMA_VERSION = 1;
 const KIND = 'cabinet';
