@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Audio Note AN-E Build · Audio Mission</title>
-    <meta name="description" content="Building a pair of Audio Note AN-E speakers to an early kit specification, with genuine Audio Note drivers.">
+    <meta name="description" content="Building a pair of Audio Note AN-E speakers to an early kit specification: birch ply cabinets in olive ash, genuine Audio Note drivers, the stock crossover and sand-filled plinths.">
     <meta name="author" content="Nick Adkinson">
     <meta name="color-scheme" content="light dark">
     <link rel="canonical" href="https://www.audiomission.co.uk/builds/an-e/">
@@ -72,6 +72,11 @@
         .compare { grid-template-columns: 1fr; max-width: 560px }
         .compare img { aspect-ratio: auto }
 
+        .spec { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.2rem; margin: 0; font-size: .95rem; align-self: start }
+        .spec dt { font: 500 var(--step--1) var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-top: .15rem }
+        .spec dd { margin: 0 }
+        @media (max-width: 560px) { .spec { grid-template-columns: 1fr; gap: .1rem } .spec dd { margin-bottom: .5rem } }
+
         .crumbs { font-size: .9rem; color: var(--muted) }
         .crumbs a { color: var(--muted) }
         .glightbox-clean .gslide-description { background: var(--surface) }
@@ -121,13 +126,44 @@
                 <div class="job-text">
                     <div class="eyebrow">The build</div>
                     <h2>Early kit spec, Audio Note drivers</h2>
-                    <!-- DETAILS: cabinet material and veneer, finish, drivers, crossover, plinths -->
-                    <p>The cabinets follow an early version of the AN-E kit specification, and the drivers are genuine
-                        Audio Note units.</p>
+                    <p>The design follows an early version of the kit, from a German magazine feature that lists it as
+                        the Audio Note "Model E", sold as a complete kit for 700 Deutschmarks. The cabinet dimensions,
+                        port and crossover all come from that plan.</p>
+                    <p>I built the cabinets from 18&nbsp;mm birch plywood (the plan allows chipboard, birch ply or MDF
+                        at 19&nbsp;mm) and veneered them in olive ash.</p>
+                    <p>The drivers are genuine Audio Note units, the most affordable of the AN-E driver options, from
+                        HiFi Collective. The crossover is the stock kit design from the plan.</p>
+                    <p>The plinths are my own: MDF boxes filled with sand, for mass and to keep the speakers from
+                        resonating with the floor.</p>
                 </div>
                 <div class="photos-col">
                     <div class="gallery"><figure><a href="img/drivers.webp" class="glightbox" data-gallery="build" data-title="The Audio Note tweeter and bass unit"><img src="img/drivers-sm.webp" alt="The Audio Note tweeter and bass unit" width="360" height="480" loading="lazy" decoding="async"></a><figcaption>The Audio Note tweeter and bass unit</figcaption></figure><figure><a href="img/front.webp" class="glightbox" data-gallery="build" data-title="From the front"><img src="img/front-sm.webp" alt="From the front" width="360" height="480" loading="lazy" decoding="async"></a><figcaption>From the front</figcaption></figure><figure><a href="img/angled.webp" class="glightbox" data-gallery="build" data-title="Angled view"><img src="img/angled-sm.webp" alt="Angled view" width="360" height="480" loading="lazy" decoding="async"></a><figcaption>Angled view</figcaption></figure><figure><a href="img/angled-2.webp" class="glightbox" data-gallery="build" data-title="From above"><img src="img/angled-2-sm.webp" alt="From above" width="360" height="480" loading="lazy" decoding="async"></a><figcaption>From above</figcaption></figure></div>
                 </div>
+            </div>
+        </section>
+
+        <section id="spec">
+            <div class="wrap job">
+                <div class="job-text">
+                    <div class="eyebrow">The kit spec</div>
+                    <h2>From the original plan</h2>
+                    <p class="note">Figures from the magazine kit feature for the Model E. My cabinets use 18&nbsp;mm
+                        birch ply rather than the 19&nbsp;mm the plan gives.</p>
+                </div>
+                <dl class="spec">
+                    <dt>Type</dt><dd>Two-way, bass reflex</dd>
+                    <dt>Cabinet (W × H × D)</dt><dd>360 × 788 × 270&nbsp;mm, 53&nbsp;litres inside</dd>
+                    <dt>Port</dt><dd>64&nbsp;mm inside diameter, 122&nbsp;mm long</dd>
+                    <dt>Bass unit</dt><dd>215&nbsp;mm, partly coated paper cone, made by Seas for Audio Note</dd>
+                    <dt>Tweeter</dt><dd>25&nbsp;mm fabric dome</dd>
+                    <dt>Impedance</dt><dd>4&nbsp;Ω nominal</dd>
+                    <dt>Sensitivity</dt><dd>90&nbsp;dB, 2.83&nbsp;V at 1&nbsp;m</dd>
+                    <dt>Bass unit T/S</dt><dd>fs 29&nbsp;Hz, Re 3.2&nbsp;Ω, Qts 0.24, Vas 120&nbsp;l</dd>
+                    <dt>Crossover parts</dt><dd>Air-core inductors 1.6&nbsp;mH and 0.7&nbsp;mH; capacitors 14, 5.4 and
+                        33&nbsp;µF; a 5&nbsp;Ω adjustable resistor for the tweeter level; two 1&nbsp;Ω 10&nbsp;W resistors</dd>
+                    <dt>Damping</dt><dd>Polyester wadding</dd>
+                    <dt>Internal wire</dt><dd>Audio Note B</dd>
+                </dl>
             </div>
         </section>
 
