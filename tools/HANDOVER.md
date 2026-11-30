@@ -17,7 +17,7 @@ Why: Jeff's tools are Excel/VBA spreadsheets (macros now blocked by default, poo
 
 Start small and get one tool genuinely good before moving on.
 
-1. **Baffle diffraction / baffle step modeller.** Charlie pointed to the Vanderkooy edge-diffraction method that Jeff used. VituixCAD and Basta! are the modern references to validate against.
+1. **Baffle diffraction / baffle step modeller.** Based on the Vanderkooy edge-diffraction method (J. Vanderkooy, "A Simple Theory of Cabinet Edge Diffraction", JAES 1991). VituixCAD and Basta! are the modern references to validate against.
 2. **Box modeller.** Sealed, vented and passive-radiator alignments from Thiele-Small parameters, including driver + box response, port/PR tuning and excursion.
 3. **Later, maybe:** passive crossover simulation from imported .frd (frequency/phase) and .zma (impedance) measurement files, with summed response and off-axis/power response. This is a big job; don't start it until 1 and 2 are solid.
 
