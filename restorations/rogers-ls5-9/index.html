@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Rogers LS5/9 Restoration · Audio Mission</title>
+    <meta name="description" content="Re-veneering a pair of Rogers LS5/9 BBC monitors: the original black ash finish sanded back, new veneer and a tung oil finish.">
+    <meta name="author" content="Nick Adkinson">
+    <meta name="color-scheme" content="light dark">
+    <link rel="canonical" href="https://www.audiomission.co.uk/restorations/rogers-ls5-9/">
+    <meta property="og:title" content="Rogers LS5/9 restoration">
+    <meta property="og:description" content="A pair of Rogers LS5/9s, from black ash to natural wood.">
+    <meta property="og:image" content="https://www.audiomission.co.uk/restorations/rogers-ls5-9/img/tops-angled.webp">
+    <meta property="og:url" content="https://www.audiomission.co.uk/restorations/rogers-ls5-9/">
+    <meta property="og:type" content="article">
+    <script>
+        // Apply a saved theme before first paint so there's no flash.
+        try {
+            const t = localStorage.getItem('theme');
+            if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        } catch (e) { }
+    </script>
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/assets/site.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/css/glightbox.min.css">
+    <style>
+        /* Restoration: a before/after masthead, then one section per job, each with its
+           before and after photos. Fonts, colours, header and footer come from /assets/site.css. */
+        h1, h2, h3 {
+            font-family: var(--font-display);
+            font-stretch: 125%;
+            font-weight: 750;
+            letter-spacing: -.01em;
+            line-height: 1.05;
+            text-wrap: balance;
+            margin: 0;
+        }
+
+        .mast { border-bottom: 1px solid var(--line) }
+        .mast .wrap { display: grid; gap: 1rem; padding-block: 3rem 2.4rem }
+        .mast h1 { font-size: var(--step-3); max-width: 20ch }
+        .mast h1 em { font-style: normal; color: var(--accent) }
+        .lede { color: var(--muted); font-size: 1.06rem; margin: 0; max-width: 62ch }
+        section { padding-block: 2.6rem }
+        section + section { border-top: 1px solid var(--line) }
+
+        .compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; margin: .6rem 0 0; max-width: 760px }
+        .compare figure { margin: 0; min-width: 0; position: relative }
+        .compare img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); background: var(--sunken) }
+        .compare figcaption { position: absolute; top: .6rem; left: .6rem; font: 600 var(--step--1) var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
+            background: color-mix(in srgb, var(--bg) 85%, transparent); color: var(--ink); padding: .15rem .5rem; border-radius: 6px }
+
+        .job { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 1.5rem 3rem; align-items: start }
+        @media (max-width: 860px) { .job { grid-template-columns: 1fr } }
+        .job-text { display: grid; gap: .8rem; min-width: 0 }
+        .job-text h2 { font-size: var(--step-2) }
+        .job-text p { margin: 0; max-width: 62ch }
+        .job-text .note { color: var(--muted); font-size: .95rem }
+        .job-text ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; max-width: 62ch }
+        .photos-col { display: grid; gap: 1.2rem; min-width: 0 }
+        .label { font: 500 var(--step--1) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .5rem }
+
+        .gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; min-width: 0 }
+        @media (max-width: 560px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+        .gallery figure { margin: 0; min-width: 0 }
+        .gallery a { display: block; border-radius: 8px; overflow: hidden; background: var(--sunken) }
+        .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; transition: transform .25s ease }
+        .gallery a:hover img { transform: scale(1.04) }
+        .gallery figcaption { color: var(--muted); font-size: .82rem; line-height: 1.35; margin-top: .35rem }
+
+        .compare img { aspect-ratio: auto }
+        .gallery figure.wide { grid-column: span 2 }
+        .gallery figure.wide img { aspect-ratio: auto }
+
+        .compare { grid-template-columns: 1fr; max-width: 640px }
+
+        .crumbs { font-size: .9rem; color: var(--muted) }
+        .crumbs a { color: var(--muted) }
+        .glightbox-clean .gslide-description { background: var(--surface) }
+        .glightbox-clean .gslide-title { color: var(--ink); font-family: var(--font-body); margin-bottom: 0 }
+    </style>
+</head>
+
+<body>
+    <header class="bar">
+        <div class="wrap">
+            <div class="bar-top">
+                <a class="brand" href="/">Audio <span>Mission</span></a>
+                <nav class="sections" aria-label="Site sections">
+                    <a href="/builds/" title="Speakers I've built">Builds</a>
+                    <a href="/celestion/" title="Celestion SL series: drivers, T numbers and spare parts">Celestion SL</a>
+                    <a href="/restorations/" title="Vintage speakers brought back to life" aria-current="page">Restorations</a>
+                    <a href="/tools/" title="Free browser-based speaker design tools">Design tools</a>
+                </nav>
+                <div class="theme" role="group" aria-label="Colour theme">
+                    <button type="button" data-theme-set="auto" aria-label="Match device theme" aria-pressed="true" title="Match device theme">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span class="lbl">Auto</span></button>
+                    <button type="button" data-theme-set="light" aria-label="Light theme" aria-pressed="false" title="Light theme">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="lbl">Light</span></button>
+                    <button type="button" data-theme-set="dark" aria-label="Dark theme" aria-pressed="false" title="Dark theme">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span class="lbl">Dark</span></button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="top">
+        <div class="mast">
+            <div class="wrap">
+                <p class="crumbs"><a href="/restorations/">Restorations</a> / Rogers LS5/9</p>
+                <div class="eyebrow">Restoration · Rogers LS5/9</div>
+                <h1>A pair of LS5/9s, <em>out of black</em></h1>
+                <p class="lede">A pair of Rogers LS5/9 BBC monitors that came in black ash. I sanded off the black,
+                    re-veneered them and finished them in tung oil, so the grain shows for the first time.</p>
+                <div class="compare">
+                    <figure><img src="img/tops-angled-sm.webp" alt="The pair after re-veneering, from above" width="480" height="383" fetchpriority="high"></figure>
+                </div>
+            </div>
+        </div>
+
+        <section id="cabinets">
+            <div class="wrap job">
+                <div class="job-text">
+                    <div class="eyebrow">Cabinets</div>
+                    <h2>From black ash to natural wood</h2>
+                    <p>The cabinets were originally finished in black ash. I sanded the black finish off, veneered the
+                        cabinets and finished them with tung oil.</p>
+                    <p class="note">The backs keep their original Rogers labels, made by Swisstone Electronics under
+                        licence from the BBC.</p>
+                </div>
+                <div class="photos-col">
+                    <div class="gallery"><figure class="wide"><a href="img/tops.webp" class="glightbox" data-gallery="cab" data-title="Both tops from above"><img src="img/tops-sm.webp" alt="Both tops from above" width="480" height="360" loading="lazy" decoding="async"></a><figcaption>Both tops from above</figcaption></figure><figure class="wide"><a href="img/top-grain.webp" class="glightbox" data-gallery="cab" data-title="One top, close up"><img src="img/top-grain-sm.webp" alt="One top, close up" width="480" height="360" loading="lazy" decoding="async"></a><figcaption>One top, close up</figcaption></figure><figure class="wide"><a href="img/sides.webp" class="glightbox" data-gallery="cab" data-title="The sides"><img src="img/sides-sm.webp" alt="The sides" width="480" height="385" loading="lazy" decoding="async"></a><figcaption>The sides</figcaption></figure><figure class="wide"><a href="img/sides-2.webp" class="glightbox" data-gallery="cab" data-title="The other sides"><img src="img/sides-2-sm.webp" alt="The other sides" width="480" height="360" loading="lazy" decoding="async"></a><figcaption>The other sides</figcaption></figure><figure class="wide"><a href="img/backs.webp" class="glightbox" data-gallery="cab" data-title="The backs, with the original Rogers labels"><img src="img/backs-sm.webp" alt="The backs, with the original Rogers labels" width="480" height="387" loading="lazy" decoding="async"></a><figcaption>The backs, with the original Rogers labels</figcaption></figure></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="result">
+            <div class="wrap">
+                <div class="job-text" style="margin-bottom:1.2rem">
+                    <div class="eyebrow">The result</div>
+                    <h2>Back on their stands</h2>
+                </div>
+                <div class="gallery"><figure><a href="img/on-stand.webp" class="glightbox" data-gallery="result" data-title="On its stand"><img src="img/on-stand-sm.webp" alt="On its stand" width="360" height="480" loading="lazy" decoding="async"></a><figcaption>On its stand</figcaption></figure><figure><a href="img/grille.webp" class="glightbox" data-gallery="result" data-title="With the grille on"><img src="img/grille-sm.webp" alt="With the grille on" width="360" height="480" loading="lazy" decoding="async"></a><figcaption>With the grille on</figcaption></figure><figure><a href="img/baffle.webp" class="glightbox" data-gallery="result" data-title="Grille off: the baffle and drivers"><img src="img/baffle-sm.webp" alt="Grille off: the baffle and drivers" width="360" height="480" loading="lazy" decoding="async"></a><figcaption>Grille off: the baffle and drivers</figcaption></figure></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div>© 2026 Audio Mission · a side project by <a href="https://datahandler.co.uk/">Nick Adkinson</a></div>
+            <nav aria-label="Footer">
+                <a href="/builds/">Builds</a>
+                <a href="/celestion/">Celestion SL series</a>
+                <a href="/restorations/">Restorations</a>
+                <a href="/tools/">Speaker design tools</a>
+            </nav>
+        </div>
+    </footer>
+
+    <script src="/assets/theme.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/js/glightbox.min.js"></script>
+    <script>
+        if (window.GLightbox) GLightbox({ selector: '.glightbox', touchNavigation: true, loop: true });
+    </script>
+</body>
+
+</html>
