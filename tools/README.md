@@ -1,7 +1,8 @@
 # Speaker Design Tools
 
 Free, browser-based loudspeaker design tools for DIY builders, inspired by the
-late Jeff Bagby's Excel tools. Written from scratch from published maths and
+late Jeff Bagby's Excel tools. Developed with AI assistance: much of the code was
+written with Claude, an AI coding assistant, to my requirements and testing. Written from scratch from published maths and
 physics — see [HANDOVER.md](HANDOVER.md) for full background, scope and the
 attribution agreement this project operates under.
 
