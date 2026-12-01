@@ -4,39 +4,133 @@
     {
       "id": "sl6",
       "name": "SL6",
-      "t_number": null,
+      "t_number": "T3504",
       "years": null,
       "owned": true,
       "spec_sheet": null,
-      "specs": {},
-      "crossover": null,
-      "notes": null
-    },
-    {
-      "id": "sl6s",
-      "name": "SL6S",
-      "t_number": null,
-      "years": null,
-      "owned": true,
-      "spec_sheet": null,
-      "specs": {},
-      "crossover": null,
-      "notes": null
+      "specs": {
+        "Low-frequency performance": "−3 dB at 75 Hz, −6 dB at 60 Hz",
+        "Sensitivity": "82 dB SPL, 1 W at 1 m",
+        "Power rating": "100 W",
+        "Amplifier": "35–100 W per channel (continuous)",
+        "Impedance": "8 Ω",
+        "Crossover": "2.3 kHz, 2nd-order high and low pass",
+        "Internal volume": "12 litres",
+        "Size (H × W × D)": "370 × 200 × 255 mm (14½ × 8 × 10\")",
+        "Weight": "7.7 kg (17 lb) each",
+        "Finishes": "Walnut T3504; black T3505; Rio rosewood T3513; Mexican T3514"
+      },
+      "crossover": {
+        "hf": "4.7 µF in series → 0.25 mH to ground → 3.3 µF in parallel with an adjustable coil (0.021–0.023 mH), in series → 0.023 mH in series → 1.5 µF across the tweeter.",
+        "bass": "2.8 mH in series, 8 µF across the bass unit.",
+        "note": "As drawn on the spec sheet; some HF values are handwritten additions to the printed diagram."
+      },
+      "notes": "The sheet lists T3504 as walnut, with black (T3505), Rio rosewood (T3513) and Mexican (T3514) variants. The non-walnut versions list a different HF unit, T3515/P. The original HF unit T3506/P is crossed out and replaced in handwriting by T3687/P, and the repair kits (T3506/R, T3507/R) are marked \"NA\"."
     },
     {
       "id": "sl600",
       "name": "SL600",
-      "t_number": null,
+      "t_number": "T3842",
       "years": null,
       "owned": true,
       "spec_sheet": null,
-      "specs": {},
-      "crossover": null,
-      "notes": null,
+      "specs": {
+        "Low-frequency performance": "−3 dB at 75 Hz, −6 dB at 60 Hz",
+        "Sensitivity": "82 dB SPL, 1 W at 1 m",
+        "Power rating": "120 W programme",
+        "Amplifier": "35–120 W (continuous)",
+        "Impedance": "8 Ω",
+        "Crossover": "2.3 kHz, 2nd-order high and low pass",
+        "Internal volume": "12 litres",
+        "Size (H × W × D)": "370 × 200 × 235 mm (14.6 × 7.9 × 9.3\")",
+        "Weight": "5.1 kg (11¼ lb) each"
+      },
+      "crossover": {
+        "hf": "4.7 µF in series → 0.25 mH to ground → 3.3 µF in parallel with an adjustable coil (0.022–0.025 mH), in series → 0.023 mH in series → 1.5 µF across the tweeter.",
+        "bass": "2.8 mH in series, 8 µF across the bass unit.",
+        "note": "As drawn on the spec sheet."
+      },
+      "notes": "The HF unit (T3962/P) was supplied with its matched crossover, SA6616. Repair kits are marked \"N.A.\".",
       "restoration": {
         "label": "How I restored my pair",
         "url": "/restorations/celestion-sl600/"
       }
+    },
+    {
+      "id": "sl60",
+      "name": "SL60",
+      "t_number": "T3895",
+      "years": null,
+      "owned": false,
+      "spec_sheet": null,
+      "specs": {
+        "Frequency response": "75 Hz – 20 kHz ±3 dB; bass −3 dB at 75 Hz",
+        "Sensitivity": "82 dB, 1 W at 1 m",
+        "Power handling": "200 W music",
+        "Impedance": "8 Ω working, 5 Ω minimum",
+        "Crossover": "2.3 kHz, 12 dB/octave",
+        "Internal volume": "13 litres",
+        "Size (H × W × D)": "370 × 244 × 244 mm including grille",
+        "Weight": "8.8 kg each",
+        "Finish": "Rosewood (T3895)"
+      },
+      "crossover": {
+        "hf": "4.7 µF in series → 0.25 mH to ground → 3.3 µF in parallel with an adjustable coil (0.022–0.024 mH), in series → 0.023 mH in series → 1.5 µF across the tweeter.",
+        "bass": "2.8 mH in series, 8 µF across the bass unit.",
+        "note": "As drawn on the spec sheet: the same circuit as the SL6 and SL600."
+      },
+      "notes": "Same drivers as an SL600-era SL6: T3687 tweeter and T3785 bass unit. The HF unit was supplied with matched crossover SA6386, the same number as the SL6 crossover."
+    },
+    {
+      "id": "sl6s",
+      "name": "SL6S",
+      "t_number": "T3900",
+      "years": null,
+      "owned": true,
+      "spec_sheet": null,
+      "specs": {
+        "Low-frequency performance": "−3 dB at 75 Hz, −6 dB at 60 Hz",
+        "Sensitivity": "84 dB SPL, 1 W at 1 m",
+        "Power rating": "120 W programme",
+        "Amplifier": "25–120 W (continuous)",
+        "Impedance": "8 Ω",
+        "Crossover": "2.8 kHz; 3rd-order high pass, 2nd-order low pass",
+        "Internal volume": "12 litres",
+        "Size (H × W × D)": "376 × 200 × 268 mm (14.8 × 7.9 × 10.5\")",
+        "Weight": "8.4 kg (18½ lb) each",
+        "Finishes": "Walnut T3900; black T3919"
+      },
+      "crossover": {
+        "hf": "3.3 Ω in series → 4 µF in series → 0.25 mH (1.7 Ω) to ground → 6 µF in series to the tweeter.",
+        "bass": "2.8 mH in series, 10 µF across the bass unit.",
+        "note": "As drawn on the spec sheet."
+      },
+      "notes": "T3900 is the walnut version and T3919 black. A repair kit (T3901/R) is listed for the tweeter."
+    },
+    {
+      "id": "system6000",
+      "name": "System 6000",
+      "t_number": "T3933",
+      "years": null,
+      "owned": false,
+      "spec_sheet": null,
+      "specs": {
+        "Type": "Double dipole low-frequency array (subwoofer for the SL600)",
+        "Drive units": "2 × 12\" long-throw",
+        "Sensitivity": "Matched to the SL600, adjustable",
+        "Crossover": "Electronic controller, 100 Hz 4th-order Linkwitz-Riley",
+        "Impedance": "8 Ω",
+        "Power handling": "120 W",
+        "Height": "825 mm (32½\") with SL600 on top, 455 mm (18\") without",
+        "Footprint": "310 × 380 mm",
+        "Depth": "536 mm (21\") including grilles",
+        "Finish": "Dark matt",
+        "Weight": "34.5 kg (76 lb) each",
+        "Controller": "T3934; black; 70 × 280 × 337 mm; 12 W; 3 kg"
+      },
+      "crossover": null,
+      "notes": "An SL600 subwoofer system: each SL600 sits on its own dipole bass array, driven through an active controller (T3934) between the preamp and power amps. The sheet advises returning a faulty controller for service rather than replacing chips, as the ICs are direct-coupled.",
+      "related": true
     },
     {
       "id": "sl700",
@@ -44,7 +138,11 @@
       "t_number": "T4024",
       "years": null,
       "owned": false,
-      "spec_sheet": null,
+      "spec_sheet": {
+        "pdf": "assets/spec-sheets/sl700.pdf",
+        "preview": "assets/spec-sheets/sl700-preview.webp",
+        "title": "SL700 spec sheet"
+      },
       "specs": {
         "Low-frequency performance": "−3 dB at 63 Hz (free space)",
         "Sensitivity": "82 dB SPL, 1 W at 1 m (free space)",
@@ -68,12 +166,103 @@
       "notes": "Next to the bass unit spare (T4045/P), the sheet has a handwritten note: \"use 3902\". That is T3902, the bass/mid unit also found in my SL6S pair: it replaced T4045 as the spare bass unit."
     },
     {
+      "id": "sl6si",
+      "name": "SL6Si",
+      "t_number": "T4070",
+      "years": null,
+      "owned": false,
+      "spec_sheet": null,
+      "specs": {
+        "Low-frequency performance": "−3 dB at 75 Hz, −6 dB at 60 Hz (free space)",
+        "Sensitivity": "84 dB SPL, 1 W at 1 m (free space)",
+        "Power handling": "120 W programme",
+        "Amplifier": "25–120 W (continuous)",
+        "Impedance": "8 Ω",
+        "Tweeter": "Celestion aluminium dome, 32 mm (1¼\")",
+        "Bass unit": "Celestion cast bass unit, 165 mm (6½\")",
+        "Crossover": "2.8 kHz; 3rd-order high pass, 2nd-order low pass",
+        "Cabinet": "Medite, sealed, full figure-of-eight brace",
+        "Internal volume": "12 litres",
+        "Finishes": "Walnut T4070; black ash T4071 (real wood veneers)",
+        "Size (H × W × D)": "376 × 200 × 268 mm (14¾ × 7¾ × 10½\"), depth including grille",
+        "Weight": "8.4 kg (18½ lb) each"
+      },
+      "crossover": {
+        "hf": "3.3 Ω (R1, SP5272) in series → 4 µF (C2, SP6200) in series → 0.25 mH (L1, SA6922) to ground → 6 µF (C1, SP6199) in series to the tweeter.",
+        "bass": "2.6 mH (L2, SA7296) in series, 10 µF (C3, SP6201) across the bass unit.",
+        "note": "As drawn on the spec sheet."
+      },
+      "notes": "Same drive units as the SL6S (T3901 tweeter, T3902 bass unit), with a revised crossover and Medite cabinet."
+    },
+    {
+      "id": "sl12si",
+      "name": "SL12Si",
+      "t_number": "T4072",
+      "years": null,
+      "owned": false,
+      "spec_sheet": null,
+      "specs": {
+        "Low-frequency performance": "−3 dB at 70 Hz, −6 dB at 58 Hz (free space)",
+        "Sensitivity": "86 dB SPL, 1 W at 1 m (free space)",
+        "Power handling": "120 W programme",
+        "Amplifier": "25–120 W (continuous)",
+        "Impedance": "8 Ω",
+        "Tweeter": "Celestion aluminium dome, 32 mm (1¼\")",
+        "Bass units": "2 × Celestion cast bass units, 165 mm (6½\")",
+        "Crossover": "Low pass 0.5 kHz 2nd order and 2.8 kHz 2nd order; high pass 2.8 kHz 3rd order",
+        "Cabinet": "Medite, sealed, full figure-of-eight brace plus front-to-rear panel bracing",
+        "Internal volume": "18 litres",
+        "Finishes": "Walnut T4072; black ash T4073 (real wood veneers)",
+        "Size (H × W × D)": "538 × 200 × 286 mm (21 × 7¾ × 11¼\"), depth including grille",
+        "Weight": "13.4 kg (29½ lb) each"
+      },
+      "crossover": {
+        "hf": "7 µF (C1, SP6132) and 3 µF (C2, SP6131) with 0.25 mH (L1, SA6853) to ground; R1 (SP6185) is shown dashed beside L1.",
+        "bass": "One bass unit: 2.6 mH (L2, SA7288) in series with 8 µF (C3, SP6133) across it. The other: 5.8 mH (L3, SA7287) with 29 µF (C5, SP5194), 24 µF (C6, SP2191), 3 µF (C4, SP6131) and 1.0 Ω (R2, SP5019).",
+        "note": "Part of the HF circuit is cut off at the edge of the scan, so check the sheet before building from this."
+      },
+      "notes": "Uses the SL6Si tweeter repair kit (T3901/R), though the tweeter itself has its own number (T4076/P)."
+    },
+    {
+      "id": "sl600si",
+      "name": "SL600Si",
+      "t_number": "T4074",
+      "years": null,
+      "owned": false,
+      "spec_sheet": null,
+      "specs": {
+        "Low-frequency performance": "−3 dB at 75 Hz, −6 dB at 60 Hz (free space)",
+        "Sensitivity": "82 dB SPL, 1 W at 1 m (free space)",
+        "Power handling": "120 W programme",
+        "Amplifier": "35–120 W (continuous)",
+        "Impedance": "8 Ω",
+        "Tweeter": "Celestion copper dome, 32 mm (1¼\")",
+        "Bass unit": "Celestion cast bass unit, 165 mm (6½\")",
+        "Crossover": "2.3 kHz, 2nd-order high and low pass",
+        "Cabinet": "Aerolam, sealed",
+        "Finish": "Dark grey Velvetex (T4074)",
+        "Internal volume": "12 litres",
+        "Size (H × W × D)": "370 × 200 × 235 mm (14½ × 7¾ × 9¼\")",
+        "Weight": "5.1 kg (11¼ lb) each"
+      },
+      "crossover": {
+        "hf": "4.3 µF (C4, SP6258) in series → 0.25 mH (L3, SA5862) to ground → 3.3 µF (C2, SP4293) in parallel with 0.02 mH (L2, SA7286, adjusted on test) → 0.026 mH (L1, SA7285) in series → 1.5 µF (C1, SP3212) with 1 Ω 5 W (R1, SP5019) across the tweeter.",
+        "bass": "2.8 mH (L4, SA6426) in series, 8 µF (C3, SP6259) across the bass unit.",
+        "note": "As drawn on the spec sheet. \"A.O.T.\" on L2 means adjusted on test."
+      },
+      "notes": "The tweeter (T4047) and crossover (SA7284) were supplied as a matched pair, T4136/P. Same bass unit as the SL600 (T3785)."
+    },
+    {
       "id": "sl700se",
       "name": "SL700SE",
       "t_number": "T4212",
       "years": null,
       "owned": false,
-      "spec_sheet": null,
+      "spec_sheet": {
+        "pdf": "assets/spec-sheets/sl700se.pdf",
+        "preview": "assets/spec-sheets/sl700se-preview.webp",
+        "title": "Celestion 700 SE spec sheet"
+      },
       "specs": {
         "Low-frequency performance": "−3 dB at 63 Hz (free space)",
         "Sensitivity": "82 dB SPL, 1 W at 1 m (free space)",
@@ -198,11 +387,15 @@
         {
           "model": "sl6s",
           "role": "HF unit"
+        },
+        {
+          "model": "sl6si",
+          "role": "HF unit"
         }
       ],
-      "notes": "Ink-stamped \"T3901\" on the magnet, with \"JU15\" stamped below it (meaning unknown). Silver-coloured metal dome with a black roll surround; faceplate held by three hex socket screws, with two locating pins; voice-coil leads run out on a flexible tab to soldered tags. \"Celestion International\" label on the magnet, which has surface corrosion. Mounted on a cast metal plate. Its number sits next to the SL6S bass/mid unit's T3902.",
+      "notes": "Ink-stamped \"T3901\" on the magnet, with \"JU15\" stamped below it (meaning unknown). Silver-coloured metal dome with a black roll surround; faceplate held by three hex socket screws, with two locating pins; voice-coil leads run out on a flexible tab to soldered tags. \"Celestion International\" label on the magnet, which has surface corrosion. Mounted on a cast metal plate. Its number sits next to the SL6S bass/mid unit's T3902. Both sheets list a repair kit, T3901/R.",
       "confirmed": true,
-      "source": "Magnet stamp on my own SL6S tweeter",
+      "source": "Magnet stamp on my own SL6S tweeter; SL6S and SL6Si spec sheets (Celestion)",
       "photos": [
         {
           "full": "assets/photos/sl6s/t3901-stamp.webp",
@@ -235,11 +428,15 @@
         {
           "model": "sl700",
           "role": "Later replacement bass unit (spec-sheet note)"
+        },
+        {
+          "model": "sl6si",
+          "role": "Bass unit"
         }
       ],
       "notes": "Ink-stamped \"3902\" on the magnet, with \"FV12\" stamped above it (meaning unknown). The stamp shows no T prefix, but the part is known as T3902. \"Celestion International, Ipswich England\" label, black foam gasket on the flange, and the same cast chassis and woven spider as the T3785. The surround has two concentric ridges, unlike the single roll on the SL600's T3785 (checked side by side). Heavy surface corrosion on the magnet plates. The SL700 spec sheet has \"use 3902\" handwritten beside its bass unit (T4045/P), naming this driver as the later replacement.",
       "confirmed": true,
-      "source": "Magnet stamp on my own SL6S woofer; SL700 spec-sheet note",
+      "source": "Magnet stamp on my own SL6S woofer; SL700 spec-sheet note; SL6S and SL6Si spec sheets (Celestion)",
       "photos": [
         {
           "full": "assets/photos/sl6s/t3902-back.webp",
@@ -266,15 +463,23 @@
       "dcr": null,
       "models": [
         {
-          "model": "sl6",
+          "model": "sl600",
           "role": "Bass/mid unit"
         },
         {
-          "model": "sl600",
-          "role": "Bass/mid unit"
+          "model": "sl60",
+          "role": "Bass unit"
+        },
+        {
+          "model": "sl600si",
+          "role": "Bass unit"
+        },
+        {
+          "model": "sl6",
+          "role": "Bass/mid unit in my pair (the SL6 sheet lists T3507)"
         }
       ],
-      "notes": "Ink-stamped T3785 on the magnet, with \"LV5\" stamped above it (meaning unknown). \"Celestion International, Ipswich England\" label. Cast-aluminium chassis, black cone with domed dust cap, roll surround, woven spider, red paint dot beside one terminal. A UK seller has listed a used SL600 bass/mid unit under the same number. My own SL6 pair has the same driver set as my SL600, so the SL6 is listed here too. Drivers were sometimes replaced at a service, so that is one pair, not proof of the factory fit. A Pinkfish Media forum thread says the SL6 and SL600 woofers use a single rolled PVC surround, while the SL6si uses a two-part PVC and rubber surround (forum report, not a Celestion document).",
+      "notes": "Ink-stamped T3785 on the magnet, with \"LV5\" stamped above it (meaning unknown). \"Celestion International, Ipswich England\" label. Cast-aluminium chassis, black cone with domed dust cap, roll surround, woven spider, red paint dot beside one terminal. A UK seller has listed a used SL600 bass/mid unit under the same number. The SL600, SL60 and SL600Si spec sheets all list T3785/P as the bass unit. My own SL6 pair also has T3785s, but the SL6 sheet lists T3507/P, so mine are probably later or replacement drivers. A Pinkfish Media forum thread says the SL6 and SL600 woofers use a single rolled PVC surround, while the SL6si uses a two-part PVC and rubber surround (forum report, not a Celestion document).",
       "links": [
         {
           "label": "Pinkfish Media: SL6si surround replacement thread",
@@ -282,7 +487,7 @@
         }
       ],
       "confirmed": true,
-      "source": "Magnet stamp on my own SL600 woofer; my own SL6 pair has the same driver set as my SL600",
+      "source": "Magnet stamp on my own SL600 woofer; SL600, SL60 and SL600Si spec sheets (Celestion)",
       "photos": [
         {
           "full": "assets/photos/sl600/t3785-stamp.webp",
@@ -308,48 +513,6 @@
           "full": "assets/photos/sl600/t3785-side.webp",
           "thumb": "assets/photos/sl600/t3785-side-sm.webp",
           "caption": "Side: cast chassis, spider and magnet"
-        }
-      ]
-    },
-    {
-      "number": "T3657",
-      "category": "driver",
-      "type": "Tweeter",
-      "size": "Copper-coloured dome behind a slotted guard",
-      "dcr": "6.4 Ω",
-      "models": [
-        {
-          "model": "sl6",
-          "role": "HF unit"
-        },
-        {
-          "model": "sl600",
-          "role": "HF unit"
-        }
-      ],
-      "notes": "\"Celestion\" label on the magnet with \"T3657\" handwritten on it, plus a \"Celestion International, Ipswich England\" label and a red sticker (3294 on one, 3265 on the other; meaning unknown, perhaps serial numbers). Copper-coloured dome behind a guard of black slats, fixed with three hex socket screws. Mounted on a ribbed cast plate with a foam gasket; the back of the plate is cast \"SP4016\" and \"Made in England\" (SP4016 is probably the plate's own part number, not confirmed). DC resistance measured on one tweeter with an LCR meter. My SL6 pair has the same driver set as my SL600, so it's listed for both; drivers were sometimes replaced at a service, so that is one pair, not proof of the factory fit.",
-      "confirmed": true,
-      "source": "Labels on my own SL6 tweeters; DCR measured",
-      "photos": [
-        {
-          "full": "assets/photos/sl6/t3657-pair.webp",
-          "thumb": "assets/photos/sl6/t3657-pair-sm.webp",
-          "caption": "The pair on their cast mounting plates"
-        },
-        {
-          "full": "assets/photos/sl6/t3657-dome.webp",
-          "thumb": "assets/photos/sl6/t3657-dome-sm.webp",
-          "caption": "Copper-coloured dome behind the slotted guard"
-        },
-        {
-          "full": "assets/photos/sl6/t3657-labels.webp",
-          "thumb": "assets/photos/sl6/t3657-labels-sm.webp",
-          "caption": "Rear: T3657 labels, Celestion labels and red 3294 / 3265 stickers"
-        },
-        {
-          "full": "assets/photos/sl6/t3657-dcr.webp",
-          "thumb": "assets/photos/sl6/t3657-dcr-sm.webp",
-          "caption": "Measuring DCR: 6.4 Ω"
         }
       ]
     },
@@ -707,10 +870,1412 @@
         {
           "model": "sl700se",
           "role": "Bass crossover (item 5)"
+        },
+        {
+          "model": "sl12si",
+          "role": "Crossover (C3)"
         }
       ],
       "confirmed": true,
-      "source": "700 SE spec sheet"
+      "source": "700 SE spec sheet; SL12Si spec sheet (Celestion)",
+      "notes": "Also used in the SL12Si crossover (C3), at the same value."
+    },
+    {
+      "number": "T3687",
+      "category": "driver",
+      "type": "Tweeter",
+      "size": "Copper-coloured dome behind a slotted guard",
+      "dcr": "6.4 Ω",
+      "models": [
+        {
+          "model": "sl6",
+          "role": "HF unit (replacement for the original T3506)"
+        },
+        {
+          "model": "sl60",
+          "role": "HF unit"
+        },
+        {
+          "model": "sl600",
+          "role": "HF unit in my pair (the SL600 sheet lists T3962)"
+        }
+      ],
+      "notes": "\"Celestion\" label on the magnet with \"T3687\" handwritten on it, plus a \"Celestion International, Ipswich England\" label and a red sticker (3294 on one, 3265 on the other; meaning unknown, perhaps serial numbers). Copper-coloured dome behind a guard of black slats, fixed with three hex socket screws. Mounted on a ribbed cast plate with a foam gasket; the back of the plate is cast \"SP4016\" and \"Made in England\" (SP4016 is probably the plate's own part number, not confirmed). DC resistance measured on one tweeter with an LCR meter. The SL6 spec sheet lists the original HF unit as T3506/P, crossed out and replaced in handwriting by T3687/P, and the SL60 sheet lists T3687/P as its HF unit. The SL600 sheet lists a different HF unit, T3962/P, so the T3687s in my SL600 pair are probably not the factory fit.",
+      "confirmed": true,
+      "source": "Labels on my own SL6 tweeters, DCR measured; SL6 and SL60 spec sheets (Celestion)",
+      "photos": [
+        {
+          "full": "assets/photos/sl6/t3687-pair.webp",
+          "thumb": "assets/photos/sl6/t3687-pair-sm.webp",
+          "caption": "The pair on their cast mounting plates"
+        },
+        {
+          "full": "assets/photos/sl6/t3687-dome.webp",
+          "thumb": "assets/photos/sl6/t3687-dome-sm.webp",
+          "caption": "Copper-coloured dome behind the slotted guard"
+        },
+        {
+          "full": "assets/photos/sl6/t3687-labels.webp",
+          "thumb": "assets/photos/sl6/t3687-labels-sm.webp",
+          "caption": "Rear: T3687 labels, Celestion labels and red 3294 / 3265 stickers"
+        },
+        {
+          "full": "assets/photos/sl6/t3687-dcr.webp",
+          "thumb": "assets/photos/sl6/t3687-dcr-sm.webp",
+          "caption": "Measuring DCR: 6.4 Ω"
+        }
+      ]
+    },
+    {
+      "number": "T3504",
+      "category": "speaker",
+      "type": "Complete speaker",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6",
+          "role": "Speaker type T number (Walnut)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6 spec sheet (Celestion)"
+    },
+    {
+      "number": "T3505",
+      "category": "speaker",
+      "type": "Complete speaker",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6",
+          "role": "Speaker type T number (Black)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6 spec sheet (Celestion)"
+    },
+    {
+      "number": "T3513",
+      "category": "speaker",
+      "type": "Complete speaker",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6",
+          "role": "Speaker type T number (Rio rosewood)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6 spec sheet (Celestion)"
+    },
+    {
+      "number": "T3514",
+      "category": "speaker",
+      "type": "Complete speaker",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6",
+          "role": "Speaker type T number (Mexican)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6 spec sheet (Celestion)"
+    },
+    {
+      "number": "T3506",
+      "category": "driver",
+      "type": "Tweeter",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6",
+          "role": "Original HF unit (superseded by T3687)"
+        }
+      ],
+      "notes": "Crossed out on the SL6 sheet and replaced in handwriting by T3687/P.",
+      "confirmed": true,
+      "source": "SL6 spec sheet (Celestion)"
+    },
+    {
+      "number": "T3515",
+      "category": "driver",
+      "type": "Tweeter",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6",
+          "role": "HF unit, black, rosewood and Mexican versions"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6 spec sheet (Celestion)"
+    },
+    {
+      "number": "T3507",
+      "category": "driver",
+      "type": "Bass unit",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6",
+          "role": "Bass unit"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6 spec sheet (Celestion)"
+    },
+    {
+      "number": "SA6386",
+      "category": "crossover",
+      "type": "Crossover",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6",
+          "role": "Crossover"
+        },
+        {
+          "model": "sl60",
+          "role": "Matched crossover, supplied with the HF unit"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6 and SL60 spec sheets (Celestion)"
+    },
+    {
+      "number": "SA6382",
+      "category": "accessory",
+      "type": "Cabinet",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6",
+          "role": "Cabinet (walnut)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6 spec sheet (Celestion)"
+    },
+    {
+      "number": "SA6383",
+      "category": "accessory",
+      "type": "Cabinet",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6",
+          "role": "Cabinet (black)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6 spec sheet (Celestion)"
+    },
+    {
+      "number": "SA6408",
+      "category": "accessory",
+      "type": "Cabinet",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6",
+          "role": "Cabinet (Rio rosewood)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6 spec sheet (Celestion)"
+    },
+    {
+      "number": "SA6409",
+      "category": "accessory",
+      "type": "Cabinet",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6",
+          "role": "Cabinet (Mexican)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6 spec sheet (Celestion)"
+    },
+    {
+      "number": "SA6384",
+      "category": "accessory",
+      "type": "Grille",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6",
+          "role": "Grille"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6 spec sheet (Celestion)"
+    },
+    {
+      "number": "SA6385",
+      "category": "accessory",
+      "type": "Grille",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6",
+          "role": "Grille (black)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6 spec sheet (Celestion)"
+    },
+    {
+      "number": "T3842",
+      "category": "speaker",
+      "type": "Complete speaker",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600",
+          "role": "Speaker type T number"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL600 spec sheet (Celestion)"
+    },
+    {
+      "number": "T3962",
+      "category": "driver",
+      "type": "Tweeter",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600",
+          "role": "HF unit"
+        }
+      ],
+      "notes": "Supplied with its matched crossover, SA6616.",
+      "confirmed": true,
+      "source": "SL600 spec sheet (Celestion)"
+    },
+    {
+      "number": "SA6616",
+      "category": "crossover",
+      "type": "Crossover",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600",
+          "role": "Matched crossover, supplied with the HF unit"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL600 spec sheet (Celestion)"
+    },
+    {
+      "number": "SA6713",
+      "category": "accessory",
+      "type": "Cabinet",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600",
+          "role": "Cabinet"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL600 spec sheet (Celestion)"
+    },
+    {
+      "number": "T3895",
+      "category": "speaker",
+      "type": "Complete speaker",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl60",
+          "role": "Speaker type T number (rosewood)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL60 spec sheet (Celestion)"
+    },
+    {
+      "number": "SA6903",
+      "category": "accessory",
+      "type": "Grille",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl60",
+          "role": "Grille"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL60 spec sheet (Celestion)"
+    },
+    {
+      "number": "SP5218",
+      "category": "accessory",
+      "type": "Cabinet",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl60",
+          "role": "Cabinet"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL60 spec sheet (Celestion)"
+    },
+    {
+      "number": "T3900",
+      "category": "speaker",
+      "type": "Complete speaker",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6s",
+          "role": "Speaker type T number (walnut)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6S spec sheet (Celestion)"
+    },
+    {
+      "number": "T3919",
+      "category": "speaker",
+      "type": "Complete speaker",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6s",
+          "role": "Speaker type T number (black)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6S spec sheet (Celestion)"
+    },
+    {
+      "number": "SA6916",
+      "category": "crossover",
+      "type": "Crossover",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6s",
+          "role": "Crossover"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6S spec sheet (Celestion)"
+    },
+    {
+      "number": "SA6913",
+      "category": "accessory",
+      "type": "Grille",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6s",
+          "role": "Grille (walnut)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6S spec sheet (Celestion)"
+    },
+    {
+      "number": "SA6939",
+      "category": "accessory",
+      "type": "Grille",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6s",
+          "role": "Grille (black)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6S spec sheet (Celestion)"
+    },
+    {
+      "number": "SP5150",
+      "category": "accessory",
+      "type": "Cabinet",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6s",
+          "role": "Cabinet (walnut)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6S spec sheet (Celestion)"
+    },
+    {
+      "number": "SP5329",
+      "category": "accessory",
+      "type": "Cabinet",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6s",
+          "role": "Cabinet (black)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6S spec sheet (Celestion)"
+    },
+    {
+      "number": "T4070",
+      "category": "speaker",
+      "type": "Complete speaker",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6si",
+          "role": "Speaker type T number (walnut)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6Si spec sheet (Celestion)"
+    },
+    {
+      "number": "T4071",
+      "category": "speaker",
+      "type": "Complete speaker",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6si",
+          "role": "Speaker type T number (black ash)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SA7282",
+      "category": "crossover",
+      "type": "Crossover",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6si",
+          "role": "Crossover"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SP6157",
+      "category": "accessory",
+      "type": "Cabinet",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6si",
+          "role": "Cabinet (walnut)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SP6158",
+      "category": "accessory",
+      "type": "Cabinet",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6si",
+          "role": "Cabinet (black)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SA7293",
+      "category": "accessory",
+      "type": "Grille",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6si",
+          "role": "Grille (both finishes)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SP6199",
+      "category": "component",
+      "type": "Capacitor",
+      "size": null,
+      "value": "6 µF",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6si",
+          "role": "Crossover (C1)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SP6200",
+      "category": "component",
+      "type": "Capacitor",
+      "size": null,
+      "value": "4 µF",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6si",
+          "role": "Crossover (C2)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SP6201",
+      "category": "component",
+      "type": "Capacitor",
+      "size": null,
+      "value": "10 µF",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6si",
+          "role": "Crossover (C3)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SP5272",
+      "category": "component",
+      "type": "Resistor",
+      "size": null,
+      "value": "3.3 Ω",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6si",
+          "role": "Crossover (R1)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SA6922",
+      "category": "component",
+      "type": "Inductor",
+      "size": null,
+      "value": "0.25 mH",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6si",
+          "role": "Crossover (L1)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SA7296",
+      "category": "component",
+      "type": "Inductor",
+      "size": null,
+      "value": "2.6 mH",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl6si",
+          "role": "Crossover (L2)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL6Si spec sheet (Celestion)"
+    },
+    {
+      "number": "T4072",
+      "category": "speaker",
+      "type": "Complete speaker",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl12si",
+          "role": "Speaker type T number (walnut)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL12Si spec sheet (Celestion)"
+    },
+    {
+      "number": "T4073",
+      "category": "speaker",
+      "type": "Complete speaker",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl12si",
+          "role": "Speaker type T number (black ash)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL12Si spec sheet (Celestion)"
+    },
+    {
+      "number": "T4076",
+      "category": "driver",
+      "type": "Tweeter",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl12si",
+          "role": "HF unit"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL12Si spec sheet (Celestion)"
+    },
+    {
+      "number": "T4075",
+      "category": "driver",
+      "type": "Bass unit",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl12si",
+          "role": "Bass unit (2 per speaker)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL12Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SA7283",
+      "category": "crossover",
+      "type": "Crossover",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl12si",
+          "role": "Crossover"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL12Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SP5608",
+      "category": "accessory",
+      "type": "Cabinet",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl12si",
+          "role": "Cabinet (walnut)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL12Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SP5610",
+      "category": "accessory",
+      "type": "Cabinet",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl12si",
+          "role": "Cabinet (black)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL12Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SA7295",
+      "category": "accessory",
+      "type": "Grille",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl12si",
+          "role": "Grille (both finishes)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL12Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SP6132",
+      "category": "component",
+      "type": "Capacitor",
+      "size": null,
+      "value": "7 µF",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl12si",
+          "role": "Crossover (C1)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL12Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SP6131",
+      "category": "component",
+      "type": "Capacitor",
+      "size": null,
+      "value": "3 µF",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl12si",
+          "role": "Crossover (C2 and C4)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL12Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SP5194",
+      "category": "component",
+      "type": "Capacitor",
+      "size": null,
+      "value": "29 µF",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl12si",
+          "role": "Crossover (C5)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL12Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SP2191",
+      "category": "component",
+      "type": "Capacitor",
+      "size": null,
+      "value": "24 µF",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl12si",
+          "role": "Crossover (C6)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL12Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SP6185",
+      "category": "component",
+      "type": "Resistor",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl12si",
+          "role": "Crossover (R1)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL12Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SP5019",
+      "category": "component",
+      "type": "Resistor",
+      "size": null,
+      "value": "1 Ω",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl12si",
+          "role": "Crossover (R2)"
+        },
+        {
+          "model": "sl600si",
+          "role": "Crossover (R1)"
+        }
+      ],
+      "notes": "Used in the SL12Si (R2, 1 Ω) and the SL600Si (R1, 1 Ω 5 W) crossovers.",
+      "confirmed": true,
+      "source": "SL12Si spec sheet (Celestion); SL600Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SA6853",
+      "category": "component",
+      "type": "Inductor",
+      "size": null,
+      "value": "0.25 mH",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl12si",
+          "role": "Crossover (L1)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL12Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SA7288",
+      "category": "component",
+      "type": "Inductor",
+      "size": null,
+      "value": "2.6 mH",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl12si",
+          "role": "Crossover (L2)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL12Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SA7287",
+      "category": "component",
+      "type": "Inductor",
+      "size": null,
+      "value": "5.8 mH",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl12si",
+          "role": "Crossover (L3)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL12Si spec sheet (Celestion)"
+    },
+    {
+      "number": "T4074",
+      "category": "speaker",
+      "type": "Complete speaker",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600si",
+          "role": "Speaker type T number (dark grey)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL600Si spec sheet (Celestion)"
+    },
+    {
+      "number": "T4047",
+      "category": "driver",
+      "type": "Tweeter",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600si",
+          "role": "HF unit (copper dome)"
+        }
+      ],
+      "notes": "Supplied with its crossover (SA7284) as a matched pair, T4136/P.",
+      "confirmed": true,
+      "source": "SL600Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SA7284",
+      "category": "crossover",
+      "type": "Crossover",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600si",
+          "role": "Crossover"
+        }
+      ],
+      "notes": "Supplied with the tweeter (T4047) as a matched pair, T4136/P.",
+      "confirmed": true,
+      "source": "SL600Si spec sheet (Celestion)"
+    },
+    {
+      "number": "T4136",
+      "category": "crossover",
+      "type": "Tweeter and crossover, matched pair",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600si",
+          "role": "Matched tweeter and crossover"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL600Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SA7280",
+      "category": "accessory",
+      "type": "Cabinet",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600si",
+          "role": "Cabinet"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL600Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SP3212",
+      "category": "component",
+      "type": "Capacitor",
+      "size": null,
+      "value": "1.5 µF",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600si",
+          "role": "Crossover (C1)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL600Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SP4293",
+      "category": "component",
+      "type": "Capacitor",
+      "size": null,
+      "value": "3.3 µF",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600si",
+          "role": "Crossover (C2)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL600Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SP6259",
+      "category": "component",
+      "type": "Capacitor",
+      "size": null,
+      "value": "8 µF",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600si",
+          "role": "Crossover (C3)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL600Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SP6258",
+      "category": "component",
+      "type": "Capacitor",
+      "size": null,
+      "value": "4.3 µF",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600si",
+          "role": "Crossover (C4)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL600Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SA7285",
+      "category": "component",
+      "type": "Inductor",
+      "size": null,
+      "value": "0.026 mH",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600si",
+          "role": "Crossover (L1)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL600Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SA7286",
+      "category": "component",
+      "type": "Inductor",
+      "size": null,
+      "value": "0.02 mH, adjusted on test",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600si",
+          "role": "Crossover (L2)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL600Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SA5862",
+      "category": "component",
+      "type": "Inductor",
+      "size": null,
+      "value": "0.25 mH",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600si",
+          "role": "Crossover (L3)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL600Si spec sheet (Celestion)"
+    },
+    {
+      "number": "SA6426",
+      "category": "component",
+      "type": "Inductor",
+      "size": null,
+      "value": "2.8 mH",
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600si",
+          "role": "Crossover (L4)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "SL600Si spec sheet (Celestion)"
+    },
+    {
+      "number": "T3933",
+      "category": "speaker",
+      "type": "Subwoofer",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "system6000",
+          "role": "Subwoofer T number"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "System 6000 spec sheet (Celestion)"
+    },
+    {
+      "number": "T3934",
+      "category": "accessory",
+      "type": "Electronic controller",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "system6000",
+          "role": "Controller T number"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "System 6000 spec sheet (Celestion)"
+    },
+    {
+      "number": "T3935",
+      "category": "driver",
+      "type": "Bass unit, 12\"",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "system6000",
+          "role": "Bass unit"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "System 6000 spec sheet (Celestion)"
+    },
+    {
+      "number": "SA7063",
+      "category": "accessory",
+      "type": "Grille",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "system6000",
+          "role": "Outer grille"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "System 6000 spec sheet (Celestion)"
+    },
+    {
+      "number": "SA7064",
+      "category": "accessory",
+      "type": "Grille",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "system6000",
+          "role": "Top inner grille"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "System 6000 spec sheet (Celestion)"
+    },
+    {
+      "number": "SA7065",
+      "category": "accessory",
+      "type": "Grille",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "system6000",
+          "role": "Bottom inner grille"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "System 6000 spec sheet (Celestion)"
+    },
+    {
+      "number": "SP5517",
+      "category": "accessory",
+      "type": "Mains lead",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "system6000",
+          "role": "Mains lead (UK)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "System 6000 spec sheet (Celestion)"
+    },
+    {
+      "number": "SP5518",
+      "category": "accessory",
+      "type": "Mains lead",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "system6000",
+          "role": "Mains lead (European)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "System 6000 spec sheet (Celestion)"
+    },
+    {
+      "number": "SP5519",
+      "category": "accessory",
+      "type": "Mains lead",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "system6000",
+          "role": "Mains lead (USA)"
+        }
+      ],
+      "notes": null,
+      "confirmed": true,
+      "source": "System 6000 spec sheet (Celestion)"
     }
   ]
 }

@@ -1,7 +1,8 @@
 # Celestion SL Series — drivers & T numbers
 
 Source for https://www.audiomission.co.uk/celestion/ — a reference for the Celestion SL range
-(SL6, SL6S, SL600, SL700, SL700SE) and the related Celestion 100.
+(SL6, SL60, SL600, SL6S, SL700, SL6Si, SL12Si, SL600Si, SL700SE and the System 6000 subwoofer)
+and the related Celestion 100.
 
 Static site on GitHub Pages. No build step: `index.html` renders everything from
 `data/celestion.json`.
