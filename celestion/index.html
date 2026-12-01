@@ -547,7 +547,8 @@
                 </div>
                 <div class="about">
                     <div>
-                        <p>The data comes from three places: original Celestion spec sheets and service sheets for every model listed, the
+                        <p>The data comes from three places: original Celestion spec and service sheets for every model listed (kindly supplied by Dr Decibel, and
+                            linked from each model as PDFs), the
                             labels and stamps on drivers in pairs I own (SL6, SL6S, SL600 and Celestion 100), and my own
                             measurements.</p>
                         <p>Drivers were sometimes replaced at a service, so a T number found in one pair doesn't prove
@@ -734,7 +735,7 @@
                     drivers.length ? block('Drivers', plist(drivers)) : '',
                     photos.length ? block('Photos', `<div class="photos">${photos.map(({ part, ph }) =>
                         `<a href="${esc(ph.full)}" class="glightbox" data-gallery="${esc(m.id)}" data-title="${esc(part.number + ' · ' + ph.caption)}"><img src="${esc(ph.thumb)}" alt="${esc(part.number + ': ' + ph.caption)}" loading="lazy" width="120" height="160"></a>`).join('')}</div>`) : '',
-                    m.spec_sheet ? `<a class="sheet" href="${esc(m.spec_sheet.pdf)}" target="_blank" rel="noopener"><img src="${esc(m.spec_sheet.preview)}" alt="" loading="lazy" width="46"><span>${esc(m.spec_sheet.title)}<small>Original spec sheet · PDF</small></span></a>` : '',
+                    m.spec_sheet ? `<a class="sheet" href="${esc(m.spec_sheet.pdf)}" target="_blank" rel="noopener"><img src="${esc(m.spec_sheet.preview)}" alt="" loading="lazy" width="46"><span>${esc(m.spec_sheet.title)}<small>Celestion, courtesy of Dr Decibel · PDF</small></span></a>` : '',
                 ].join('');
                 const col2 = specs.length ? block('Specifications', `<dl>${specs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`) : '';
                 const col3 = [

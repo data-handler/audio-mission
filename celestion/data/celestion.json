@@ -7,7 +7,11 @@
       "t_number": "T3504",
       "years": null,
       "owned": true,
-      "spec_sheet": null,
+      "spec_sheet": {
+        "pdf": "assets/spec-sheets/sl6.pdf",
+        "preview": "assets/spec-sheets/sl6-preview.webp",
+        "title": "SL6 spec sheet"
+      },
       "specs": {
         "Low-frequency performance": "−3 dB at 75 Hz, −6 dB at 60 Hz",
         "Sensitivity": "82 dB SPL, 1 W at 1 m",
@@ -33,7 +37,11 @@
       "t_number": "T3842",
       "years": null,
       "owned": true,
-      "spec_sheet": null,
+      "spec_sheet": {
+        "pdf": "assets/spec-sheets/sl600.pdf",
+        "preview": "assets/spec-sheets/sl600-preview.webp",
+        "title": "SL600 spec sheet"
+      },
       "specs": {
         "Low-frequency performance": "−3 dB at 75 Hz, −6 dB at 60 Hz",
         "Sensitivity": "82 dB SPL, 1 W at 1 m",
@@ -62,7 +70,11 @@
       "t_number": "T3895",
       "years": null,
       "owned": false,
-      "spec_sheet": null,
+      "spec_sheet": {
+        "pdf": "assets/spec-sheets/sl60.pdf",
+        "preview": "assets/spec-sheets/sl60-preview.webp",
+        "title": "SL60 spec sheet"
+      },
       "specs": {
         "Frequency response": "75 Hz – 20 kHz ±3 dB; bass −3 dB at 75 Hz",
         "Sensitivity": "82 dB, 1 W at 1 m",
@@ -87,7 +99,11 @@
       "t_number": "T3900",
       "years": null,
       "owned": true,
-      "spec_sheet": null,
+      "spec_sheet": {
+        "pdf": "assets/spec-sheets/sl6s.pdf",
+        "preview": "assets/spec-sheets/sl6s-preview.webp",
+        "title": "SL6S spec sheet"
+      },
       "specs": {
         "Low-frequency performance": "−3 dB at 75 Hz, −6 dB at 60 Hz",
         "Sensitivity": "84 dB SPL, 1 W at 1 m",
@@ -113,7 +129,11 @@
       "t_number": "T3933",
       "years": null,
       "owned": false,
-      "spec_sheet": null,
+      "spec_sheet": {
+        "pdf": "assets/spec-sheets/system6000.pdf",
+        "preview": "assets/spec-sheets/system6000-preview.webp",
+        "title": "System 6000 sheets (3 pages)"
+      },
       "specs": {
         "Type": "Double dipole low-frequency array (subwoofer for the SL600)",
         "Drive units": "2 × 12\" long-throw",
@@ -171,7 +191,11 @@
       "t_number": "T4070",
       "years": null,
       "owned": false,
-      "spec_sheet": null,
+      "spec_sheet": {
+        "pdf": "assets/spec-sheets/sl6si.pdf",
+        "preview": "assets/spec-sheets/sl6si-preview.webp",
+        "title": "SL6Si spec sheet"
+      },
       "specs": {
         "Low-frequency performance": "−3 dB at 75 Hz, −6 dB at 60 Hz (free space)",
         "Sensitivity": "84 dB SPL, 1 W at 1 m (free space)",
@@ -200,7 +224,11 @@
       "t_number": "T4072",
       "years": null,
       "owned": false,
-      "spec_sheet": null,
+      "spec_sheet": {
+        "pdf": "assets/spec-sheets/sl12si.pdf",
+        "preview": "assets/spec-sheets/sl12si-preview.webp",
+        "title": "SL12Si spec sheet"
+      },
       "specs": {
         "Low-frequency performance": "−3 dB at 70 Hz, −6 dB at 58 Hz (free space)",
         "Sensitivity": "86 dB SPL, 1 W at 1 m (free space)",
@@ -229,7 +257,11 @@
       "t_number": "T4074",
       "years": null,
       "owned": false,
-      "spec_sheet": null,
+      "spec_sheet": {
+        "pdf": "assets/spec-sheets/sl600si.pdf",
+        "preview": "assets/spec-sheets/sl600si-preview.webp",
+        "title": "SL600Si spec sheet"
+      },
       "specs": {
         "Low-frequency performance": "−3 dB at 75 Hz, −6 dB at 60 Hz (free space)",
         "Sensitivity": "82 dB SPL, 1 W at 1 m (free space)",
@@ -395,7 +427,7 @@
       ],
       "notes": "Ink-stamped \"T3901\" on the magnet, with \"JU15\" stamped below it (meaning unknown). Silver-coloured metal dome with a black roll surround; faceplate held by three hex socket screws, with two locating pins; voice-coil leads run out on a flexible tab to soldered tags. \"Celestion International\" label on the magnet, which has surface corrosion. Mounted on a cast metal plate. Its number sits next to the SL6S bass/mid unit's T3902. Both sheets list a repair kit, T3901/R.",
       "confirmed": true,
-      "source": "Magnet stamp on my own SL6S tweeter; SL6S and SL6Si spec sheets (Celestion)",
+      "source": "Magnet stamp on my own SL6S tweeter; SL6S and SL6Si spec sheets (Celestion, courtesy of Dr Decibel)",
       "photos": [
         {
           "full": "assets/photos/sl6s/t3901-stamp.webp",
@@ -436,7 +468,7 @@
       ],
       "notes": "Ink-stamped \"3902\" on the magnet, with \"FV12\" stamped above it (meaning unknown). The stamp shows no T prefix, but the part is known as T3902. \"Celestion International, Ipswich England\" label, black foam gasket on the flange, and the same cast chassis and woven spider as the T3785. The surround has two concentric ridges, unlike the single roll on the SL600's T3785 (checked side by side). Heavy surface corrosion on the magnet plates. The SL700 spec sheet has \"use 3902\" handwritten beside its bass unit (T4045/P), naming this driver as the later replacement.",
       "confirmed": true,
-      "source": "Magnet stamp on my own SL6S woofer; SL700 spec-sheet note; SL6S and SL6Si spec sheets (Celestion)",
+      "source": "Magnet stamp on my own SL6S woofer; SL700 spec-sheet note; SL6S and SL6Si spec sheets (Celestion, courtesy of Dr Decibel)",
       "photos": [
         {
           "full": "assets/photos/sl6s/t3902-back.webp",
@@ -487,7 +519,7 @@
         }
       ],
       "confirmed": true,
-      "source": "Magnet stamp on my own SL600 woofer; SL600, SL60 and SL600Si spec sheets (Celestion)",
+      "source": "Magnet stamp on my own SL600 woofer; SL600, SL60 and SL600Si spec sheets (Celestion, courtesy of Dr Decibel)",
       "photos": [
         {
           "full": "assets/photos/sl600/t3785-stamp.webp",
@@ -877,7 +909,7 @@
         }
       ],
       "confirmed": true,
-      "source": "700 SE spec sheet; SL12Si spec sheet (Celestion)",
+      "source": "700 SE spec sheet; SL12Si spec sheet (Celestion, courtesy of Dr Decibel)",
       "notes": "Also used in the SL12Si crossover (C3), at the same value."
     },
     {
@@ -902,7 +934,7 @@
       ],
       "notes": "\"Celestion\" label on the magnet with \"T3687\" handwritten on it, plus a \"Celestion International, Ipswich England\" label and a red sticker (3294 on one, 3265 on the other; meaning unknown, perhaps serial numbers). Copper-coloured dome behind a guard of black slats, fixed with three hex socket screws. Mounted on a ribbed cast plate with a foam gasket; the back of the plate is cast \"SP4016\" and \"Made in England\" (SP4016 is probably the plate's own part number, not confirmed). DC resistance measured on one tweeter with an LCR meter. The SL6 spec sheet lists the original HF unit as T3506/P, crossed out and replaced in handwriting by T3687/P, and the SL60 sheet lists T3687/P as its HF unit. The SL600 sheet lists a different HF unit, T3962/P, so the T3687s in my SL600 pair are probably not the factory fit.",
       "confirmed": true,
-      "source": "Labels on my own SL6 tweeters, DCR measured; SL6 and SL60 spec sheets (Celestion)",
+      "source": "Labels on my own SL6 tweeters, DCR measured; SL6 and SL60 spec sheets (Celestion, courtesy of Dr Decibel)",
       "photos": [
         {
           "full": "assets/photos/sl6/t3687-pair.webp",
@@ -941,7 +973,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6 spec sheet (Celestion)"
+      "source": "SL6 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T3505",
@@ -958,7 +990,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6 spec sheet (Celestion)"
+      "source": "SL6 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T3513",
@@ -975,7 +1007,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6 spec sheet (Celestion)"
+      "source": "SL6 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T3514",
@@ -992,7 +1024,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6 spec sheet (Celestion)"
+      "source": "SL6 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T3506",
@@ -1009,7 +1041,7 @@
       ],
       "notes": "Crossed out on the SL6 sheet and replaced in handwriting by T3687/P.",
       "confirmed": true,
-      "source": "SL6 spec sheet (Celestion)"
+      "source": "SL6 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T3515",
@@ -1026,7 +1058,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6 spec sheet (Celestion)"
+      "source": "SL6 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T3507",
@@ -1043,7 +1075,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6 spec sheet (Celestion)"
+      "source": "SL6 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA6386",
@@ -1064,7 +1096,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6 and SL60 spec sheets (Celestion)"
+      "source": "SL6 and SL60 spec sheets (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA6382",
@@ -1081,7 +1113,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6 spec sheet (Celestion)"
+      "source": "SL6 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA6383",
@@ -1098,7 +1130,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6 spec sheet (Celestion)"
+      "source": "SL6 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA6408",
@@ -1115,7 +1147,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6 spec sheet (Celestion)"
+      "source": "SL6 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA6409",
@@ -1132,7 +1164,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6 spec sheet (Celestion)"
+      "source": "SL6 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA6384",
@@ -1149,7 +1181,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6 spec sheet (Celestion)"
+      "source": "SL6 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA6385",
@@ -1166,7 +1198,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6 spec sheet (Celestion)"
+      "source": "SL6 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T3842",
@@ -1183,7 +1215,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL600 spec sheet (Celestion)"
+      "source": "SL600 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T3962",
@@ -1200,7 +1232,7 @@
       ],
       "notes": "Supplied with its matched crossover, SA6616.",
       "confirmed": true,
-      "source": "SL600 spec sheet (Celestion)"
+      "source": "SL600 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA6616",
@@ -1217,7 +1249,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL600 spec sheet (Celestion)"
+      "source": "SL600 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA6713",
@@ -1234,7 +1266,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL600 spec sheet (Celestion)"
+      "source": "SL600 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T3895",
@@ -1251,7 +1283,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL60 spec sheet (Celestion)"
+      "source": "SL60 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA6903",
@@ -1268,7 +1300,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL60 spec sheet (Celestion)"
+      "source": "SL60 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP5218",
@@ -1285,7 +1317,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL60 spec sheet (Celestion)"
+      "source": "SL60 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T3900",
@@ -1302,7 +1334,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6S spec sheet (Celestion)"
+      "source": "SL6S spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T3919",
@@ -1319,7 +1351,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6S spec sheet (Celestion)"
+      "source": "SL6S spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA6916",
@@ -1336,7 +1368,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6S spec sheet (Celestion)"
+      "source": "SL6S spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA6913",
@@ -1353,7 +1385,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6S spec sheet (Celestion)"
+      "source": "SL6S spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA6939",
@@ -1370,7 +1402,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6S spec sheet (Celestion)"
+      "source": "SL6S spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP5150",
@@ -1387,7 +1419,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6S spec sheet (Celestion)"
+      "source": "SL6S spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP5329",
@@ -1404,7 +1436,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6S spec sheet (Celestion)"
+      "source": "SL6S spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T4070",
@@ -1421,7 +1453,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6Si spec sheet (Celestion)"
+      "source": "SL6Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T4071",
@@ -1438,7 +1470,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6Si spec sheet (Celestion)"
+      "source": "SL6Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA7282",
@@ -1455,7 +1487,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6Si spec sheet (Celestion)"
+      "source": "SL6Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP6157",
@@ -1472,7 +1504,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6Si spec sheet (Celestion)"
+      "source": "SL6Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP6158",
@@ -1489,7 +1521,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6Si spec sheet (Celestion)"
+      "source": "SL6Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA7293",
@@ -1506,7 +1538,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6Si spec sheet (Celestion)"
+      "source": "SL6Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP6199",
@@ -1523,7 +1555,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6Si spec sheet (Celestion)"
+      "source": "SL6Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP6200",
@@ -1540,7 +1572,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6Si spec sheet (Celestion)"
+      "source": "SL6Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP6201",
@@ -1557,7 +1589,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6Si spec sheet (Celestion)"
+      "source": "SL6Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP5272",
@@ -1574,7 +1606,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6Si spec sheet (Celestion)"
+      "source": "SL6Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA6922",
@@ -1591,7 +1623,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6Si spec sheet (Celestion)"
+      "source": "SL6Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA7296",
@@ -1608,7 +1640,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL6Si spec sheet (Celestion)"
+      "source": "SL6Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T4072",
@@ -1625,7 +1657,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL12Si spec sheet (Celestion)"
+      "source": "SL12Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T4073",
@@ -1642,7 +1674,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL12Si spec sheet (Celestion)"
+      "source": "SL12Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T4076",
@@ -1659,7 +1691,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL12Si spec sheet (Celestion)"
+      "source": "SL12Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T4075",
@@ -1676,7 +1708,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL12Si spec sheet (Celestion)"
+      "source": "SL12Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA7283",
@@ -1693,7 +1725,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL12Si spec sheet (Celestion)"
+      "source": "SL12Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP5608",
@@ -1710,7 +1742,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL12Si spec sheet (Celestion)"
+      "source": "SL12Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP5610",
@@ -1727,7 +1759,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL12Si spec sheet (Celestion)"
+      "source": "SL12Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA7295",
@@ -1744,7 +1776,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL12Si spec sheet (Celestion)"
+      "source": "SL12Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP6132",
@@ -1761,7 +1793,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL12Si spec sheet (Celestion)"
+      "source": "SL12Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP6131",
@@ -1778,7 +1810,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL12Si spec sheet (Celestion)"
+      "source": "SL12Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP5194",
@@ -1795,7 +1827,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL12Si spec sheet (Celestion)"
+      "source": "SL12Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP2191",
@@ -1812,7 +1844,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL12Si spec sheet (Celestion)"
+      "source": "SL12Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP6185",
@@ -1829,7 +1861,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL12Si spec sheet (Celestion)"
+      "source": "SL12Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP5019",
@@ -1850,7 +1882,7 @@
       ],
       "notes": "Used in the SL12Si (R2, 1 Ω) and the SL600Si (R1, 1 Ω 5 W) crossovers.",
       "confirmed": true,
-      "source": "SL12Si spec sheet (Celestion); SL600Si spec sheet (Celestion)"
+      "source": "SL12Si spec sheet (Celestion, courtesy of Dr Decibel); SL600Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA6853",
@@ -1867,7 +1899,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL12Si spec sheet (Celestion)"
+      "source": "SL12Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA7288",
@@ -1884,7 +1916,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL12Si spec sheet (Celestion)"
+      "source": "SL12Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA7287",
@@ -1901,7 +1933,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL12Si spec sheet (Celestion)"
+      "source": "SL12Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T4074",
@@ -1918,7 +1950,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL600Si spec sheet (Celestion)"
+      "source": "SL600Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T4047",
@@ -1935,7 +1967,7 @@
       ],
       "notes": "Supplied with its crossover (SA7284) as a matched pair, T4136/P.",
       "confirmed": true,
-      "source": "SL600Si spec sheet (Celestion)"
+      "source": "SL600Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA7284",
@@ -1952,7 +1984,7 @@
       ],
       "notes": "Supplied with the tweeter (T4047) as a matched pair, T4136/P.",
       "confirmed": true,
-      "source": "SL600Si spec sheet (Celestion)"
+      "source": "SL600Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T4136",
@@ -1969,7 +2001,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL600Si spec sheet (Celestion)"
+      "source": "SL600Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA7280",
@@ -1986,7 +2018,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL600Si spec sheet (Celestion)"
+      "source": "SL600Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP3212",
@@ -2003,7 +2035,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL600Si spec sheet (Celestion)"
+      "source": "SL600Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP4293",
@@ -2020,7 +2052,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL600Si spec sheet (Celestion)"
+      "source": "SL600Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP6259",
@@ -2037,7 +2069,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL600Si spec sheet (Celestion)"
+      "source": "SL600Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP6258",
@@ -2054,7 +2086,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL600Si spec sheet (Celestion)"
+      "source": "SL600Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA7285",
@@ -2071,7 +2103,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL600Si spec sheet (Celestion)"
+      "source": "SL600Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA7286",
@@ -2088,7 +2120,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL600Si spec sheet (Celestion)"
+      "source": "SL600Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA5862",
@@ -2105,7 +2137,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL600Si spec sheet (Celestion)"
+      "source": "SL600Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA6426",
@@ -2122,7 +2154,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "SL600Si spec sheet (Celestion)"
+      "source": "SL600Si spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T3933",
@@ -2139,7 +2171,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "System 6000 spec sheet (Celestion)"
+      "source": "System 6000 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T3934",
@@ -2156,7 +2188,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "System 6000 spec sheet (Celestion)"
+      "source": "System 6000 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "T3935",
@@ -2173,7 +2205,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "System 6000 spec sheet (Celestion)"
+      "source": "System 6000 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA7063",
@@ -2190,7 +2222,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "System 6000 spec sheet (Celestion)"
+      "source": "System 6000 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA7064",
@@ -2207,7 +2239,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "System 6000 spec sheet (Celestion)"
+      "source": "System 6000 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SA7065",
@@ -2224,7 +2256,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "System 6000 spec sheet (Celestion)"
+      "source": "System 6000 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP5517",
@@ -2241,7 +2273,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "System 6000 spec sheet (Celestion)"
+      "source": "System 6000 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP5518",
@@ -2258,7 +2290,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "System 6000 spec sheet (Celestion)"
+      "source": "System 6000 spec sheet (Celestion, courtesy of Dr Decibel)"
     },
     {
       "number": "SP5519",
@@ -2275,7 +2307,7 @@
       ],
       "notes": null,
       "confirmed": true,
-      "source": "System 6000 spec sheet (Celestion)"
+      "source": "System 6000 spec sheet (Celestion, courtesy of Dr Decibel)"
     }
   ]
 }
