@@ -385,6 +385,7 @@
         .plist .mono { font-family: var(--font-mono); font-weight: 600 }
         .plist .t { color: var(--accent) }
         .plist small { display: block; color: var(--muted); font-size: .82rem }
+        .plist .same a { color: inherit; text-decoration: underline; text-underline-offset: 2px }
 
         .panel dl { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: .4rem .9rem; margin: 0; font-size: .88rem }
         .panel dt { color: var(--muted) }
@@ -727,11 +728,20 @@
                 const photos = mine.flatMap(part => (part.photos || []).map(ph => ({ part, ph })));
                 const specs = Object.entries(m.specs || {});
                 const x = m.crossover;
-                const plist = list => `<ul class="plist">${list.map(p => `<li><span class="mono${isT(p.number) ? ' t' : ''}">${esc(p.number)}</span>
-                    <span>${esc(roleIn(p, m.id))}${p.size ? `<small>${esc(p.size)}</small>` : ''}${p.confirmed ? '' : ' <span class="status warn">Unconfirmed</span>'}</span></li>`).join('')}</ul>`;
+                // Other models using the same part: official links (Celestion spec sheets) apart from ones only found in my speakers.
+                const modelLinks = us => us.map(u => `<a href="#${esc(u.model)}">${esc(modelName(u.model))}</a>`).join(', ');
+                const sameAs = p => {
+                    const others = (p.models || []).filter(u => u.model !== m.id);
+                    const official = others.filter(u => u.basis === 'official');
+                    const seen = others.filter(u => u.basis === 'observed' && !official.some(o => o.model === u.model));
+                    return (official.length ? `<small class="same">Same as (Celestion spec sheets): ${modelLinks(official)}</small>` : '')
+                        + (seen.length ? `<small class="same">Also found in: ${modelLinks(seen)}</small>` : '');
+                };
+                const plist = (list, withSame) => `<ul class="plist">${list.map(p => `<li><span class="mono${isT(p.number) ? ' t' : ''}">${esc(p.number)}</span>
+                    <span>${esc(roleIn(p, m.id))}${p.size ? `<small>${esc(p.size)}</small>` : ''}${p.confirmed ? '' : ' <span class="status warn">Unconfirmed</span>'}${withSame ? sameAs(p) : ''}</span></li>`).join('')}</ul>`;
 
                 const col1 = [
-                    drivers.length ? block('Drivers', plist(drivers)) : '',
+                    drivers.length ? block('Drivers', plist(drivers, true)) : '',
                     photos.length ? block('Photos', `<div class="photos">${photos.map(({ part, ph }) =>
                         `<a href="${esc(ph.full)}" class="glightbox" data-gallery="${esc(m.id)}" data-title="${esc(part.number + ' · ' + ph.caption)}"><img src="${esc(ph.thumb)}" alt="${esc(part.number + ': ' + ph.caption)}" loading="lazy" width="120" height="160"></a>`).join('')}</div>`) : '',
                     m.spec_sheet ? `<a class="sheet" href="${esc(m.spec_sheet.pdf)}" target="_blank" rel="noopener"><img src="${esc(m.spec_sheet.preview)}" alt="" loading="lazy" width="46"><span>${esc(m.spec_sheet.title)}<small>Celestion · PDF</small></span></a>` : '',

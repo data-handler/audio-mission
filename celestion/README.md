@@ -42,12 +42,17 @@ Every part number (T numbers, SA boards, SP components) is one entry in `parts`:
   "size": "32 mm (1¼\") aluminium dome",
   "value": null,
   "dcr": null,
-  "models": [{ "model": "sl700", "role": "HF unit" }],
+  "models": [{ "model": "sl700", "role": "HF unit", "basis": "official" }],
   "notes": "Revision differences, suffixes, replacements.",
   "confirmed": true,
   "source": "SL700 spec sheet"
 }
 ```
+
+Each `models` entry has a `basis`: `official` when a Celestion spec sheet lists the part for that
+model, or `observed` when it was only found in my own speakers. Driver cards list the other models
+that officially share the part as "Same as (Celestion spec sheets)", and observed-only uses as
+"Also found in".
 
 Optionally add `links` (`[{ "label": "...", "url": "https://..." }]`) for outside sources such as forum
 threads, shown under the notes. Optionally add `photos`, each `{ "full": "...webp", "thumb": "...-sm.webp", "caption": "..." }`.

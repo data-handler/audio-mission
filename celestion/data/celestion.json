@@ -341,7 +341,8 @@
       "models": [
         {
           "model": "c100",
-          "role": "HF unit"
+          "role": "HF unit",
+          "basis": "observed"
         }
       ],
       "notes": "The magnet stamp reads \"?8 M?A 4279 1?\" (some characters faint; the 7 looks like a 1 in the photo), with no T prefix: the same layout as the woofer's \"26LA 4280 16\". 4279 is taken as the part number (T4279 in Celestion's usual form). The tweeter and woofer numbers are consecutive (4279 and 4280), as with the SL6S's T3901 and T3902. Newer bold \"Celestion, Ipswich England\" label, as on the 4280. Silver metal dome with a black fabric surround and flat lead-out strips. Stereophile's specifications list the Celestion 100 tweeter as a 32 mm (1¼\") aluminium dome (from a search summary; page not checked). One dome on my pair had two dents (a deep crease and a smaller dent near the edge); I eased them out from behind with a cotton bud, gently rubbing over the area many times.",
@@ -379,7 +380,8 @@
       "models": [
         {
           "model": "c100",
-          "role": "Bass/mid unit"
+          "role": "Bass/mid unit",
+          "basis": "observed"
         }
       ],
       "notes": "Its tweeter is 4279, the next number down, as with the SL6S's T3901 tweeter and T3902 woofer. The magnet stamp reads \"26LA 4280 16\" (some characters faint), with no T prefix. 4280 is taken as the part number (T4280 in Celestion's usual form): it follows on from the 700 SE's T4203 and T4212 of around 1990, and the surrounding characters look like the batch codes on other drivers. The top plate is embossed \"SP6550\". Newer \"Celestion, Ipswich England\" label; same cast chassis family and woven spider as the T3785 and T3902. Unlike those two, it has an extra open gap between the chassis' spider mount and the top plate, through which the copper-coloured voice coil can be seen. The gap is likely voice-coil venting: letting air reach the coil keeps it cooler, which reduces thermal compression and helps the woofer hold up at higher volume. Similar venting is reported in forum posts for the SL700SE's revised woofer. Not documented by Celestion for this driver. The surround appears to have a split near the frame.",
@@ -418,11 +420,13 @@
       "models": [
         {
           "model": "sl6s",
-          "role": "HF unit"
+          "role": "HF unit",
+          "basis": "official"
         },
         {
           "model": "sl6si",
-          "role": "HF unit"
+          "role": "HF unit",
+          "basis": "official"
         }
       ],
       "notes": "Ink-stamped \"T3901\" on the magnet, with \"JU15\" stamped below it (meaning unknown). Silver-coloured metal dome with a black roll surround; faceplate held by three hex socket screws, with two locating pins; voice-coil leads run out on a flexible tab to soldered tags. \"Celestion International\" label on the magnet, which has surface corrosion. Mounted on a cast metal plate. Its number sits next to the SL6S bass/mid unit's T3902. Both sheets list a repair kit, T3901/R.",
@@ -455,15 +459,18 @@
       "models": [
         {
           "model": "sl6s",
-          "role": "Bass/mid unit"
+          "role": "Bass/mid unit",
+          "basis": "official"
         },
         {
           "model": "sl700",
-          "role": "Later replacement bass unit (spec-sheet note)"
+          "role": "Later replacement bass unit (spec-sheet note)",
+          "basis": "official"
         },
         {
           "model": "sl6si",
-          "role": "Bass unit"
+          "role": "Bass unit",
+          "basis": "official"
         }
       ],
       "notes": "Ink-stamped \"3902\" on the magnet, with \"FV12\" stamped above it (meaning unknown). The stamp shows no T prefix, but the part is known as T3902. \"Celestion International, Ipswich England\" label, black foam gasket on the flange, and the same cast chassis and woven spider as the T3785. The surround has two concentric ridges, unlike the single roll on the SL600's T3785 (checked side by side). Heavy surface corrosion on the magnet plates. The SL700 spec sheet has \"use 3902\" handwritten beside its bass unit (T4045/P), naming this driver as the later replacement.",
@@ -496,19 +503,23 @@
       "models": [
         {
           "model": "sl600",
-          "role": "Bass/mid unit"
+          "role": "Bass/mid unit",
+          "basis": "official"
         },
         {
           "model": "sl60",
-          "role": "Bass unit"
+          "role": "Bass unit",
+          "basis": "official"
         },
         {
           "model": "sl600si",
-          "role": "Bass unit"
+          "role": "Bass unit",
+          "basis": "official"
         },
         {
           "model": "sl6",
-          "role": "Bass/mid unit in my pair (the SL6 sheet lists T3507)"
+          "role": "Bass/mid unit in my pair (the SL6 sheet lists T3507)",
+          "basis": "observed"
         }
       ],
       "notes": "Ink-stamped T3785 on the magnet, with \"LV5\" stamped above it (meaning unknown). \"Celestion International, Ipswich England\" label. Cast-aluminium chassis, black cone with domed dust cap, roll surround, woven spider, red paint dot beside one terminal. A UK seller has listed a used SL600 bass/mid unit under the same number. The SL600, SL60 and SL600Si spec sheets all list T3785/P as the bass unit. My own SL6 pair also has T3785s, but the SL6 sheet lists T3507/P, so mine are probably later or replacement drivers. A Pinkfish Media forum thread says the SL6 and SL600 woofers use a single rolled PVC surround, while the SL6si uses a two-part PVC and rubber surround (forum report, not a Celestion document).",
@@ -555,7 +566,8 @@
       "models": [
         {
           "model": "sl700",
-          "role": "Speaker type T number"
+          "role": "Speaker type T number",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -569,7 +581,8 @@
       "models": [
         {
           "model": "sl700se",
-          "role": "Speaker type T number"
+          "role": "Speaker type T number",
+          "basis": "official"
         }
       ],
       "notes": "\"12 MAR 90\" handwritten beside it on the sheet.",
@@ -584,11 +597,13 @@
       "models": [
         {
           "model": "sl700",
-          "role": "HF unit"
+          "role": "HF unit",
+          "basis": "official"
         },
         {
           "model": "sl700se",
-          "role": "HF unit"
+          "role": "HF unit",
+          "basis": "official"
         }
       ],
       "notes": "Listed as T4044/P (spare part) on both sheets, and as T4044/R under \"Repair Kit\" on the 700 SE sheet.",
@@ -603,7 +618,8 @@
       "models": [
         {
           "model": "sl700",
-          "role": "Bass unit"
+          "role": "Bass unit",
+          "basis": "official"
         }
       ],
       "notes": "Listed as T4045/P. Handwritten beside it: \"use 3902\". That is T3902, the bass/mid unit also used in the SL6S: the later replacement for this driver.",
@@ -618,7 +634,8 @@
       "models": [
         {
           "model": "sl700se",
-          "role": "Bass unit"
+          "role": "Bass unit",
+          "basis": "official"
         }
       ],
       "notes": "Listed as T4203/P. The repair kit entry for the bass unit says N/A.",
@@ -632,7 +649,8 @@
       "models": [
         {
           "model": "sl700",
-          "role": "Grille"
+          "role": "Grille",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -646,7 +664,8 @@
       "models": [
         {
           "model": "sl700",
-          "role": "SL700 stands"
+          "role": "SL700 stands",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -660,11 +679,13 @@
       "models": [
         {
           "model": "sl700",
-          "role": "Cabinet"
+          "role": "Cabinet",
+          "basis": "official"
         },
         {
           "model": "sl700se",
-          "role": "Cabinet"
+          "role": "Cabinet",
+          "basis": "official"
         }
       ],
       "notes": "Aerolam cabinet; the same part number on both sheets.",
@@ -678,7 +699,8 @@
       "models": [
         {
           "model": "sl700",
-          "role": "HF crossover"
+          "role": "HF crossover",
+          "basis": "official"
         }
       ],
       "confirmed": true,
@@ -691,7 +713,8 @@
       "models": [
         {
           "model": "sl700",
-          "role": "Bass crossover"
+          "role": "Bass crossover",
+          "basis": "official"
         }
       ],
       "confirmed": true,
@@ -704,7 +727,8 @@
       "models": [
         {
           "model": "sl700se",
-          "role": "HF crossover"
+          "role": "HF crossover",
+          "basis": "official"
         }
       ],
       "notes": "Listed as SA7490/P.",
@@ -718,7 +742,8 @@
       "models": [
         {
           "model": "sl700se",
-          "role": "Bass crossover"
+          "role": "Bass crossover",
+          "basis": "official"
         }
       ],
       "notes": "Listed as SA7489/P.",
@@ -733,7 +758,8 @@
       "models": [
         {
           "model": "sl700",
-          "role": "HF crossover"
+          "role": "HF crossover",
+          "basis": "official"
         }
       ],
       "confirmed": true,
@@ -747,7 +773,8 @@
       "models": [
         {
           "model": "sl700",
-          "role": "HF crossover"
+          "role": "HF crossover",
+          "basis": "official"
         }
       ],
       "confirmed": true,
@@ -761,7 +788,8 @@
       "models": [
         {
           "model": "sl700",
-          "role": "HF crossover"
+          "role": "HF crossover",
+          "basis": "official"
         }
       ],
       "confirmed": true,
@@ -775,7 +803,8 @@
       "models": [
         {
           "model": "sl700",
-          "role": "HF crossover"
+          "role": "HF crossover",
+          "basis": "official"
         }
       ],
       "confirmed": true,
@@ -789,7 +818,8 @@
       "models": [
         {
           "model": "sl700",
-          "role": "Bass crossover"
+          "role": "Bass crossover",
+          "basis": "official"
         }
       ],
       "confirmed": true,
@@ -803,7 +833,8 @@
       "models": [
         {
           "model": "sl700",
-          "role": "Bass crossover"
+          "role": "Bass crossover",
+          "basis": "official"
         }
       ],
       "confirmed": true,
@@ -817,7 +848,8 @@
       "models": [
         {
           "model": "sl700se",
-          "role": "HF crossover (item 5)"
+          "role": "HF crossover (item 5)",
+          "basis": "official"
         }
       ],
       "confirmed": true,
@@ -831,7 +863,8 @@
       "models": [
         {
           "model": "sl700se",
-          "role": "HF crossover ×2 (items 1 & 7)"
+          "role": "HF crossover ×2 (items 1 & 7)",
+          "basis": "official"
         }
       ],
       "confirmed": true,
@@ -845,7 +878,8 @@
       "models": [
         {
           "model": "sl700se",
-          "role": "HF crossover (item 8)"
+          "role": "HF crossover (item 8)",
+          "basis": "official"
         }
       ],
       "confirmed": true,
@@ -859,7 +893,8 @@
       "models": [
         {
           "model": "sl700se",
-          "role": "HF crossover (item 9)"
+          "role": "HF crossover (item 9)",
+          "basis": "official"
         }
       ],
       "confirmed": true,
@@ -873,7 +908,8 @@
       "models": [
         {
           "model": "sl700se",
-          "role": "HF crossover (item 11)"
+          "role": "HF crossover (item 11)",
+          "basis": "official"
         }
       ],
       "confirmed": true,
@@ -887,7 +923,8 @@
       "models": [
         {
           "model": "sl700se",
-          "role": "Bass crossover (item 1)"
+          "role": "Bass crossover (item 1)",
+          "basis": "official"
         }
       ],
       "confirmed": true,
@@ -901,11 +938,13 @@
       "models": [
         {
           "model": "sl700se",
-          "role": "Bass crossover (item 5)"
+          "role": "Bass crossover (item 5)",
+          "basis": "official"
         },
         {
           "model": "sl12si",
-          "role": "Crossover (C3)"
+          "role": "Crossover (C3)",
+          "basis": "official"
         }
       ],
       "confirmed": true,
@@ -921,20 +960,23 @@
       "models": [
         {
           "model": "sl6",
-          "role": "HF unit (replacement for the original T3506)"
+          "role": "HF unit (replacement for the original T3506)",
+          "basis": "official"
         },
         {
           "model": "sl60",
-          "role": "HF unit"
+          "role": "HF unit",
+          "basis": "official"
         },
         {
           "model": "sl600",
-          "role": "HF unit in my pair (the SL600 sheet lists T3962)"
+          "role": "HF unit in one speaker of my pair (the other has a T3506; the SL600 sheet lists T3962)",
+          "basis": "observed"
         }
       ],
-      "notes": "\"Celestion\" label on the magnet with \"T3687\" handwritten on it, plus a \"Celestion International, Ipswich England\" label and a red sticker (3294 on one, 3265 on the other; meaning unknown, perhaps serial numbers). Copper-coloured dome behind a guard of black slats, fixed with three hex socket screws. Mounted on a ribbed cast plate with a foam gasket; the back of the plate is cast \"SP4016\" and \"Made in England\" (SP4016 is probably the plate's own part number, not confirmed). DC resistance measured on one tweeter with an LCR meter. The SL6 spec sheet lists the original HF unit as T3506/P, crossed out and replaced in handwriting by T3687/P, and the SL60 sheet lists T3687/P as its HF unit. The SL600 sheet lists a different HF unit, T3962/P, so the T3687s in my SL600 pair are probably not the factory fit.",
+      "notes": "\"Celestion\" label on the magnet with \"T3687\" handwritten on it, plus a \"Celestion International, Ipswich England\" label and a red sticker (3294 on one, 3265 on the other; meaning unknown, perhaps serial numbers). Copper-coloured dome behind a guard of black slats, fixed with three hex socket screws. Mounted on a ribbed cast plate with a foam gasket; the back of the plate is cast \"SP4016\" and \"Made in England\" (SP4016 is probably the plate's own part number, not confirmed). DC resistance measured on one tweeter with an LCR meter. The SL6 spec sheet lists the original HF unit as T3506/P, crossed out and replaced in handwriting by T3687/P, and the SL60 sheet lists T3687/P as its HF unit. My SL600 pair has one T3687 and one T3506, not two T3687s. The SL600 sheet lists a different HF unit, T3962/P, so neither is probably the factory fit.",
       "confirmed": true,
-      "source": "Labels on my own SL6 tweeters, DCR measured; SL6 and SL60 spec sheets (Celestion)",
+      "source": "Labels on my own SL6 tweeters, DCR measured; one in my own SL600 pair; SL6 and SL60 spec sheets (Celestion)",
       "photos": [
         {
           "full": "assets/photos/sl6/t3687-pair.webp",
@@ -968,7 +1010,8 @@
       "models": [
         {
           "model": "sl6",
-          "role": "Speaker type T number (Walnut)"
+          "role": "Speaker type T number (Walnut)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -985,7 +1028,8 @@
       "models": [
         {
           "model": "sl6",
-          "role": "Speaker type T number (Black)"
+          "role": "Speaker type T number (Black)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1002,7 +1046,8 @@
       "models": [
         {
           "model": "sl6",
-          "role": "Speaker type T number (Rio rosewood)"
+          "role": "Speaker type T number (Rio rosewood)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1019,7 +1064,8 @@
       "models": [
         {
           "model": "sl6",
-          "role": "Speaker type T number (Mexican)"
+          "role": "Speaker type T number (Mexican)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1036,12 +1082,18 @@
       "models": [
         {
           "model": "sl6",
-          "role": "Original HF unit (superseded by T3687)"
+          "role": "Original HF unit (superseded by T3687)",
+          "basis": "official"
+        },
+        {
+          "model": "sl600",
+          "role": "HF unit in one speaker of my pair (the other has a T3687; the SL600 sheet lists T3962)",
+          "basis": "observed"
         }
       ],
-      "notes": "Crossed out on the SL6 sheet and replaced in handwriting by T3687/P.",
+      "notes": "Crossed out on the SL6 sheet and replaced in handwriting by T3687/P. One speaker of my SL600 pair has a T3506 (the other has a T3687); the SL600 sheet lists T3962/P, so it is probably not the factory fit.",
       "confirmed": true,
-      "source": "SL6 spec sheet (Celestion)"
+      "source": "SL6 spec sheet (Celestion); one in my own SL600 pair"
     },
     {
       "number": "T3515",
@@ -1053,7 +1105,8 @@
       "models": [
         {
           "model": "sl6",
-          "role": "HF unit, black, rosewood and Mexican versions"
+          "role": "HF unit, black, rosewood and Mexican versions",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1070,7 +1123,8 @@
       "models": [
         {
           "model": "sl6",
-          "role": "Bass unit"
+          "role": "Bass unit",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1087,11 +1141,13 @@
       "models": [
         {
           "model": "sl6",
-          "role": "Crossover"
+          "role": "Crossover",
+          "basis": "official"
         },
         {
           "model": "sl60",
-          "role": "Matched crossover, supplied with the HF unit"
+          "role": "Matched crossover, supplied with the HF unit",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1108,7 +1164,8 @@
       "models": [
         {
           "model": "sl6",
-          "role": "Cabinet (walnut)"
+          "role": "Cabinet (walnut)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1125,7 +1182,8 @@
       "models": [
         {
           "model": "sl6",
-          "role": "Cabinet (black)"
+          "role": "Cabinet (black)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1142,7 +1200,8 @@
       "models": [
         {
           "model": "sl6",
-          "role": "Cabinet (Rio rosewood)"
+          "role": "Cabinet (Rio rosewood)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1159,7 +1218,8 @@
       "models": [
         {
           "model": "sl6",
-          "role": "Cabinet (Mexican)"
+          "role": "Cabinet (Mexican)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1176,7 +1236,8 @@
       "models": [
         {
           "model": "sl6",
-          "role": "Grille"
+          "role": "Grille",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1193,7 +1254,8 @@
       "models": [
         {
           "model": "sl6",
-          "role": "Grille (black)"
+          "role": "Grille (black)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1210,7 +1272,8 @@
       "models": [
         {
           "model": "sl600",
-          "role": "Speaker type T number"
+          "role": "Speaker type T number",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1227,7 +1290,8 @@
       "models": [
         {
           "model": "sl600",
-          "role": "HF unit"
+          "role": "HF unit",
+          "basis": "official"
         }
       ],
       "notes": "Supplied with its matched crossover, SA6616.",
@@ -1244,12 +1308,63 @@
       "models": [
         {
           "model": "sl600",
-          "role": "Matched crossover, supplied with the HF unit"
+          "role": "Matched crossover, supplied with the HF unit",
+          "basis": "official"
         }
       ],
       "notes": null,
       "confirmed": true,
       "source": "SL600 spec sheet (Celestion)"
+    },
+    {
+      "number": "SP4669",
+      "category": "crossover",
+      "type": "Crossover PCB (bare board)",
+      "size": null,
+      "value": null,
+      "dcr": null,
+      "models": [
+        {
+          "model": "sl600",
+          "role": "Crossover PCB in my pair",
+          "basis": "observed"
+        }
+      ],
+      "notes": "Printed \"SP 4669 ISSUE …\", \"Celestion International\" and \"Made in England\". Found in the crossovers of my SL600 pair, which are marked \"Factory aligned\" and stamped \"…E2 787\"; one capacitor is dated 8-87. The component values on the boards match the SL600 spec sheet: 4.7 µF, 1.5 µF, 3.3 µF, 8 µF and 0.25 mH. SP4669 itself is not listed on the sheet, which gives the crossover as SA6616 (supplied matched with the HF unit).",
+      "confirmed": true,
+      "source": "Printed on the crossover boards in my own SL600 pair (not from a spec sheet)",
+      "photos": [
+        {
+          "full": "assets/photos/sl600/sp4669-pair.webp",
+          "thumb": "assets/photos/sl600/sp4669-pair-sm.webp",
+          "caption": "Both crossovers, component side, marked \"Factory aligned\""
+        },
+        {
+          "full": "assets/photos/sl600/sp4669-components.webp",
+          "thumb": "assets/photos/sl600/sp4669-components-sm.webp",
+          "caption": "Component side: the 3.3 µF capacitor dated 8-87, with the 8 µF and 4.7 µF capacitors"
+        },
+        {
+          "full": "assets/photos/sl600/sp4669-factory-aligned.webp",
+          "thumb": "assets/photos/sl600/sp4669-factory-aligned-sm.webp",
+          "caption": "Component side, with the next board's \"Factory aligned\" and \"…E2 787\" stamp below"
+        },
+        {
+          "full": "assets/photos/sl600/sp4669-solder-pair.webp",
+          "thumb": "assets/photos/sl600/sp4669-solder-pair-sm.webp",
+          "caption": "Solder side of both boards: SP 4669 ISSUE, Celestion International, Made in England"
+        },
+        {
+          "full": "assets/photos/sl600/sp4669-solder.webp",
+          "thumb": "assets/photos/sl600/sp4669-solder-sm.webp",
+          "caption": "Solder side: SP 4669 ISSUE and Celestion International markings"
+        },
+        {
+          "full": "assets/photos/sl600/sp4669-solder-2.webp",
+          "thumb": "assets/photos/sl600/sp4669-solder-2-sm.webp",
+          "caption": "Solder side of the other board"
+        }
+      ]
     },
     {
       "number": "SA6713",
@@ -1261,7 +1376,8 @@
       "models": [
         {
           "model": "sl600",
-          "role": "Cabinet"
+          "role": "Cabinet",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1278,7 +1394,8 @@
       "models": [
         {
           "model": "sl60",
-          "role": "Speaker type T number (rosewood)"
+          "role": "Speaker type T number (rosewood)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1295,7 +1412,8 @@
       "models": [
         {
           "model": "sl60",
-          "role": "Grille"
+          "role": "Grille",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1312,7 +1430,8 @@
       "models": [
         {
           "model": "sl60",
-          "role": "Cabinet"
+          "role": "Cabinet",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1329,7 +1448,8 @@
       "models": [
         {
           "model": "sl6s",
-          "role": "Speaker type T number (walnut)"
+          "role": "Speaker type T number (walnut)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1346,7 +1466,8 @@
       "models": [
         {
           "model": "sl6s",
-          "role": "Speaker type T number (black)"
+          "role": "Speaker type T number (black)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1363,7 +1484,8 @@
       "models": [
         {
           "model": "sl6s",
-          "role": "Crossover"
+          "role": "Crossover",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1380,7 +1502,8 @@
       "models": [
         {
           "model": "sl6s",
-          "role": "Grille (walnut)"
+          "role": "Grille (walnut)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1397,7 +1520,8 @@
       "models": [
         {
           "model": "sl6s",
-          "role": "Grille (black)"
+          "role": "Grille (black)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1414,7 +1538,8 @@
       "models": [
         {
           "model": "sl6s",
-          "role": "Cabinet (walnut)"
+          "role": "Cabinet (walnut)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1431,7 +1556,8 @@
       "models": [
         {
           "model": "sl6s",
-          "role": "Cabinet (black)"
+          "role": "Cabinet (black)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1448,7 +1574,8 @@
       "models": [
         {
           "model": "sl6si",
-          "role": "Speaker type T number (walnut)"
+          "role": "Speaker type T number (walnut)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1465,7 +1592,8 @@
       "models": [
         {
           "model": "sl6si",
-          "role": "Speaker type T number (black ash)"
+          "role": "Speaker type T number (black ash)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1482,7 +1610,8 @@
       "models": [
         {
           "model": "sl6si",
-          "role": "Crossover"
+          "role": "Crossover",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1499,7 +1628,8 @@
       "models": [
         {
           "model": "sl6si",
-          "role": "Cabinet (walnut)"
+          "role": "Cabinet (walnut)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1516,7 +1646,8 @@
       "models": [
         {
           "model": "sl6si",
-          "role": "Cabinet (black)"
+          "role": "Cabinet (black)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1533,7 +1664,8 @@
       "models": [
         {
           "model": "sl6si",
-          "role": "Grille (both finishes)"
+          "role": "Grille (both finishes)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1550,7 +1682,8 @@
       "models": [
         {
           "model": "sl6si",
-          "role": "Crossover (C1)"
+          "role": "Crossover (C1)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1567,7 +1700,8 @@
       "models": [
         {
           "model": "sl6si",
-          "role": "Crossover (C2)"
+          "role": "Crossover (C2)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1584,7 +1718,8 @@
       "models": [
         {
           "model": "sl6si",
-          "role": "Crossover (C3)"
+          "role": "Crossover (C3)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1601,7 +1736,8 @@
       "models": [
         {
           "model": "sl6si",
-          "role": "Crossover (R1)"
+          "role": "Crossover (R1)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1618,7 +1754,8 @@
       "models": [
         {
           "model": "sl6si",
-          "role": "Crossover (L1)"
+          "role": "Crossover (L1)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1635,7 +1772,8 @@
       "models": [
         {
           "model": "sl6si",
-          "role": "Crossover (L2)"
+          "role": "Crossover (L2)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1652,7 +1790,8 @@
       "models": [
         {
           "model": "sl12si",
-          "role": "Speaker type T number (walnut)"
+          "role": "Speaker type T number (walnut)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1669,7 +1808,8 @@
       "models": [
         {
           "model": "sl12si",
-          "role": "Speaker type T number (black ash)"
+          "role": "Speaker type T number (black ash)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1686,7 +1826,8 @@
       "models": [
         {
           "model": "sl12si",
-          "role": "HF unit"
+          "role": "HF unit",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1703,7 +1844,8 @@
       "models": [
         {
           "model": "sl12si",
-          "role": "Bass unit (2 per speaker)"
+          "role": "Bass unit (2 per speaker)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1720,7 +1862,8 @@
       "models": [
         {
           "model": "sl12si",
-          "role": "Crossover"
+          "role": "Crossover",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1737,7 +1880,8 @@
       "models": [
         {
           "model": "sl12si",
-          "role": "Cabinet (walnut)"
+          "role": "Cabinet (walnut)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1754,7 +1898,8 @@
       "models": [
         {
           "model": "sl12si",
-          "role": "Cabinet (black)"
+          "role": "Cabinet (black)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1771,7 +1916,8 @@
       "models": [
         {
           "model": "sl12si",
-          "role": "Grille (both finishes)"
+          "role": "Grille (both finishes)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1788,7 +1934,8 @@
       "models": [
         {
           "model": "sl12si",
-          "role": "Crossover (C1)"
+          "role": "Crossover (C1)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1805,7 +1952,8 @@
       "models": [
         {
           "model": "sl12si",
-          "role": "Crossover (C2 and C4)"
+          "role": "Crossover (C2 and C4)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1822,7 +1970,8 @@
       "models": [
         {
           "model": "sl12si",
-          "role": "Crossover (C5)"
+          "role": "Crossover (C5)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1839,7 +1988,8 @@
       "models": [
         {
           "model": "sl12si",
-          "role": "Crossover (C6)"
+          "role": "Crossover (C6)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1856,7 +2006,8 @@
       "models": [
         {
           "model": "sl12si",
-          "role": "Crossover (R1)"
+          "role": "Crossover (R1)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1873,11 +2024,13 @@
       "models": [
         {
           "model": "sl12si",
-          "role": "Crossover (R2)"
+          "role": "Crossover (R2)",
+          "basis": "official"
         },
         {
           "model": "sl600si",
-          "role": "Crossover (R1)"
+          "role": "Crossover (R1)",
+          "basis": "official"
         }
       ],
       "notes": "Used in the SL12Si (R2, 1 Ω) and the SL600Si (R1, 1 Ω 5 W) crossovers.",
@@ -1894,7 +2047,8 @@
       "models": [
         {
           "model": "sl12si",
-          "role": "Crossover (L1)"
+          "role": "Crossover (L1)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1911,7 +2065,8 @@
       "models": [
         {
           "model": "sl12si",
-          "role": "Crossover (L2)"
+          "role": "Crossover (L2)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1928,7 +2083,8 @@
       "models": [
         {
           "model": "sl12si",
-          "role": "Crossover (L3)"
+          "role": "Crossover (L3)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1945,7 +2101,8 @@
       "models": [
         {
           "model": "sl600si",
-          "role": "Speaker type T number (dark grey)"
+          "role": "Speaker type T number (dark grey)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -1962,7 +2119,8 @@
       "models": [
         {
           "model": "sl600si",
-          "role": "HF unit (copper dome)"
+          "role": "HF unit (copper dome)",
+          "basis": "official"
         }
       ],
       "notes": "Supplied with its crossover (SA7284) as a matched pair, T4136/P.",
@@ -1979,7 +2137,8 @@
       "models": [
         {
           "model": "sl600si",
-          "role": "Crossover"
+          "role": "Crossover",
+          "basis": "official"
         }
       ],
       "notes": "Supplied with the tweeter (T4047) as a matched pair, T4136/P.",
@@ -1996,7 +2155,8 @@
       "models": [
         {
           "model": "sl600si",
-          "role": "Matched tweeter and crossover"
+          "role": "Matched tweeter and crossover",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -2013,7 +2173,8 @@
       "models": [
         {
           "model": "sl600si",
-          "role": "Cabinet"
+          "role": "Cabinet",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -2030,7 +2191,8 @@
       "models": [
         {
           "model": "sl600si",
-          "role": "Crossover (C1)"
+          "role": "Crossover (C1)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -2047,7 +2209,8 @@
       "models": [
         {
           "model": "sl600si",
-          "role": "Crossover (C2)"
+          "role": "Crossover (C2)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -2064,7 +2227,8 @@
       "models": [
         {
           "model": "sl600si",
-          "role": "Crossover (C3)"
+          "role": "Crossover (C3)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -2081,7 +2245,8 @@
       "models": [
         {
           "model": "sl600si",
-          "role": "Crossover (C4)"
+          "role": "Crossover (C4)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -2098,7 +2263,8 @@
       "models": [
         {
           "model": "sl600si",
-          "role": "Crossover (L1)"
+          "role": "Crossover (L1)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -2115,7 +2281,8 @@
       "models": [
         {
           "model": "sl600si",
-          "role": "Crossover (L2)"
+          "role": "Crossover (L2)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -2132,7 +2299,8 @@
       "models": [
         {
           "model": "sl600si",
-          "role": "Crossover (L3)"
+          "role": "Crossover (L3)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -2149,7 +2317,8 @@
       "models": [
         {
           "model": "sl600si",
-          "role": "Crossover (L4)"
+          "role": "Crossover (L4)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -2166,7 +2335,8 @@
       "models": [
         {
           "model": "system6000",
-          "role": "Subwoofer T number"
+          "role": "Subwoofer T number",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -2183,7 +2353,8 @@
       "models": [
         {
           "model": "system6000",
-          "role": "Controller T number"
+          "role": "Controller T number",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -2200,7 +2371,8 @@
       "models": [
         {
           "model": "system6000",
-          "role": "Bass unit"
+          "role": "Bass unit",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -2217,7 +2389,8 @@
       "models": [
         {
           "model": "system6000",
-          "role": "Outer grille"
+          "role": "Outer grille",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -2234,7 +2407,8 @@
       "models": [
         {
           "model": "system6000",
-          "role": "Top inner grille"
+          "role": "Top inner grille",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -2251,7 +2425,8 @@
       "models": [
         {
           "model": "system6000",
-          "role": "Bottom inner grille"
+          "role": "Bottom inner grille",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -2268,7 +2443,8 @@
       "models": [
         {
           "model": "system6000",
-          "role": "Mains lead (UK)"
+          "role": "Mains lead (UK)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -2285,7 +2461,8 @@
       "models": [
         {
           "model": "system6000",
-          "role": "Mains lead (European)"
+          "role": "Mains lead (European)",
+          "basis": "official"
         }
       ],
       "notes": null,
@@ -2302,7 +2479,8 @@
       "models": [
         {
           "model": "system6000",
-          "role": "Mains lead (USA)"
+          "role": "Mains lead (USA)",
+          "basis": "official"
         }
       ],
       "notes": null,
