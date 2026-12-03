@@ -324,11 +324,18 @@
       "spec_sheet": null,
       "specs": {},
       "crossover": null,
-      "notes": null,
+      "notes": "My pair's crossover (1992) uses EXPOTUS capacitors with Celestion part numbers SP6259 (8 µF), SP6199 (6 µF) and SP6201 (10 µF). Those numbers appear on the SL600Si (SP6259) and SL6Si (SP6199, SP6201) spec sheets at the same values.",
       "restoration": {
         "label": "How I restored my pair",
         "url": "/restorations/celestion-100/"
-      }
+      },
+      "photos": [
+        {
+          "full": "assets/photos/c100/crossover.webp",
+          "thumb": "assets/photos/c100/crossover-sm.webp",
+          "caption": "Crossover (1992): EXPOTUS capacitors SP6259, SP6199 and SP6201 (low-resolution photo)"
+        }
+      ]
     }
   ],
   "parts": [
@@ -429,7 +436,7 @@
           "basis": "official"
         }
       ],
-      "notes": "Ink-stamped \"T3901\" on the magnet, with \"JU15\" stamped below it (meaning unknown). Silver-coloured metal dome with a black roll surround; faceplate held by three hex socket screws, with two locating pins; voice-coil leads run out on a flexible tab to soldered tags. \"Celestion International\" label on the magnet, which has surface corrosion. Mounted on a cast metal plate. Its number sits next to the SL6S bass/mid unit's T3902. Both sheets list a repair kit, T3901/R.",
+      "notes": "Ink-stamped \"T3901\" on the magnet, with \"JU15\" stamped below it (meaning unknown). Silver-coloured metal dome with a black roll surround; faceplate held by three hex socket screws, with two locating pins; voice-coil leads run out on a flexible tab to soldered tags. \"Celestion International\" label on the magnet, which has surface corrosion. Mounted on a cast metal plate. Its number sits next to the SL6S bass/mid unit's T3902. Both sheets list a repair kit, T3901/R. One dome on my pair had a large dent near the centre, since eased out (before and after photos).",
       "confirmed": true,
       "source": "Magnet stamp on my own SL6S tweeter; SL6S and SL6Si spec sheets (Celestion)",
       "photos": [
@@ -447,6 +454,21 @@
           "full": "assets/photos/sl6s/t3901-second-magnet.webp",
           "thumb": "assets/photos/sl6s/t3901-second-magnet-sm.webp",
           "caption": "Magnet close-up: corroded stamp and Celestion label"
+        },
+        {
+          "full": "assets/photos/sl6s/t3901-dent-before.webp",
+          "thumb": "assets/photos/sl6s/t3901-dent-before-sm.webp",
+          "caption": "Dented dome, in the cabinet"
+        },
+        {
+          "full": "assets/photos/sl6s/t3901-dent-closeup.webp",
+          "thumb": "assets/photos/sl6s/t3901-dent-closeup-sm.webp",
+          "caption": "Close-up of the dent"
+        },
+        {
+          "full": "assets/photos/sl6s/t3901-dent-after.webp",
+          "thumb": "assets/photos/sl6s/t3901-dent-after-sm.webp",
+          "caption": "After: dent eased out"
         }
       ]
     },
@@ -1488,9 +1510,26 @@
           "basis": "official"
         }
       ],
-      "notes": null,
+      "notes": "Photos are of the crossovers in my SL6S pair. Marked parts: C1 ALCAP 6 µF, C2 ALCAP 4 µF, R1 EXPOTUS 11 W 3.3 Ω, an air-core coil at L1, and a black non-polar 50 V capacitor at C3 marked \"93-7712\" (value not readable). The large coil at L2 has a \"Celestion\" label, partly hidden. The readable values match the SL6S sheet's crossover (3.3 Ω, 4 µF, 6 µF). A mirrored \"SP…\" print shows through the board, which may be the bare PCB's own number, as with the SL600's SP4669.",
       "confirmed": true,
-      "source": "SL6S spec sheet (Celestion)"
+      "source": "SL6S spec sheet (Celestion); photos of the crossovers in my own SL6S pair",
+      "photos": [
+        {
+          "full": "assets/photos/sl6s/sa6916-board.webp",
+          "thumb": "assets/photos/sl6s/sa6916-board-sm.webp",
+          "caption": "Crossover board: C1 6 µF, C2 4 µF, R1 3.3 Ω, L1, C3 and L2"
+        },
+        {
+          "full": "assets/photos/sl6s/sa6916-coil-label.webp",
+          "thumb": "assets/photos/sl6s/sa6916-coil-label-sm.webp",
+          "caption": "L2 with its Celestion label, and the 93-7712 capacitor at C3"
+        },
+        {
+          "full": "assets/photos/sl6s/sa6916-dusty.webp",
+          "thumb": "assets/photos/sl6s/sa6916-dusty-sm.webp",
+          "caption": "Before cleaning, with dust on the board"
+        }
+      ]
     },
     {
       "number": "SA6913",
@@ -1684,11 +1723,16 @@
           "model": "sl6si",
           "role": "Crossover (C1)",
           "basis": "official"
+        },
+        {
+          "model": "c100",
+          "role": "Crossover in my pair (EXPOTUS, marked 6-0J250)",
+          "basis": "observed"
         }
       ],
-      "notes": null,
+      "notes": "Also found in my Celestion 100 crossover (1992): an EXPOTUS capacitor printed \"SP6199\" and \"6-0J250\", matching the 6 µF on the spec sheet.",
       "confirmed": true,
-      "source": "SL6Si spec sheet (Celestion)"
+      "source": "SL6Si spec sheet (Celestion); printed on a capacitor in my own Celestion 100 crossover"
     },
     {
       "number": "SP6200",
@@ -1720,11 +1764,16 @@
           "model": "sl6si",
           "role": "Crossover (C3)",
           "basis": "official"
+        },
+        {
+          "model": "c100",
+          "role": "Crossover in my pair (EXPOTUS, marked 10-0J250)",
+          "basis": "observed"
         }
       ],
-      "notes": null,
+      "notes": "Also found in my Celestion 100 crossover (1992): an EXPOTUS capacitor printed \"SP6201\" and \"10-0J250\", matching the 10 µF on the spec sheet.",
       "confirmed": true,
-      "source": "SL6Si spec sheet (Celestion)"
+      "source": "SL6Si spec sheet (Celestion); printed on a capacitor in my own Celestion 100 crossover"
     },
     {
       "number": "SP5272",
@@ -2229,11 +2278,16 @@
           "model": "sl600si",
           "role": "Crossover (C3)",
           "basis": "official"
+        },
+        {
+          "model": "c100",
+          "role": "Crossover in my pair (EXPOTUS, marked 8-0J250)",
+          "basis": "observed"
         }
       ],
-      "notes": null,
+      "notes": "Also found in my Celestion 100 crossover (1992): an EXPOTUS capacitor printed \"SP6259\" and \"8-0J250\", matching the 8 µF on the spec sheet.",
       "confirmed": true,
-      "source": "SL600Si spec sheet (Celestion)"
+      "source": "SL600Si spec sheet (Celestion); printed on a capacitor in my own Celestion 100 crossover"
     },
     {
       "number": "SP6258",

@@ -56,7 +56,8 @@ that officially share the part as "Same as (Celestion spec sheets)", and observe
 
 Optionally add `links` (`[{ "label": "...", "url": "https://..." }]`) for outside sources such as forum
 threads, shown under the notes. Optionally add `photos`, each `{ "full": "...webp", "thumb": "...-sm.webp", "caption": "..." }`.
-They show on the model card and open in a lightbox.
+They show on the model card and open in a lightbox. A model can have its own `photos` too, for things with no part number of their own
+(such as a crossover whose board number isn't known).
 
 `category` is one of `driver`, `speaker` (complete speaker T number), `crossover` (board),
 `component` (individual crossover part) or `accessory` (cabinet, grille, stands).

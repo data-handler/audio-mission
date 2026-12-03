@@ -689,7 +689,7 @@
                     drivers: mine.some(p => p.category === 'driver'),
                     specs: Object.keys(m.specs || {}).length > 0,
                     crossover: !!m.crossover,
-                    photos: mine.some(p => p.photos?.length),
+                    photos: !!m.photos?.length || mine.some(p => p.photos?.length),
                 };
             };
             const pipLabels = { drivers: 'Drivers', specs: 'Specs', crossover: 'Crossover', photos: 'Photos' };
@@ -725,7 +725,9 @@
                 const isRepl = p => /replacement/i.test(roleIn(p, m.id));
                 const drivers = mine.filter(p => p.category === 'driver').sort((a, b) => isRepl(a) - isRepl(b));
                 const spares = mine.filter(p => ['crossover', 'accessory'].includes(p.category));
-                const photos = mine.flatMap(part => (part.photos || []).map(ph => ({ part, ph })));
+                // Photos of the model itself (parts with no number of their own) first, then each part's.
+                const photos = [...(m.photos || []).map(ph => ({ part: null, ph })),
+                    ...mine.flatMap(part => (part.photos || []).map(ph => ({ part, ph })))];
                 const specs = Object.entries(m.specs || {});
                 const x = m.crossover;
                 // Other models using the same part: official links (Celestion spec sheets) apart from ones only found in my speakers.
@@ -743,7 +745,7 @@
                 const col1 = [
                     drivers.length ? block('Drivers', plist(drivers, true)) : '',
                     photos.length ? block('Photos', `<div class="photos">${photos.map(({ part, ph }) =>
-                        `<a href="${esc(ph.full)}" class="glightbox" data-gallery="${esc(m.id)}" data-title="${esc(part.number + ' · ' + ph.caption)}"><img src="${esc(ph.thumb)}" alt="${esc(part.number + ': ' + ph.caption)}" loading="lazy" width="120" height="160"></a>`).join('')}</div>`) : '',
+                        `<a href="${esc(ph.full)}" class="glightbox" data-gallery="${esc(m.id)}" data-title="${esc(part ? part.number + ' · ' + ph.caption : ph.caption)}"><img src="${esc(ph.thumb)}" alt="${esc(part ? part.number + ': ' + ph.caption : ph.caption)}" loading="lazy" width="120" height="160"></a>`).join('')}</div>`) : '',
                     m.spec_sheet ? `<a class="sheet" href="${esc(m.spec_sheet.pdf)}" target="_blank" rel="noopener"><img src="${esc(m.spec_sheet.preview)}" alt="" loading="lazy" width="46"><span>${esc(m.spec_sheet.title)}<small>Celestion · PDF</small></span></a>` : '',
                 ].join('');
                 const col2 = specs.length ? block('Specifications', `<dl>${specs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`) : '';
