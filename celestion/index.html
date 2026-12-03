@@ -385,6 +385,10 @@
         .plist .mono { font-family: var(--font-mono); font-weight: 600 }
         .plist .t { color: var(--accent) }
         .plist small { display: block; color: var(--muted); font-size: .82rem }
+        .pdf-link { margin: 1rem 0 0; font-size: .9rem }
+        .pdf-link a { font-weight: 600 }
+        .pdf-link span { color: var(--muted); margin-left: .4rem }
+        @media print { .pdf-link { display: none } }
         .plist .same a { color: inherit; text-decoration: underline; text-underline-offset: 2px }
 
         .panel dl { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: .4rem .9rem; margin: 0; font-size: .88rem }
@@ -486,6 +490,7 @@
                     <li><b>—</b> driver T numbers</li>
                     <li><b>—</b> part numbers in all</li>
                 </ul>
+                <p class="pdf-link"><a href="assets/celestion-sl-series.pdf" download>Download the whole reference as a PDF</a> <span>A4, every model and part opened out</span></p>
             </div>
         </div>
 

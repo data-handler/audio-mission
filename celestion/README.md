@@ -66,6 +66,17 @@ Use `value` for component values and `dcr` for measured DC resistance.
 Set `confirmed` to `true` only when the number has been read from a driver label or an original
 Celestion document.
 
+## PDF version
+
+`assets/celestion-sl-series.pdf` is a printable copy of the page with every model card and part note
+opened out, linked from the masthead. It doesn't update itself: after changing the data, rebuild it with
+
+```sh
+node celestion/tools/make-pdf.js
+```
+
+which needs Playwright with Chromium. Commit the new PDF with the data change.
+
 ## Assets
 
 - `assets/spec-sheets/` — spec sheet scans (PDF, with a WebP preview).
