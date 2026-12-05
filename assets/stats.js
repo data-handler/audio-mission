@@ -2,7 +2,7 @@
 // Put the site code from your GoatCounter account below (the "audiomission" in audiomission.goatcounter.com).
 // While it is empty, nothing loads and nothing is counted.
 (() => {
-    const CODE = '';
+    const CODE = 'audiomission';
     // Count only the live site: not local copies, previews or the PDF builder.
     if (!CODE || !/(^|\.)audiomission\.co\.uk$/.test(location.hostname)) return;
     const s = document.createElement('script');
