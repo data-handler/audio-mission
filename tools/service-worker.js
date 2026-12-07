@@ -1,7 +1,7 @@
 // Served from /tools/, so its scope is /tools/: it only takes over the design
 // tools' pages. The shared site files under /assets/ are cached too, so the
 // tools keep their fonts and styling offline.
-const CACHE_NAME = 'audio-mission-tools-v36';
+const CACHE_NAME = 'audio-mission-tools-v37';
 
 const APP_SHELL = [
   '/tools/',
@@ -42,6 +42,7 @@ const APP_SHELL = [
   '/tools/src/directivity.js',
   '/tools/src/project-library.js',
   '/tools/src/project-library-panel.js',
+  '/tools/src/coil.js',
   '/tools/diffraction/',
   '/tools/diffraction/index.html',
   '/tools/diffraction/main.js',
@@ -55,6 +56,9 @@ const APP_SHELL = [
   '/tools/crossover/',
   '/tools/crossover/index.html',
   '/tools/crossover/main.js',
+  '/tools/coil/',
+  '/tools/coil/index.html',
+  '/tools/coil/main.js',
 ];
 
 self.addEventListener('install', (event) => {

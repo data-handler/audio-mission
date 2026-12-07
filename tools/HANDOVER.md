@@ -273,3 +273,14 @@ Start small and get one tool genuinely good before moving on.
   accordingly: open a saved design first (collapsed-by-default `<details>` list, so it doesn't
   compete for attention), *then* - as a clearly separate, later step - name and save the one
   you're currently working on.
+- **Crossover coil calculator (`tools/coil/`):** air-core multilayer inductors. Turns from
+  Wheeler's multilayer formula (Proc. IRE 1928, ~1% for normal proportions) on a bobbin of
+  given core diameter and winding length, wound in neat stacked layers (turns per layer =
+  winding length / overall wire diameter); wire length summed layer by layer; DCR and copper
+  weight for annealed copper at 20 °C (IACS). Enamel allowance from typical IEC 60317 grade 1/2
+  overall diameters, interpolated for in-between sizes. With a target DCR, scans wire diameter
+  for the size that hits both L and DCR (DCR falls steadily with thicker wire on a fixed bobbin)
+  and shows the standard sizes either side. Test case: Celestion SL6S tweeter shunt coil,
+  0.25 mH / 1.7 Ω, solves to 0.32-0.34 mm on 16-20 mm bobbins. Maths in `src/coil.js`. Not
+  covered: cored coils, orthocyclic (nested) winding, leads in the DCR. Note: on a bigger
+  bobbin the same wire doesn't always give a lower DCR (fewer but longer turns).
