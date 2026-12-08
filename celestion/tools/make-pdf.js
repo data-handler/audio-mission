@@ -45,7 +45,7 @@ const types = {
         const wrap = document.createElement('div');
         wrap.id = 'print-panels';
         wrap.innerHTML = panels.map(h => `<div class="panel" style="display:block;margin:0 0 1.2rem">${h}</div>`).join('');
-        wrap.querySelectorAll('[data-close]').forEach(x => x.remove());
+        wrap.querySelectorAll('[data-close], .panel-actions a').forEach(x => x.remove());
         document.getElementById('model-list').after(wrap);
         document.querySelectorAll('tr.details').forEach(r => { r.hidden = false; });
         document.querySelectorAll('img[loading=lazy]').forEach(i => { i.loading = 'eager'; });

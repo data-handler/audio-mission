@@ -10,7 +10,7 @@ Source for https://www.audiomission.co.uk: DIY loudspeaker projects in one site.
 | `/tools/` | Browser-based speaker design tools (has its own `package.json` and tests) |
 | `/privacy/` | What the site records (visitor statistics, hosting) |
 
-Static files on GitHub Pages, no build step. Every page loads `/assets/site.css`
+Static files on GitHub Pages, no build step (except the Celestion pages, see `celestion/README.md`). Every page loads `/assets/site.css`
 (self-hosted fonts, colour tokens, site header and footer) and `/assets/theme.js`
 (the Auto/Light/Dark switch) and `/assets/stats.js` (visitor statistics), then its own page styles. Links between sections use
 root-relative paths, so preview from the repository root:
