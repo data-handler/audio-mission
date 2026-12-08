@@ -4,8 +4,23 @@ Source for https://www.audiomission.co.uk/celestion/ — a reference for the Cel
 (SL6, SL60, SL600, SL6S, SL700, SL6Si, SL12Si, SL600Si, SL700SE and the System 6000 subwoofer)
 and the related Celestion 100.
 
-Static site on GitHub Pages. No build step: `index.html` renders everything from
-`data/celestion.json`.
+Static site on GitHub Pages. `index.html` renders the interactive lookup from `data/celestion.json` in the browser.
+
+## Model pages and static HTML
+
+So search engines (and visitors without JavaScript) can read the data, a script writes it out as plain HTML:
+
+- one page per model at `/celestion/<id>/` (drivers, specs, crossover, spare parts, notes, photos)
+- the stats, model tiles and part-number table inside `index.html`, between the `<!-- build:… -->` markers
+- the model pages' entries in `/sitemap.xml`
+
+After changing `data/celestion.json`, run it and commit what it changes:
+
+```sh
+node celestion/tools/build-pages.js
+```
+
+No dependencies. Don't edit the model pages or the marked parts of `index.html` by hand: the next run overwrites them.
 
 ## Adding data
 
