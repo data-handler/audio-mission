@@ -69,3 +69,8 @@ dd { margin: 0 }
 .model-links a { color: var(--ink) }
 .model-links a:hover { border-color: var(--accent); color: var(--accent) }
 .model-links span { background: var(--ink); border-color: var(--ink); color: var(--bg) }
+
+.diagram { margin: 0 0 1rem }
+.diagram a { display: block; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: .5rem }
+.diagram img { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto }
+.diagram figcaption { color: var(--muted); font-size: .88rem; margin-top: .4rem }

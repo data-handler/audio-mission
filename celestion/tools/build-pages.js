@@ -151,7 +151,7 @@ function modelPage(m) {
     const title = `${fullName(m)}${m.t_number ? ` (${m.t_number})` : ''} ${x ? 'Crossover, Drivers' : 'Drivers'} & Spare Parts · Audio Mission`;
     const description = [
         `${fullName(m)} loudspeaker reference`,
-        x ? ': crossover component values and diagram' : '',
+        x ? `: crossover ${x.diagram ? 'circuit diagram and component values' : 'component values'}` : '',
         driverNums.length ? `${x ? ', ' : ': '}driver part numbers ${driverNums.slice(0, 4).join(', ')}` : '',
         specs.length ? ', specifications' : '',
         m.spec_sheet ? ' and the original Celestion spec sheet' : '',
@@ -164,6 +164,7 @@ function modelPage(m) {
                     ${specs.length ? `<dl>${specs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
                     ${m.spec_sheet ? `<a class="sheet" href="${esc(asset(m.spec_sheet.pdf))}" target="_blank" rel="noopener"><img src="${esc(asset(m.spec_sheet.preview))}" alt="" loading="lazy" width="46"><span>${esc(m.spec_sheet.title)}<small>Original Celestion document · PDF</small></span></a>` : ''}</section>`);
     if (x) sections.push(`<section id="crossover"><h2>Crossover</h2>
+                    ${x.diagram ? `<figure class="diagram"><a href="${esc(asset(x.diagram.full))}" class="glightbox" data-title="${esc(fullName(m))} crossover circuit diagram"><img src="${esc(asset(x.diagram.thumb))}" alt="${esc(fullName(m))} crossover circuit diagram from the original Celestion spec sheet" loading="lazy"></a><figcaption>${esc(fullName(m))} crossover circuit diagram, from the original Celestion spec sheet. Tap to enlarge.</figcaption></figure>` : ''}
                     <p><strong>High-frequency (tweeter):</strong> ${esc(x.hf)}</p>
                     <p><strong>Bass:</strong> ${esc(x.bass)}</p>
                     ${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}

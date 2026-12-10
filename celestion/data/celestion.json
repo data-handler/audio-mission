@@ -27,7 +27,12 @@
       "crossover": {
         "hf": "4.7 µF in series → 0.25 mH to ground → 3.3 µF in parallel with an adjustable coil (0.021–0.023 mH), in series → 0.023 mH in series → 1.5 µF across the tweeter.",
         "bass": "2.8 mH in series, 8 µF across the bass unit.",
-        "note": "As drawn on the spec sheet; some HF values are handwritten additions to the printed diagram."
+        "note": "As drawn on the spec sheet; some HF values are handwritten additions to the printed diagram.",
+        "diagram": {
+          "full": "assets/crossovers/celestion-sl6-crossover.webp",
+          "thumb": "assets/crossovers/celestion-sl6-crossover-sm.webp",
+          "source": "Cropped from the original Celestion spec sheet"
+        }
       },
       "notes": "The sheet lists T3504 as walnut, with black (T3505), Rio rosewood (T3513) and Mexican (T3514) variants. The non-walnut versions list a different HF unit, T3515/P. The original HF unit T3506/P is crossed out and replaced in handwriting by T3687/P, and the repair kits (T3506/R, T3507/R) are marked \"NA\"."
     },
@@ -56,7 +61,12 @@
       "crossover": {
         "hf": "4.7 µF in series → 0.25 mH to ground → 3.3 µF in parallel with an adjustable coil (0.022–0.025 mH), in series → 0.023 mH in series → 1.5 µF across the tweeter.",
         "bass": "2.8 mH in series, 8 µF across the bass unit.",
-        "note": "As drawn on the spec sheet."
+        "note": "As drawn on the spec sheet.",
+        "diagram": {
+          "full": "assets/crossovers/celestion-sl600-crossover.webp",
+          "thumb": "assets/crossovers/celestion-sl600-crossover-sm.webp",
+          "source": "Cropped from the original Celestion spec sheet"
+        }
       },
       "notes": "The HF unit (T3962/P) was supplied with its matched crossover, SA6616. Repair kits are marked \"N.A.\".",
       "restoration": {
@@ -89,7 +99,12 @@
       "crossover": {
         "hf": "4.7 µF in series → 0.25 mH to ground → 3.3 µF in parallel with an adjustable coil (0.022–0.024 mH), in series → 0.023 mH in series → 1.5 µF across the tweeter.",
         "bass": "2.8 mH in series, 8 µF across the bass unit.",
-        "note": "As drawn on the spec sheet: the same circuit as the SL6 and SL600."
+        "note": "As drawn on the spec sheet: the same circuit as the SL6 and SL600.",
+        "diagram": {
+          "full": "assets/crossovers/celestion-sl60-crossover.webp",
+          "thumb": "assets/crossovers/celestion-sl60-crossover-sm.webp",
+          "source": "Cropped from the original Celestion spec sheet"
+        }
       },
       "notes": "Same drivers as an SL600-era SL6: T3687 tweeter and T3785 bass unit. The HF unit was supplied with matched crossover SA6386, the same number as the SL6 crossover."
     },
@@ -119,7 +134,12 @@
       "crossover": {
         "hf": "3.3 Ω in series → 4 µF in series → 0.25 mH (1.7 Ω) to ground → 6 µF in series to the tweeter.",
         "bass": "2.8 mH in series, 10 µF across the bass unit.",
-        "note": "As drawn on the spec sheet."
+        "note": "As drawn on the spec sheet.",
+        "diagram": {
+          "full": "assets/crossovers/celestion-sl6s-crossover.webp",
+          "thumb": "assets/crossovers/celestion-sl6s-crossover-sm.webp",
+          "source": "Cropped from the original Celestion spec sheet"
+        }
       },
       "notes": "T3900 is the walnut version and T3919 black. A repair kit (T3901/R) is listed for the tweeter."
     },
@@ -181,7 +201,12 @@
       "crossover": {
         "hf": "1.5 µF (SP6038) in series → shunt 0.72 mH coil (SP6044) with 1 Ω (SP6045) to ground → 6 µF (SP6036) in series from the coil's 0.25 mH tapping to the tweeter.",
         "bass": "3.2 mH (SP6046) in series, 9 µF (SP6037) across the bass unit.",
-        "note": "Topology as drawn on the spec sheet."
+        "note": "Topology as drawn on the spec sheet.",
+        "diagram": {
+          "full": "assets/crossovers/celestion-sl700-crossover.webp",
+          "thumb": "assets/crossovers/celestion-sl700-crossover-sm.webp",
+          "source": "Cropped from the original Celestion spec sheet"
+        }
       },
       "notes": "Next to the bass unit spare (T4045/P), the sheet has a handwritten note: \"use 3902\". That is T3902, the bass/mid unit also found in my SL6S pair: it replaced T4045 as the spare bass unit."
     },
@@ -214,7 +239,12 @@
       "crossover": {
         "hf": "3.3 Ω (R1, SP5272) in series → 4 µF (C2, SP6200) in series → 0.25 mH (L1, SA6922) to ground → 6 µF (C1, SP6199) in series to the tweeter.",
         "bass": "2.6 mH (L2, SA7296) in series, 10 µF (C3, SP6201) across the bass unit.",
-        "note": "As drawn on the spec sheet."
+        "note": "As drawn on the spec sheet.",
+        "diagram": {
+          "full": "assets/crossovers/celestion-sl6si-crossover.webp",
+          "thumb": "assets/crossovers/celestion-sl6si-crossover-sm.webp",
+          "source": "Cropped from the original Celestion spec sheet"
+        }
       },
       "notes": "Same drive units as the SL6S (T3901 tweeter, T3902 bass unit), with a revised crossover and Medite cabinet."
     },
@@ -247,7 +277,12 @@
       "crossover": {
         "hf": "7 µF (C1, SP6132) and 3 µF (C2, SP6131) with 0.25 mH (L1, SA6853) to ground; R1 (SP6185) is shown dashed beside L1.",
         "bass": "One bass unit: 2.6 mH (L2, SA7288) in series with 8 µF (C3, SP6133) across it. The other: 5.8 mH (L3, SA7287) with 29 µF (C5, SP5194), 24 µF (C6, SP2191), 3 µF (C4, SP6131) and 1.0 Ω (R2, SP5019).",
-        "note": "Part of the HF circuit is cut off at the edge of the scan, so check the sheet before building from this."
+        "note": "Part of the HF circuit is cut off at the edge of the scan, so check the sheet before building from this.",
+        "diagram": {
+          "full": "assets/crossovers/celestion-sl12si-crossover.webp",
+          "thumb": "assets/crossovers/celestion-sl12si-crossover-sm.webp",
+          "source": "Cropped from the original Celestion spec sheet"
+        }
       },
       "notes": "Uses the SL6Si tweeter repair kit (T3901/R), though the tweeter itself has its own number (T4076/P)."
     },
@@ -280,7 +315,12 @@
       "crossover": {
         "hf": "4.3 µF (C4, SP6258) in series → 0.25 mH (L3, SA5862) to ground → 3.3 µF (C2, SP4293) in parallel with 0.02 mH (L2, SA7286, adjusted on test) → 0.026 mH (L1, SA7285) in series → 1.5 µF (C1, SP3212) with 1 Ω 5 W (R1, SP5019) across the tweeter.",
         "bass": "2.8 mH (L4, SA6426) in series, 8 µF (C3, SP6259) across the bass unit.",
-        "note": "As drawn on the spec sheet. \"A.O.T.\" on L2 means adjusted on test."
+        "note": "As drawn on the spec sheet. \"A.O.T.\" on L2 means adjusted on test.",
+        "diagram": {
+          "full": "assets/crossovers/celestion-sl600si-crossover.webp",
+          "thumb": "assets/crossovers/celestion-sl600si-crossover-sm.webp",
+          "source": "Cropped from the original Celestion spec sheet"
+        }
       },
       "notes": "The tweeter (T4047) and crossover (SA7284) were supplied as a matched pair, T4136/P. Same bass unit as the SL600 (T3785)."
     },
@@ -310,7 +350,12 @@
       "crossover": {
         "hf": "2.7 Ω (SP6675) → 4.7 µF (SP6677) in series → shunt 0.196 mH coil (SP6678) with 1.8 Ω (SP6674) to ground → 4.7 µF (SP6677) → 3.9 Ω (SP6676) in series to the tweeter.",
         "bass": "2.65 mH (SA7488) in series, 8 µF (SP6133) across the bass unit.",
-        "note": "Topology as drawn on the spec sheet. The sheet doesn't state a crossover frequency."
+        "note": "Topology as drawn on the spec sheet. The sheet doesn't state a crossover frequency.",
+        "diagram": {
+          "full": "assets/crossovers/celestion-sl700se-crossover.webp",
+          "thumb": "assets/crossovers/celestion-sl700se-crossover-sm.webp",
+          "source": "Cropped from the original Celestion spec sheet"
+        }
       },
       "notes": "The spec sheet is titled \"Celestion 700 SE\". It has \"12 MAR 90\" handwritten next to the T number. Same cabinet part (SA6879) and tweeter (T4044) as the SL700, with a different bass unit and crossovers."
     },
