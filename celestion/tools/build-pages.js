@@ -43,6 +43,11 @@ const head = ({ title, description, canonical }) => `<!doctype html>
     <meta name="author" content="Nick Adkinson">
     <meta name="color-scheme" content="light dark">
     <link rel="canonical" href="${esc(canonical)}">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Audio Mission">
+    <meta property="og:title" content="${esc(title.replace(/ · Audio Mission$/, ''))}">
+    <meta property="og:description" content="${esc(description)}">
+    <meta property="og:url" content="${esc(canonical)}">
     <script>
         // Apply a saved theme before first paint so there's no flash.
         try {
@@ -143,11 +148,11 @@ function modelPage(m) {
                     </li>`;
 
     const driverNums = drivers.map(p => p.number);
-    const title = `${fullName(m)}${m.t_number ? ` (${m.t_number})` : ''} Drivers & Spare Parts · Audio Mission`;
+    const title = `${fullName(m)}${m.t_number ? ` (${m.t_number})` : ''} ${x ? 'Crossover, Drivers' : 'Drivers'} & Spare Parts · Audio Mission`;
     const description = [
         `${fullName(m)} loudspeaker reference`,
-        driverNums.length ? `: driver part numbers ${driverNums.slice(0, 4).join(', ')}` : '',
-        x ? ', crossover values' : '',
+        x ? ': crossover component values and diagram' : '',
+        driverNums.length ? `${x ? ', ' : ': '}driver part numbers ${driverNums.slice(0, 4).join(', ')}` : '',
         specs.length ? ', specifications' : '',
         m.spec_sheet ? ' and the original Celestion spec sheet' : '',
         m.owned ? ', with notes and photos from a pair I own.' : '.',
@@ -161,7 +166,9 @@ function modelPage(m) {
     if (x) sections.push(`<section id="crossover"><h2>Crossover</h2>
                     <p><strong>High-frequency (tweeter):</strong> ${esc(x.hf)}</p>
                     <p><strong>Bass:</strong> ${esc(x.bass)}</p>
-                    ${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}</section>`);
+                    ${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}
+                    ${m.spec_sheet ? `<p>The ${esc(fullName(m))} crossover circuit diagram is drawn on the <a href="${esc(asset(m.spec_sheet.pdf))}" target="_blank" rel="noopener">original Celestion spec sheet (PDF) ↗</a>.</p>` : ''}
+                    <p>Rewinding or replacing an air-core coil? The <a href="/tools/coil/">crossover coil calculator</a> works out turns, layers and wire gauge to match a target inductance and DCR.</p></section>`);
     if (spares.length) sections.push(`<section id="parts"><h2>Spare parts</h2><ul class="parts">${spares.map(partEntry).join('')}</ul></section>`);
     if (photos.length) sections.push(`<section id="photos"><h2>Photos</h2><div class="photos">${photos.map(({ part, ph }) => {
         const cap = part ? `${part.number} · ${ph.caption}` : ph.caption;
@@ -187,9 +194,9 @@ ${bar}
         <div class="mast">
             <div class="wrap">
                 <nav class="crumbs" aria-label="Breadcrumb"><a href="/celestion/">Celestion SL series</a> <span aria-hidden="true">/</span> ${esc(m.name)}</nav>
-                <h1>${esc(fullName(m))} <em>drivers &amp; parts</em></h1>
+                <h1>${esc(fullName(m))} <em>${x ? 'crossover, drivers &amp; parts' : 'drivers &amp; parts'}</em></h1>
                 <div class="tile-sub">${subline(m)}</div>
-                <p class="lede">Driver T numbers, spare parts${x ? ', crossover values' : ''}${m.spec_sheet ? ' and the original spec sheet' : ''} for the ${esc(fullName(m))}, from Celestion's own documents${m.owned ? ' and the pair on my bench' : ''}.</p>
+                <p class="lede">${x ? 'Crossover values, driver' : 'Driver'} T numbers, spare parts${m.spec_sheet ? ' and the original spec sheet' : ''} for the ${esc(fullName(m))}, from Celestion's own documents${m.owned ? ' and the pair on my bench' : ''}.</p>
             </div>
         </div>
         <div class="wrap body">
