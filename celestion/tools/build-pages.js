@@ -6,6 +6,9 @@
 //   - the model pages' entries in /sitemap.xml
 // Run after changing the data:  node celestion/tools/build-pages.js   (no dependencies)
 const fs = require('fs');
+const crypto = require('crypto');
+// Version the model-page stylesheet by its content so phones don't keep a stale copy.
+const cssVer = crypto.createHash('sha1').update(fs.readFileSync(require('path').join(__dirname, '../assets/model-page.css'))).digest('hex').slice(0, 8);
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -57,7 +60,7 @@ const head = ({ title, description, canonical }) => `<!doctype html>
     </script>
     <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/site.css">
-    <link rel="stylesheet" href="/celestion/assets/model-page.css">
+    <link rel="stylesheet" href="/celestion/assets/model-page.css?v=${cssVer}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/css/glightbox.min.css">
 </head>`;
 
@@ -164,7 +167,7 @@ function modelPage(m) {
                     ${specs.length ? `<dl>${specs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
                     ${m.spec_sheet ? `<a class="sheet" href="${esc(asset(m.spec_sheet.pdf))}" target="_blank" rel="noopener"><img src="${esc(asset(m.spec_sheet.preview))}" alt="" loading="lazy" width="46"><span>${esc(m.spec_sheet.title)}<small>Original Celestion document · PDF</small></span></a>` : ''}</section>`);
     if (x) sections.push(`<section id="crossover"><h2>Crossover</h2>
-                    ${x.diagram ? `<figure class="diagram"><a href="${esc(asset(x.diagram.full))}" class="glightbox" data-title="${esc(fullName(m))} crossover circuit diagram"><img src="${esc(asset(x.diagram.thumb))}" alt="${esc(fullName(m))} crossover circuit diagram from the original Celestion spec sheet" loading="lazy"></a><figcaption>${esc(fullName(m))} crossover circuit diagram, from the original Celestion spec sheet. Tap to enlarge.</figcaption></figure>` : ''}
+                    ${x.diagram ? `<figure class="diagram" style="margin:0 0 1rem"><a href="${esc(asset(x.diagram.full))}" class="glightbox" data-title="${esc(fullName(m))} crossover circuit diagram"><img src="${esc(asset(x.diagram.thumb))}" alt="${esc(fullName(m))} crossover circuit diagram from the original Celestion spec sheet" loading="lazy" style="display:block;width:100%;max-width:640px;height:auto;margin:0 auto"></a><figcaption>${esc(fullName(m))} crossover circuit diagram, from the original Celestion spec sheet. Tap to enlarge.</figcaption></figure>` : ''}
                     <p><strong>High-frequency (tweeter):</strong> ${esc(x.hf)}</p>
                     <p><strong>Bass:</strong> ${esc(x.bass)}</p>
                     ${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}
