@@ -138,6 +138,17 @@ const partLinks = p => (p.links || []).map(l => l.url.startsWith('/')
     ? `<a href="${esc(l.url)}">${esc(l.label)} →</a>`
     : `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('');
 
+// Each coil value in a crossover description ("0.25 mH", or "0.25 mH (1.7 Ω)" with its DCR) becomes a
+// link that opens the coil calculator already filled in. Takes escaped text. Skips the ends of a range
+// ("0.021–0.023 mH", an adjustable coil) and a tapping on another coil ("0.25 mH tapping").
+const coilLinks = (escaped, m, section) => escaped.replace(
+    /(?<![\d.–-])(\d+(?:\.\d+)?) mH(?! tapping)(?: \((\d+(?:\.\d+)?) Ω\))?/g,
+    (text, l, dcr) => {
+        const name = `${fullName(m)} ${section} ${l} mH coil`;
+        const query = new URLSearchParams({ l, ...(dcr ? { dcr } : {}), name }).toString();
+        return `<a href="/tools/coil/?${esc(query)}" title="Work out an air-core coil for this value">${text}</a>`;
+    });
+
 function modelPage(m) {
     const mine = partsFor(m.id);
     const isRepl = p => /replacement/i.test(roleIn(p, m.id));
@@ -184,11 +195,11 @@ function modelPage(m) {
                     ${m.spec_sheet ? `<a class="sheet" href="${esc(asset(m.spec_sheet.pdf))}" target="_blank" rel="noopener"><img src="${esc(asset(m.spec_sheet.preview))}" alt="" loading="lazy" ${sizeAttrs(m.spec_sheet.preview, 46)}><span>${esc(m.spec_sheet.title)}<small>Original Celestion document · PDF</small></span></a>` : ''}</section>`);
     if (x) sections.push(`<section id="crossover"><h2>Crossover</h2>
                     ${x.diagram ? `<figure class="diagram" style="margin:0 0 1rem"><a href="${esc(asset(x.diagram.full))}" class="glightbox" data-title="${esc(fullName(m))} crossover circuit diagram"><img src="${esc(asset(x.diagram.thumb))}" alt="${esc(fullName(m))} crossover circuit diagram from the original Celestion spec sheet" loading="lazy" ${sizeAttrs(x.diagram.thumb)} style="display:block;width:100%;max-width:640px;height:auto;margin:0 auto"></a><figcaption>${esc(fullName(m))} crossover circuit diagram, from the original Celestion spec sheet. Tap to enlarge.</figcaption></figure>` : ''}
-                    <p><strong>High-frequency (tweeter):</strong> ${esc(x.hf)}</p>
-                    <p><strong>Bass:</strong> ${esc(x.bass)}</p>
+                    <p><strong>High-frequency (tweeter):</strong> ${coilLinks(esc(x.hf), m, 'tweeter')}</p>
+                    <p><strong>Bass:</strong> ${coilLinks(esc(x.bass), m, 'bass')}</p>
                     ${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}
                     ${m.spec_sheet ? `<p>The ${esc(fullName(m))} crossover circuit diagram is drawn on the <a href="${esc(asset(m.spec_sheet.pdf))}" target="_blank" rel="noopener">original Celestion spec sheet (PDF) ↗</a>.</p>` : ''}
-                    <p>Rewinding or replacing an air-core coil? The <a href="/tools/coil/">crossover coil calculator</a> works out turns, layers and wire gauge to match a target inductance and DCR.</p></section>`);
+                    <p>Rewinding or replacing a coil? Each coil value above opens the <a href="/tools/coil/">crossover coil calculator</a> with that value (and its DCR, where the spec sheet gives one) filled in, to work out turns, layers and wire gauge. It covers air-core coils only, so check the original isn’t wound on a ferrite or iron core first.</p></section>`);
     if (spares.length) sections.push(`<section id="parts"><h2>Spare parts</h2><ul class="parts">${spares.map(partEntry).join('')}</ul></section>`);
     if (photos.length) sections.push(`<section id="photos"><h2>Photos</h2><div class="photos">${photos.map(({ part, ph }) => {
         const cap = part ? `${part.number} · ${ph.caption}` : ph.caption;
