@@ -30,6 +30,15 @@ viewer is [GLightbox](https://github.com/biati-digital/glightbox) 3.3.0 (MIT) in
 add a new version folder and point the pages (and `celestion/tools/build-pages.js`) at it, so no
 browser keeps a stale copy.
 
+## Structured data
+
+Build and restoration pages carry a `<script type="application/ld+json">` block in their `<head>`
+(an `Article` plus breadcrumbs), and the Builds and Restorations index pages a `CollectionPage`
+listing them, so search engines can show them as articles with dates and a breadcrumb trail.
+When you change what one of those pages says, set its `dateModified` to that day; a new build or
+restoration page needs its own block (copy a sibling's and change the URLs, text, image and dates)
+and an entry in its section's `ItemList`. Check a page with Google's Rich Results Test after editing.
+
 ## Visitor statistics
 
 `/assets/stats.js` loads [GoatCounter](https://www.goatcounter.com/): no cookies, no personal
