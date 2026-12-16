@@ -11,6 +11,11 @@
     <meta name="author" content="Nick Adkinson">
     <meta name="color-scheme" content="light dark">
     <link rel="canonical" href="https://www.audiomission.co.uk/celestion/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Audio Mission">
+    <meta property="og:title" content="Celestion SL Series Drivers, T Numbers &amp; Spare Parts">
+    <meta property="og:url" content="https://www.audiomission.co.uk/celestion/">
+    <meta property="og:image" content="https://www.audiomission.co.uk/celestion/assets/crossovers/celestion-sl600-crossover.webp">
     <script>
         // Apply a saved theme before first paint so there's no flash.
         try {
@@ -737,7 +742,6 @@
                 <a href="/celestion/">Celestion SL series</a>
                 <a href="/restorations/">Restorations</a>
                 <a href="/tools/">Speaker design tools</a>
-                <a href="#top">Back to top ↑</a>
                 <a href="/privacy/">Privacy</a>
             </nav>
         </div>
@@ -911,7 +915,7 @@
                     drivers.length ? block('Drivers', plist(drivers, true)) : '',
                     photos.length ? block('Photos', `<div class="photos">${photos.map(({ part, ph }) =>
                         `<a href="${esc(ph.full)}" class="glightbox" data-gallery="${esc(m.id)}" data-title="${esc(part ? part.number + ' · ' + ph.caption : ph.caption)}"><img src="${esc(ph.thumb)}" alt="${esc(part ? part.number + ': ' + ph.caption : ph.caption)}" loading="lazy" width="120" height="160"></a>`).join('')}</div>`) : '',
-                    m.spec_sheet ? `<a class="sheet" href="${esc(m.spec_sheet.pdf)}" target="_blank" rel="noopener"><img src="${esc(m.spec_sheet.preview)}" alt="" loading="lazy" width="46"><span>${esc(m.spec_sheet.title)}<small>Celestion · PDF</small></span></a>` : '',
+                    m.spec_sheet ? `<a class="sheet" href="${esc(m.spec_sheet.pdf)}" target="_blank" rel="noopener"><img src="${esc(m.spec_sheet.preview)}" alt="" loading="lazy" width="46" height="65"><span>${esc(m.spec_sheet.title)}<small>Celestion · PDF</small></span></a>` : '',
                 ].join('');
                 const col2 = specs.length ? block('Specifications', `<dl>${specs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`) : '';
                 const col3 = [

@@ -12,7 +12,7 @@ Source for https://www.audiomission.co.uk: DIY loudspeaker projects in one site.
 
 Static files on GitHub Pages, no build step (except the Celestion pages, see `celestion/README.md`). Every page loads `/assets/site.css`
 (self-hosted fonts, colour tokens, site header and footer) and `/assets/theme.js`
-(the Auto/Light/Dark switch) and `/assets/stats.js` (visitor statistics), then its own page styles. Links between sections use
+(the Auto/Light/Dark switch) and `/assets/stats.js` (visitor statistics), then its own page styles (restoration pages share `/restorations/restoration.css`, Celestion model pages `/celestion/assets/model-page.css`). Links between sections use
 root-relative paths, so preview from the repository root:
 
 ```sh

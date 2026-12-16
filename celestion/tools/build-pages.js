@@ -17,6 +17,22 @@ const SITE = 'https://www.audiomission.co.uk';
 const data = JSON.parse(fs.readFileSync(path.join(DIR, 'data', 'celestion.json'), 'utf8'));
 const today = new Date().toISOString().slice(0, 10);
 
+// Pixel size of a WebP image (VP8, VP8L or VP8X header), so <img> tags can carry a width and height
+// and the page doesn't jump about as images load. No dependencies, like the rest of this script.
+function webpSize(file) {
+    const b = fs.readFileSync(file);
+    const kind = b.toString('ascii', 12, 16);
+    if (kind === 'VP8 ') return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+    if (kind === 'VP8L') { const n = b.readUInt32LE(21); return { w: (n & 0x3fff) + 1, h: ((n >> 14) & 0x3fff) + 1 }; }
+    if (kind === 'VP8X') return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+    throw new Error(`Not a WebP image: ${file}`);
+}
+// Width and height attributes for an image in the data (path relative to /celestion/), scaled to a display width if given.
+function sizeAttrs(p, displayWidth) {
+    const { w, h } = webpSize(path.join(ROOT, asset(p)));
+    return displayWidth ? `width="${displayWidth}" height="${Math.round((displayWidth * h) / w)}"` : `width="${w}" height="${h}"`;
+}
+
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Paths in the data are relative to /celestion/; model pages sit one level down, so make them absolute.
 const asset = p => (/^(https?:|\/)/.test(p) ? p : '/celestion/' + p);
@@ -35,7 +51,7 @@ const tbc = '<span class="tbc">tbc</span>';
 const chev = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
 // ---------- Shared page furniture (matches the rest of the site) ----------
-const head = ({ title, description, canonical }) => `<!doctype html>
+const head = ({ title, description, canonical, image }) => `<!doctype html>
 <html lang="en">
 
 <head>
@@ -50,7 +66,8 @@ const head = ({ title, description, canonical }) => `<!doctype html>
     <meta property="og:site_name" content="Audio Mission">
     <meta property="og:title" content="${esc(title.replace(/ · Audio Mission$/, ''))}">
     <meta property="og:description" content="${esc(description)}">
-    <meta property="og:url" content="${esc(canonical)}">
+    <meta property="og:url" content="${esc(canonical)}">${image ? `
+    <meta property="og:image" content="${esc(SITE + asset(image))}">` : ''}
     <script>
         // Apply a saved theme before first paint so there's no flash.
         try {
@@ -95,7 +112,6 @@ const footer = `    <footer class="site-footer">
                 <a href="/celestion/">Celestion SL series</a>
                 <a href="/restorations/">Restorations</a>
                 <a href="/tools/">Speaker design tools</a>
-                <a href="#top">Back to top ↑</a>
                 <a href="/privacy/">Privacy</a>
             </nav>
         </div>
@@ -165,9 +181,9 @@ function modelPage(m) {
     if (drivers.length) sections.push(`<section id="drivers"><h2>Drivers</h2><ul class="parts">${drivers.map(partEntry).join('')}</ul></section>`);
     if (specs.length || m.spec_sheet) sections.push(`<section id="specs"><h2>Specifications</h2>
                     ${specs.length ? `<dl>${specs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
-                    ${m.spec_sheet ? `<a class="sheet" href="${esc(asset(m.spec_sheet.pdf))}" target="_blank" rel="noopener"><img src="${esc(asset(m.spec_sheet.preview))}" alt="" loading="lazy" width="46"><span>${esc(m.spec_sheet.title)}<small>Original Celestion document · PDF</small></span></a>` : ''}</section>`);
+                    ${m.spec_sheet ? `<a class="sheet" href="${esc(asset(m.spec_sheet.pdf))}" target="_blank" rel="noopener"><img src="${esc(asset(m.spec_sheet.preview))}" alt="" loading="lazy" ${sizeAttrs(m.spec_sheet.preview, 46)}><span>${esc(m.spec_sheet.title)}<small>Original Celestion document · PDF</small></span></a>` : ''}</section>`);
     if (x) sections.push(`<section id="crossover"><h2>Crossover</h2>
-                    ${x.diagram ? `<figure class="diagram" style="margin:0 0 1rem"><a href="${esc(asset(x.diagram.full))}" class="glightbox" data-title="${esc(fullName(m))} crossover circuit diagram"><img src="${esc(asset(x.diagram.thumb))}" alt="${esc(fullName(m))} crossover circuit diagram from the original Celestion spec sheet" loading="lazy" style="display:block;width:100%;max-width:640px;height:auto;margin:0 auto"></a><figcaption>${esc(fullName(m))} crossover circuit diagram, from the original Celestion spec sheet. Tap to enlarge.</figcaption></figure>` : ''}
+                    ${x.diagram ? `<figure class="diagram" style="margin:0 0 1rem"><a href="${esc(asset(x.diagram.full))}" class="glightbox" data-title="${esc(fullName(m))} crossover circuit diagram"><img src="${esc(asset(x.diagram.thumb))}" alt="${esc(fullName(m))} crossover circuit diagram from the original Celestion spec sheet" loading="lazy" ${sizeAttrs(x.diagram.thumb)} style="display:block;width:100%;max-width:640px;height:auto;margin:0 auto"></a><figcaption>${esc(fullName(m))} crossover circuit diagram, from the original Celestion spec sheet. Tap to enlarge.</figcaption></figure>` : ''}
                     <p><strong>High-frequency (tweeter):</strong> ${esc(x.hf)}</p>
                     <p><strong>Bass:</strong> ${esc(x.bass)}</p>
                     ${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}
@@ -189,7 +205,7 @@ function modelPage(m) {
         ? `<span aria-current="page">${esc(o.name)}</span>`
         : `<a href="${modelUrl(o.id)}">${esc(o.name)}</a>`).join('');
 
-    return `${head({ title, description, canonical: SITE + modelUrl(m.id) })}
+    return `${head({ title, description, canonical: SITE + modelUrl(m.id), image: x?.diagram?.full ?? photos[0]?.ph.full ?? m.spec_sheet?.preview })}
 
 <body>
 ${bar}
@@ -217,10 +233,22 @@ ${bar}
 ${footer}`;
 }
 
+// Sitemap dates should say when a page last changed, not when this script last ran: keep each page's
+// existing date unless what's written for it is different.
+const smFile = path.join(ROOT, 'sitemap.xml');
+let sm = fs.readFileSync(smFile, 'utf8');
+const lastmod = Object.fromEntries([...sm.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map(([, loc, date]) => [loc, date]));
+const changed = (file, html) => !fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== html;
+const dateFor = (url, isChanged) => (isChanged || !lastmod[SITE + url] ? today : lastmod[SITE + url]);
+const modelDates = {};
+
 for (const m of data.models) {
     const out = path.join(DIR, m.id);
     fs.mkdirSync(out, { recursive: true });
-    fs.writeFileSync(path.join(out, 'index.html'), modelPage(m));
+    const file = path.join(out, 'index.html');
+    const html = modelPage(m);
+    modelDates[m.id] = dateFor(modelUrl(m.id), changed(file, html));
+    fs.writeFileSync(file, html);
 }
 
 // ---------- Static content inside celestion/index.html ----------
@@ -250,15 +278,14 @@ fill('stats', stats);
 fill('models', `\n                ${tiles}\n                `);
 fill('parts', `\n                            ${rows}\n                            `);
 fill('count', `Showing ${parts.length} of ${parts.length} part numbers`);
+const indexDate = dateFor('/celestion/', changed(indexFile, index));
 fs.writeFileSync(indexFile, index);
 
 // ---------- Sitemap: one entry per model page, after the Celestion index ----------
-const smFile = path.join(ROOT, 'sitemap.xml');
-let sm = fs.readFileSync(smFile, 'utf8');
 sm = sm.replace(/\n {2}<url><loc>https:\/\/www\.audiomission\.co\.uk\/celestion\/[^<]+\/<\/loc>.*?<\/url>/g, '');
-const entries = data.models.map(m => `\n  <url><loc>${SITE}${modelUrl(m.id)}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`).join('');
+const entries = data.models.map(m => `\n  <url><loc>${SITE}${modelUrl(m.id)}</loc><lastmod>${modelDates[m.id]}</lastmod><priority>0.8</priority></url>`).join('');
 sm = sm.replace(/(<url><loc>https:\/\/www\.audiomission\.co\.uk\/celestion\/<\/loc>)<lastmod>[^<]*<\/lastmod>(.*?<\/url>)/,
-    `$1<lastmod>${today}</lastmod>$2${entries}`);
+    `$1<lastmod>${indexDate}</lastmod>$2${entries}`);
 fs.writeFileSync(smFile, sm);
 
 console.log(`Built ${data.models.length} model pages, ${parts.length} table rows, sitemap updated.`);

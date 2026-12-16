@@ -65,7 +65,7 @@ Start small and get one tool genuinely good before moving on.
   information density (grouped Thiele-Small inputs, inline help, a computed-result readout)
   that a generic component library wasn't shaped for. Palette and type are drawn from the
   hardware itself (plywood, brass terminals, meter dials) rather than a generic theme;
-  self-hosted JetBrains Mono + Public Sans.
+  self-hosted IBM Plex Mono, Public Sans and Archivo (shared with the rest of the site via `/assets/site.css`).
 - **Service worker caching:** HTML page navigations are network-first (falling back to the
   cache only when offline); everything else (JS/CSS/fonts/vendor libs) stays cache-first,
   since those are already cache-busted by `CACHE_NAME` and cache-first is what makes the app
