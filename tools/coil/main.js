@@ -80,11 +80,42 @@ function readoutItem(label, value, unit) {
   return el('div.readout-item', [el('span.readout-label', label), el('span.readout-value', [value, unit ? el('small', ` ${unit}`) : null])]);
 }
 
+// A link from elsewhere on the site (e.g. a Celestion model page's crossover) can fill in a coil:
+// /tools/coil/?l=0.25&dcr=1.7&name=Celestion%20SL6S%200.25%20mH  (l in mH, dcr in ohms, both optional
+// except l). Returns the changes to apply, or null when the link carries no coil.
+function coilFromLink(search) {
+  const params = new URLSearchParams(search);
+  const l = Number(params.get('l'));
+  if (!params.has('l') || !(l > 0)) return null;
+  const dcr = Number(params.get('dcr'));
+  return {
+    inductanceMh: l,
+    targetDcrOhm: params.has('dcr') && dcr > 0 ? dcr : null,
+    name: (params.get('name') || `${l} mH coil`).slice(0, 120),
+  };
+}
+
 function App() {
   let project = loadProject();
+  const fromLink = coilFromLink(location.search);
+  if (fromLink) {
+    project = { ...project, ...fromLink };
+    // Solving for the wire needs a DCR; without one, start from a common size.
+    if (fromLink.targetDcrOhm !== null) project.wire = 'solve';
+    else if (project.wire === 'solve') project.wire = '0.5';
+    saveProject(project);
+    // Drop the query so a reload or a bookmark doesn't keep resetting the design.
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
 
   const nameInput = el('input', { type: 'text', id: 'field-name' });
   const errorBox = el('p.error-text', { style: { display: 'none' } });
+  const linkNote = fromLink
+    ? el('p.hint', { role: 'status' }, [
+        el('strong', `Filled in from the link: ${fromLink.name}`),
+        ` — ${fromLink.inductanceMh} mH${fromLink.targetDcrOhm !== null ? `, ${fromLink.targetDcrOhm} Ω` : ''}. Choose your wire and bobbin below. This replaced the design you had open here; designs you saved are untouched.`,
+      ])
+    : null;
   function showError(message) {
     errorBox.textContent = message ?? '';
     errorBox.style.display = message ? '' : 'none';
@@ -396,6 +427,7 @@ function App() {
 
   const root = el('div', [
     el('form', { onsubmit: (e) => e.preventDefault() }, [
+      linkNote,
       el('fieldset', [el('legend', 'Save or open a design'), projectLibraryPanel.element]),
       el(
         'small.hint',

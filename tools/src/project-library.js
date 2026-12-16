@@ -1,4 +1,4 @@
-// A small saved-projects library, shared by all three tools, on top of the
+// A small saved-projects library, shared by all the tools, on top of the
 // single-slot autosave each tool already has (which stays as-is - it's the
 // safety net that restores your in-progress work on reopening a tab). This
 // is the explicit, named "Save/Open/Delete" layer HANDOVER.md originally

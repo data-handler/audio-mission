@@ -1,5 +1,5 @@
 // A self-contained "Saved projects" panel (Save / Save as new / Open /
-// Delete / New), shared by all three tools, sitting on top of whichever
+// Delete / New), shared by all the tools, sitting on top of whichever
 // single-slot autosave each tool already has. Built with RE:DOM directly
 // (same "classic style" as the rest of this project), just factored into
 // one function so this one feature isn't hand-duplicated three times -

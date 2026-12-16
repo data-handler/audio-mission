@@ -52,10 +52,10 @@ npm test
   header, light/dark) plus `css/app.css` for the tools' own components
 - [uPlot](https://github.com/leeoniya/uPlot) for charts
 - Plain JavaScript, ES modules, no bundler
-- Each tool currently persists its current design to `localStorage` and
-  supports JSON export/import for backup/sharing (see `HANDOVER.md` for the
-  project file schema approach); multi-project storage in IndexedDB is a
-  planned follow-up once there's more than one tool to store projects for
+- Each tool autosaves its current design to `localStorage`, keeps a named
+  library of saved designs (`src/project-library.js`, also `localStorage`) and
+  supports JSON export/import for backup and sharing (see `HANDOVER.md` for
+  the project file schema approach)
 
 ## Deployment
 
