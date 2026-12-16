@@ -1,0 +1,40 @@
+# Runs on every pull request and every push to main. GitHub shows the result on the pull request
+# (and emails you if a push to main fails). Nothing here deploys: GitHub Pages publishes main as before.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Design tools' calculation tests
+        working-directory: tools
+        run: npm test
+
+      - name: Site check (links, images, previews, sitemap, footer, structured data)
+        if: success() || failure()
+        run: node scripts/check-site.mjs
+
+      - name: Celestion pages match celestion.json
+        if: success() || failure()
+        run: |
+          node celestion/tools/build-pages.js
+          if ! git diff --quiet; then
+            git diff --stat
+            echo "::error::The Celestion pages are out of date with celestion/data/celestion.json (or were edited by hand). Run 'node celestion/tools/build-pages.js' and commit what it changes."
+            exit 1
+          fi

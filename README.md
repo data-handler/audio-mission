@@ -16,9 +16,16 @@ Static files on GitHub Pages, no build step (except the Celestion pages, see `ce
 root-relative paths, so preview from the repository root:
 
 ```sh
-python3 -m http.server   # then open http://localhost:8000/
-cd tools && npm test     # design tools' calculation tests
+python3 -m http.server          # then open http://localhost:8000/
+cd tools && npm test            # design tools' calculation tests
+node scripts/check-site.mjs     # links, images, previews, sitemap, footer, structured data
 ```
+
+The same checks run automatically on every pull request and every push to `main`
+(`.github/workflows/checks.yml`): the tools' tests, `scripts/check-site.mjs`, and a check that the
+Celestion pages match `celestion/data/celestion.json` (run `node celestion/tools/build-pages.js` and
+commit the result if it fails). A red cross on a pull request means one of them found a problem;
+its log lists each one. They don't stop anything being published: GitHub Pages publishes `main` as before.
 
 The Celestion reference and the design tools used to be separate sites at
 `celestion.audiomission.co.uk` and `tools.audiomission.co.uk`. Their history was merged
