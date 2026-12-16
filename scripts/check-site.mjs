@@ -8,7 +8,7 @@
 //   - nothing is loaded from another site (scripts and stylesheets are kept in the repo)
 //   - every indexable page has a title, description, canonical URL (its own address), link-preview
 //     tags and a sitemap entry, and every sitemap entry is a real page
-//   - every page has the standard footer links
+//   - every page has the standard footer links, and the light and dark theme-color tags
 //   - structured data (JSON-LD) parses, and article dates carry a time and timezone
 //
 // Prints every problem found and exits 1 if there are any.
@@ -108,6 +108,11 @@ for (const file of pages) {
 
   // --- head, link previews, sitemap ---
   if (!meta(src, /<title>([^<]+)<\/title>/)) report(page, 'no <title>');
+  for (const [scheme, colour] of [['light', '#eef0f3'], ['dark', '#0d1015']]) {
+    if (!src.includes(`<meta name="theme-color" content="${colour}" media="(prefers-color-scheme: ${scheme})">`)) {
+      report(page, `no ${scheme} theme-color tag (content="${colour}" media="(prefers-color-scheme: ${scheme})")`);
+    }
+  }
   if (!noindex) {
     const canonical = meta(src, /<link\s+rel="canonical"\s+href="([^"]+)"/);
     if (!meta(src, /<meta\s+name="description"\s+content="([^"]+)"/)) report(page, 'no meta description');
