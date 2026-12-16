@@ -61,6 +61,8 @@ const head = ({ title, description, canonical, image }) => `<!doctype html>
     <meta name="description" content="${esc(description)}">
     <meta name="author" content="Nick Adkinson">
     <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#eef0f3" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0d1015" media="(prefers-color-scheme: dark)">
     <link rel="canonical" href="${esc(canonical)}">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="Audio Mission">
