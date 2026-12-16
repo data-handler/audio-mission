@@ -24,6 +24,12 @@ The Celestion reference and the design tools used to be separate sites at
 `celestion.audiomission.co.uk` and `tools.audiomission.co.uk`. Their history was merged
 in here, and those two repositories now only hold redirects to the new paths.
 
+Third-party code the pages use is kept in the repository rather than loaded from a CDN: the photo
+viewer is [GLightbox](https://github.com/biati-digital/glightbox) 3.3.0 (MIT) in
+`/assets/vendor/glightbox/3.3.0/`, and the design tools keep theirs in `/tools/vendor/`. To upgrade,
+add a new version folder and point the pages (and `celestion/tools/build-pages.js`) at it, so no
+browser keeps a stale copy.
+
 ## Visitor statistics
 
 `/assets/stats.js` loads [GoatCounter](https://www.goatcounter.com/): no cookies, no personal
