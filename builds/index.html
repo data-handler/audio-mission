@@ -56,6 +56,76 @@
         .card-body p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.5 }
         .invite { margin: 1.6rem 0 0; color: var(--muted); max-width: 62ch }
     </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          "@id": "https://www.audiomission.co.uk/builds/#page",
+          "url": "https://www.audiomission.co.uk/builds/",
+          "name": "Builds",
+          "description": "Speakers I've built: an Audio Note AX-2 clone and a pair of Audio Note AN-Es.",
+          "inLanguage": "en-GB",
+          "isPartOf": {
+            "@id": "https://www.audiomission.co.uk/#website"
+          },
+          "author": {
+            "@id": "https://www.audiomission.co.uk/#nick"
+          },
+          "mainEntity": {
+            "@type": "ItemList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "url": "https://www.audiomission.co.uk/ax2-clone/",
+                "name": "Audio Note AX-Two (AX2) Clone: DIY Build Guide"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "url": "https://www.audiomission.co.uk/builds/an-e/",
+                "name": "Audio Note AN-E Build"
+              }
+            ]
+          }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://www.audiomission.co.uk/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Builds",
+              "item": "https://www.audiomission.co.uk/builds/"
+            }
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://www.audiomission.co.uk/#website",
+          "name": "Audio Mission",
+          "url": "https://www.audiomission.co.uk/",
+          "publisher": {
+            "@id": "https://www.audiomission.co.uk/#nick"
+          }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://www.audiomission.co.uk/#nick",
+          "name": "Nick Adkinson",
+          "url": "https://datahandler.co.uk/"
+        }
+      ]
+    }
+    </script>
 </head>
 
 <body>
