@@ -284,3 +284,15 @@ Start small and get one tool genuinely good before moving on.
   0.25 mH / 1.7 Ω, solves to 0.32-0.34 mm on 16-20 mm bobbins. Maths in `src/coil.js`. Not
   covered: cored coils, orthocyclic (nested) winding, leads in the DCR. Note: on a bigger
   bobbin the same wire doesn't always give a lower DCR (fewer but longer turns).
+- **Crossover target responses** (suggested on the Midwest Audio forum, as in PCD's workflow):
+  each driver can have an ideal acoustic target — low-pass, high-pass or band-pass, in
+  1st order, Butterworth 2/3/4, Linkwitz-Riley 2/4/8 or Bessel 2 — drawn dotted on the main
+  chart in the driver's colour, plus a grey "Target sum" (targets summed with each driver's
+  polarity switch). Readout gives RMS and largest deviation of the driver's filtered
+  response from its target, two octaves either side of each corner and down to 24 dB below
+  the target level; "Fit level to driver" sets the target level from the median passband
+  offset. Polarity note per alignment. Maths in `src/crossover-targets.js` (standard
+  all-pole polynomials, HP by s→1/s); tests check fc levels, Butterworth closed forms,
+  LR = half-order BW squared, flat sums with the right polarity (and notches with the
+  wrong one), 6n dB/oct slopes and the deviation/fit helpers. Stored as an optional
+  `target` on each driver (additive, no schema bump).

@@ -7,6 +7,16 @@ import { networkTransferFunction } from '../src/crossover-network.js';
 import { complexMul, complexMagnitude, fromPolar, fromPolarDb, real } from '../src/complex.js';
 import { applyLevelDelayPolarity, sumResponses, distanceMmToDelayMs } from '../src/driver-combine.js';
 import { presetComponents } from '../src/crossover-presets.js';
+import {
+  ALIGNMENTS,
+  POLARITY_NOTE,
+  TARGET_TYPES,
+  deviationFromTarget,
+  fitMask,
+  fitTargetLevel,
+  targetResponse,
+  toDb,
+} from '../src/crossover-targets.js';
 import { powerResponseDb, nearestAngleIndex } from '../src/directivity.js';
 import { chartTheme, seriesCssColor } from '../src/chart-theme.js';
 import { createProjectLibraryPanel } from '../src/project-library-panel.js';
@@ -60,6 +70,7 @@ function defaultDriver(name) {
     invertPolarity: false,
     offAxis: [], // [{ angleDeg, frdText, frdFileName }, ...] - off-axis measurements for this driver's own directivity/power response
     diffraction: null, // optional link to a diffraction-tool design whose baffle diffraction is applied (see src/diffraction-link.js)
+    target: null, // optional ideal acoustic target: { type, alignment, frequencyHz, highAlignment, highFrequencyHz, levelDb } (see src/crossover-targets.js)
   };
 }
 
@@ -281,13 +292,35 @@ function computeProjectCurves(project) {
   if (withData.length === 0) return null;
 
   const summed = sumResponses(withData);
+
+  // Each driver's ideal target (null data where it has none), and the sum of
+  // the targets with each driver's own polarity switch applied - which shows
+  // whether the chosen shapes and polarities integrate flat before any real
+  // driver is involved. Offsets aren't applied: the targets are the ideal.
+  const targets = project.drivers.map((driver) => {
+    if (!driver.target) return null;
+    const response = targetResponse(COMMON_FREQS, driver.target);
+    return driver.invertPolarity ? response.map(([re, im]) => [-re, -im]) : response;
+  });
+  const withTargets = targets.filter(Boolean);
+  const nulls = () => Array.from(COMMON_FREQS, () => null);
+
   return {
     freqs: Array.from(COMMON_FREQS),
-    perDriverDb: responses.map((response) =>
-      response ? Array.from(response, (c) => 20 * Math.log10(complexMagnitude(c))) : Array.from(COMMON_FREQS, () => null)
-    ),
-    summedDb: Array.from(summed, (c) => 20 * Math.log10(complexMagnitude(c))),
+    perDriverDb: responses.map((response) => (response ? toDb(response) : nulls())),
+    targetDb: targets.map((response) => (response ? toDb(response) : nulls())),
+    summedDb: toDb(summed),
+    targetSumDb: withTargets.length > 1 ? toDb(sumResponses(withTargets)) : nulls(),
   };
+}
+
+// Sensible starting target for a driver that doesn't have one yet: guess
+// low-pass for the first driver, high-pass for the last, band-pass between.
+function defaultTarget(project, driver) {
+  const index = project.drivers.indexOf(driver);
+  const count = project.drivers.length;
+  const type = count > 2 && index > 0 && index < count - 1 ? 'bandpass' : index === count - 1 && count > 1 ? 'highpass' : 'lowpass';
+  return { type, alignment: 'lr4', frequencyHz: type === 'bandpass' ? 500 : 2000, highAlignment: 'lr4', highFrequencyHz: 3000, levelDb: 85 };
 }
 
 function App() {
@@ -466,6 +499,158 @@ function App() {
     return el('div', [quickFilter, container, el('div.actions', [addComponentButton])]);
   }
 
+  // The ideal acoustic roll-off this driver should end up following, drawn
+  // dotted on the main chart, with a readout of how far the driver's
+  // response through its network is from it near the crossover point(s).
+  function targetEditor(driver, onChange) {
+    const enabledCheckbox = el('input', { type: 'checkbox', checked: Boolean(driver.target) });
+    const typeSelect = el('select', Object.entries(TARGET_TYPES).map(([value, label]) => el('option', { value }, label)));
+    const alignmentOptions = () => Object.entries(ALIGNMENTS).map(([value, { label }]) => el('option', { value }, label));
+    const alignmentSelect = el('select', alignmentOptions());
+    const frequencyInput = el('input', { type: 'number', min: 1, step: 'any' });
+    const highAlignmentSelect = el('select', alignmentOptions());
+    const highFrequencyInput = el('input', { type: 'number', min: 1, step: 'any' });
+    const levelInput = el('input', { type: 'number', step: 'any' });
+    const fitButton = el('button.secondary', { type: 'button' }, 'Fit level to driver');
+    const readout = el('p.hint', { style: { marginTop: '0.5rem' } });
+    const polarityNote = el('small.hint');
+
+    const lowerLabel = el('span', 'Alignment');
+    const frequencyLabel = el('span', 'Crossover frequency (Hz)');
+    const highFields = [
+      el('label', ['Upper alignment (low-pass)', highAlignmentSelect]),
+      el('label', ['Upper crossover frequency (Hz)', highFrequencyInput]),
+    ];
+    const fields = el('div', [
+      el('div.field-grid', { style: { alignItems: 'end' } }, [
+        el('label', ['Shape', typeSelect]),
+        el('label', [lowerLabel, alignmentSelect]),
+        el('label', [frequencyLabel, frequencyInput]),
+        ...highFields,
+        el('label', ['Target level (dB)', levelInput]),
+        el('label', [' ', fitButton]),
+      ]),
+      polarityNote,
+      readout,
+    ]);
+
+    function fitLevel() {
+      if (!driver.target || !driver.frdText) return false;
+      const level = fitTargetLevel(COMMON_FREQS, toDb(computeDriverContribution(driver)), driver.target);
+      if (level === null) return false;
+      driver.target.levelDb = Math.round(level * 10) / 10;
+      return true;
+    }
+
+    function render() {
+      const t = driver.target;
+      enabledCheckbox.checked = Boolean(t);
+      fields.style.display = t ? '' : 'none';
+      if (!t) return;
+      typeSelect.value = t.type;
+      alignmentSelect.value = t.alignment;
+      frequencyInput.value = t.frequencyHz;
+      highAlignmentSelect.value = t.highAlignment || t.alignment;
+      highFrequencyInput.value = t.highFrequencyHz ?? t.frequencyHz * 4;
+      levelInput.value = t.levelDb;
+      const bandpass = t.type === 'bandpass';
+      for (const f of highFields) f.style.display = bandpass ? '' : 'none';
+      lowerLabel.textContent = bandpass ? 'Lower alignment (high-pass)' : 'Alignment';
+      frequencyLabel.textContent = bandpass ? 'Lower crossover frequency (Hz)' : 'Crossover frequency (Hz)';
+      fitButton.disabled = !driver.frdText;
+      polarityNote.textContent = POLARITY_NOTE[t.alignment];
+    }
+
+    function refreshReadout() {
+      const t = driver.target;
+      if (!t) return;
+      if (!driver.frdText) {
+        readout.textContent = 'Import this driver’s response (.frd) to compare it with the target.';
+        return;
+      }
+      try {
+        const driverDb = toDb(computeDriverContribution(driver));
+        const targetDb = toDb(targetResponse(COMMON_FREQS, t));
+        const dev = deviationFromTarget(COMMON_FREQS, driverDb, targetDb, fitMask(COMMON_FREQS, t, targetDb));
+        if (!dev) {
+          readout.textContent = 'The target’s crossover region is outside 20 Hz–20 kHz.';
+          return;
+        }
+        const at = dev.maxAtHz >= 1000 ? `${(dev.maxAtHz / 1000).toFixed(2)} kHz` : `${Math.round(dev.maxAtHz)} Hz`;
+        const noZma = driver.zmaText
+          ? ''
+          : ' No impedance (.zma) loaded, so the network is driving a flat nominal load: the real driver’s impedance rise will shift its slopes, so treat this fit as approximate until you import one.';
+        readout.textContent = `Fit to target: ${dev.rmsDb.toFixed(2)} dB RMS, largest ${dev.maxDb > 0 ? '+' : ''}${dev.maxDb.toFixed(1)} dB at ${at} — judged two octaves either side of the crossover point(s), down to 24 dB below the target level. This compares level only, not phase: check the summed curve too.${noZma}`;
+      } catch (err) {
+        readout.textContent = err.message;
+      }
+    }
+
+    enabledCheckbox.addEventListener('change', () => {
+      if (enabledCheckbox.checked) {
+        driver.target = defaultTarget(project, driver);
+        fitLevel();
+      } else driver.target = null;
+      render();
+      onChange();
+    });
+    typeSelect.addEventListener('change', () => {
+      driver.target.type = typeSelect.value;
+      if (driver.target.type === 'bandpass' && !(driver.target.highFrequencyHz > driver.target.frequencyHz)) {
+        driver.target.highFrequencyHz = driver.target.frequencyHz * 4;
+      }
+      fitLevel();
+      render();
+      onChange();
+    });
+    alignmentSelect.addEventListener('change', () => {
+      driver.target.alignment = alignmentSelect.value;
+      render();
+      onChange();
+    });
+    highAlignmentSelect.addEventListener('change', () => {
+      driver.target.highAlignment = highAlignmentSelect.value;
+      onChange();
+    });
+    const numberField = (input, key) =>
+      input.addEventListener('input', () => {
+        const v = Number(input.value);
+        if (!(v > 0) && key !== 'levelDb') return;
+        if (!Number.isFinite(v)) return;
+        driver.target[key] = v;
+        onChange();
+      });
+    numberField(frequencyInput, 'frequencyHz');
+    numberField(highFrequencyInput, 'highFrequencyHz');
+    numberField(levelInput, 'levelDb');
+    fitButton.addEventListener('click', () => {
+      if (fitLevel()) {
+        render();
+        onChange();
+      }
+    });
+
+    render();
+    refreshReadout();
+    return {
+      element: el('div', [
+        el('div', { style: { display: 'flex', alignItems: 'center', gap: '0.4rem' } }, [
+          enabledCheckbox,
+          el('span.hint', { style: { margin: 0 } }, 'Show an ideal acoustic roll-off to design this driver towards'),
+        ]),
+        el(
+          'small.hint',
+          'Pick the shape you want this driver’s acoustic output to have, then adjust its network (and level trim) until its curve sits on the dotted target line. For a fit you can trust, use a response measured in the cabinet (or link a diffraction design) and import the driver’s impedance (.zma). The dotted grey "Target sum" shows how the targets add up with each driver’s polarity setting, without acoustic offsets.'
+        ),
+        fields,
+      ]),
+      refreshReadout: () => {
+        render();
+        refreshReadout();
+      },
+    };
+  }
+
   function directivityEditor(driver) {
     const rowsContainer = el('div');
     const chartContainer = el('div');
@@ -625,9 +810,14 @@ function App() {
     // controls - so anything that calls recompute() below also has to
     // refresh it, or it goes stale the moment any of those change.
     const directivity = directivityEditor(driver);
+    const target = targetEditor(driver, () => {
+      recompute();
+      target.refreshReadout();
+    });
     function recomputeAll() {
       recompute();
       directivity.refresh();
+      target.refreshReadout();
     }
 
     // --- Baffle diffraction from a diffraction-tool design (optional) ---
@@ -771,6 +961,7 @@ function App() {
         el('div.field-grid', [el('label', ['Apply diffraction from', diffractionSelect, diffractionStatus]), planeField]),
       ]),
       el('fieldset', [el('legend', 'Crossover network (source side to driver side)'), networkEditor(driver, recomputeAll)]),
+      el('fieldset', [el('legend', 'Target response (optional)'), target.element]),
       el('fieldset', [
         el('legend', 'Level & acoustic alignment'),
         el('div.field-grid', [
@@ -801,6 +992,8 @@ function App() {
     recompute();
   });
 
+  const emptyChartData = () => [[], ...project.drivers.map(() => []), ...project.drivers.map(() => []), [], []];
+
   function rebuildChart() {
     chart?.destroy();
     chartContainer.textContent = '';
@@ -809,7 +1002,13 @@ function App() {
     project.drivers.forEach((driver, index) => {
       series.push({ label: driver.name, stroke: theme.series[index % theme.series.length], width: 1.5, dash: [4, 3] });
     });
+    // One target series per driver, always (empty when it has no target), so
+    // the series count only changes with the driver count - see recompute().
+    project.drivers.forEach((driver, index) => {
+      series.push({ label: `${driver.name} target`, stroke: theme.series[index % theme.series.length], width: 1, dash: [1, 3] });
+    });
     series.push({ label: 'Summed (acoustic total)', stroke: theme.accent, width: 2.5 });
+    series.push({ label: 'Target sum', stroke: theme.inkMuted, width: 1.25, dash: [1, 3] });
 
     chart = new uPlot(
       {
@@ -828,7 +1027,7 @@ function App() {
         ],
         series,
       },
-      [[], ...project.drivers.map(() => []), []],
+      emptyChartData(),
       chartContainer
     );
   }
@@ -853,7 +1052,7 @@ function App() {
     // recompute()), skip this round rather than feed uPlot a data array whose
     // length doesn't match its series config - the rebuildChart() that always
     // follows a driver-count change fixes this up immediately after anyway.
-    if (chart.series.length !== project.drivers.length + 2) return;
+    if (chart.series.length !== 2 * project.drivers.length + 3) return;
 
     const curves = computeProjectCurves(project);
     if (!curves) {
@@ -861,12 +1060,12 @@ function App() {
         ? 'Import a .frd file for at least one driver to see the response.'
         : 'Add a driver to begin.';
       errorBox.style.display = 'none';
-      chart.setData([[], ...project.drivers.map(() => []), []]);
+      chart.setData(emptyChartData());
       return;
     }
 
     try {
-      chart.setData([curves.freqs, ...curves.perDriverDb, curves.summedDb]);
+      chart.setData([curves.freqs, ...curves.perDriverDb, ...curves.targetDb, curves.summedDb, curves.targetSumDb]);
       const missingFrd = project.drivers.filter((d) => !d.frdText).length;
       statusBox.textContent = missingFrd
         ? `Showing ${project.drivers.length - missingFrd} of ${project.drivers.length} drivers — the rest have no .frd imported yet.`
