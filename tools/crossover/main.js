@@ -577,7 +577,10 @@ function App() {
           return;
         }
         const at = dev.maxAtHz >= 1000 ? `${(dev.maxAtHz / 1000).toFixed(2)} kHz` : `${Math.round(dev.maxAtHz)} Hz`;
-        readout.textContent = `Fit to target: ${dev.rmsDb.toFixed(2)} dB RMS, largest ${dev.maxDb > 0 ? '+' : ''}${dev.maxDb.toFixed(1)} dB at ${at} — judged two octaves either side of the crossover point(s), down to 24 dB below the target level.`;
+        const noZma = driver.zmaText
+          ? ''
+          : ' No impedance (.zma) loaded, so the network is driving a flat nominal load: the real driver’s impedance rise will shift its slopes, so treat this fit as approximate until you import one.';
+        readout.textContent = `Fit to target: ${dev.rmsDb.toFixed(2)} dB RMS, largest ${dev.maxDb > 0 ? '+' : ''}${dev.maxDb.toFixed(1)} dB at ${at} — judged two octaves either side of the crossover point(s), down to 24 dB below the target level. This compares level only, not phase: check the summed curve too.${noZma}`;
       } catch (err) {
         readout.textContent = err.message;
       }
@@ -637,7 +640,7 @@ function App() {
         ]),
         el(
           'small.hint',
-          'Pick the shape you want this driver’s acoustic output to have, then adjust its network (and level trim) until its curve sits on the dotted target line. The dotted grey "Target sum" shows how the targets add up with each driver’s polarity setting.'
+          'Pick the shape you want this driver’s acoustic output to have, then adjust its network (and level trim) until its curve sits on the dotted target line. For a fit you can trust, use a response measured in the cabinet (or link a diffraction design) and import the driver’s impedance (.zma). The dotted grey "Target sum" shows how the targets add up with each driver’s polarity setting, without acoustic offsets.'
         ),
         fields,
       ]),
