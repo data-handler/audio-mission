@@ -227,7 +227,7 @@ ${bar}
                 <nav class="crumbs" aria-label="Breadcrumb"><a href="/celestion/">Celestion SL series</a> <span aria-hidden="true">/</span> ${esc(m.name)}</nav>
                 <h1>${esc(fullName(m))} <em>${x ? 'crossover, drivers &amp; parts' : 'drivers &amp; parts'}</em></h1>
                 <div class="tile-sub">${subline(m)}</div>
-                <p class="lede">${x ? 'Crossover values, driver' : 'Driver'} T numbers, spare parts${m.spec_sheet ? ' and the original spec sheet' : ''} for the ${esc(fullName(m))}, from Celestion's own documents${m.owned ? ' and the pair on my bench' : ''}.</p>
+                <p class="lede">${x ? 'Crossover values, driver' : 'Driver'} T numbers, spare parts${m.spec_sheet ? ' and the original spec sheet' : ''} for the ${esc(fullName(m))}, from Celestion's own documents${m.restoration ? ` and <a href="${esc(m.restoration.url)}">the pair I restored</a>` : m.owned ? ' and the pair on my bench' : ''}.</p>
             </div>
         </div>
         <div class="wrap body">
